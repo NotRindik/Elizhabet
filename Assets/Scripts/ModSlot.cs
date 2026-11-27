@@ -15,6 +15,8 @@ public class ModSlot : SlotBase
         var input = Owner.GetControllerSystem<IInputProvider>();
         if (!input.GetState().FastPress.IsPressed) return;
 
+        if (InventorySlotsComponent.storageSlots == null) return;
+
         foreach (var storageSlot in InventorySlotsComponent.storageSlots)
         {
             if (!storageSlot.IsEmpty) continue;

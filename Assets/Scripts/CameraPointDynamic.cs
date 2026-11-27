@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Cinemachine;
 using UnityEngine;
 
@@ -31,6 +32,19 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
     public int priority;
     public int Priority => priority;
 
+    private static readonly HashSet<object> _pausers = new();
+    public static bool IsPaused => _pausers.Count > 0;
+
+    public static void SetPaused(object owner, bool paused)
+    {
+        if (owner == null) return;
+        if (paused) _pausers.Add(owner);
+        else _pausers.Remove(owner);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPausers() => _pausers.Clear();
+
     private void RefreshScreenCache()
     {
         int w = Screen.width;
@@ -50,6 +64,14 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
         if (InputManager.inputActions == null) return;
         if(vcam.Follow == null) return;
         if(!vcam.Follow.gameObject.activeInHierarchy) return;
+
+        if (IsPaused)
+        {
+            _velocity = Vector3.zero;
+            state.RawPosition += _currentOffset;
+            _debugCameraPosition = state.RawPosition - _currentOffset;
+            return;
+        }
 
         RefreshScreenCache();
 

@@ -894,6 +894,15 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""QuickInventory"",
+                    ""type"": ""Button"",
+                    ""id"": ""6b74e3a3-f49b-4aa8-8dd0-db856fdec950"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""FastAction"",
                     ""type"": ""Button"",
                     ""id"": ""83970e5d-db93-4379-ba7e-273f9e371ea1"",
@@ -1367,7 +1376,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
-                    ""action"": ""BookOpen"",
+                    ""action"": ""QuickInventory"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1573,6 +1582,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
         m_UI_TrackedDevicePosition = m_UI.FindAction("TrackedDevicePosition", throwIfNotFound: true);
         m_UI_TrackedDeviceOrientation = m_UI.FindAction("TrackedDeviceOrientation", throwIfNotFound: true);
         m_UI_BookOpen = m_UI.FindAction("BookOpen", throwIfNotFound: true);
+        m_UI_QuickInventory = m_UI.FindAction("QuickInventory", throwIfNotFound: true);
         m_UI_FastAction = m_UI.FindAction("FastAction", throwIfNotFound: true);
         m_UI_Back = m_UI.FindAction("Back", throwIfNotFound: true);
         m_UI_Skip = m_UI.FindAction("Skip", throwIfNotFound: true);
@@ -1934,6 +1944,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
     private readonly InputAction m_UI_TrackedDevicePosition;
     private readonly InputAction m_UI_TrackedDeviceOrientation;
     private readonly InputAction m_UI_BookOpen;
+    private readonly InputAction m_UI_QuickInventory;
     private readonly InputAction m_UI_FastAction;
     private readonly InputAction m_UI_Back;
     private readonly InputAction m_UI_Skip;
@@ -1993,6 +2004,10 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "UI/BookOpen".
         /// </summary>
         public InputAction @BookOpen => m_Wrapper.m_UI_BookOpen;
+        /// <summary>
+        /// Provides access to the underlying input action "UI/QuickInventory".
+        /// </summary>
+        public InputAction @QuickInventory => m_Wrapper.m_UI_QuickInventory;
         /// <summary>
         /// Provides access to the underlying input action "UI/FastAction".
         /// </summary>
@@ -2068,6 +2083,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @BookOpen.started += instance.OnBookOpen;
             @BookOpen.performed += instance.OnBookOpen;
             @BookOpen.canceled += instance.OnBookOpen;
+            @QuickInventory.started += instance.OnQuickInventory;
+            @QuickInventory.performed += instance.OnQuickInventory;
+            @QuickInventory.canceled += instance.OnQuickInventory;
             @FastAction.started += instance.OnFastAction;
             @FastAction.performed += instance.OnFastAction;
             @FastAction.canceled += instance.OnFastAction;
@@ -2124,6 +2142,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @BookOpen.started -= instance.OnBookOpen;
             @BookOpen.performed -= instance.OnBookOpen;
             @BookOpen.canceled -= instance.OnBookOpen;
+            @QuickInventory.started -= instance.OnQuickInventory;
+            @QuickInventory.performed -= instance.OnQuickInventory;
+            @QuickInventory.canceled -= instance.OnQuickInventory;
             @FastAction.started -= instance.OnFastAction;
             @FastAction.performed -= instance.OnFastAction;
             @FastAction.canceled -= instance.OnFastAction;
@@ -2534,6 +2555,13 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnBookOpen(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "QuickInventory" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnQuickInventory(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "FastAction" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

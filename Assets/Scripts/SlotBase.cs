@@ -187,7 +187,8 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
     protected bool TryFastMove(SlotBase[] slots, DragableItem visual)
     {
         if (visual.IsAnimating) return false;
-        
+        if (slots == null || slots.Length == 0) return false;
+
         foreach (var slot in slots)
         {
             if (!slot.IsEmpty) continue;
