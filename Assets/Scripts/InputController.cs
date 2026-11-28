@@ -171,11 +171,19 @@ public class PlayerSourceInput : IInputProvider, IDisposable
 
         _handlers.Clear();
 
+        _gamepadAim?.Dispose();
+        _gamepadAim = null;
+
         //InputState.Dispose();
     }
 
+    private GamepadAim _gamepadAim;
+
     public void Initialize(AbstractEntity owner)
     {
+        _gamepadAim?.Dispose();
+        _gamepadAim = new GamepadAim(InputState.Point, ((MonoBehaviour)owner).transform);
+
         inputActions = InputManager.inputActions;
         //InputState = new InputState();
         inputActions.Enable();

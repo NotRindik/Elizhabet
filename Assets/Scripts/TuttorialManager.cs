@@ -172,7 +172,7 @@ public class TutorialManager : MonoBehaviour
         Transform player = ContextManager.Instance.player.transform;
         var throwC = ContextManager.Instance.player.GetControllerComponent<ItemThrowComponent>();
         yield return ShowStage(
-            "<color=yellow>Q + ЛКМ </color>для броска",
+            InputDevices.UsingGamepad ? "<color=yellow>LT + X </color>для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
             player,
             () => throwC.chargingTime >= throwC.timeToMax/1.1f);
 
@@ -184,7 +184,7 @@ public class TutorialManager : MonoBehaviour
         Transform player = ContextManager.Instance.player.transform;
 
         yield return ShowStage(
-            "<color=yellow>'A' 'D' </color> для движения",
+            InputDevices.UsingGamepad ? "<color=yellow>Левый стик</color> для движения" : "<color=yellow>'A' 'D' </color> для движения",
             player,
             () => InputAction.Player.Move.ReadValue<Vector2>() != Vector2.zero);
 
@@ -192,11 +192,12 @@ public class TutorialManager : MonoBehaviour
         float mouseMoved = 0f;
 
         yield return ShowStage(
-            "Поворачивайте мышь для осмотра",
+            InputDevices.UsingGamepad ? "<color=yellow>Правый стик</color> для осмотра" : "Поворачивайте мышь для осмотра",
             player,
             () =>
             {
-                mouseMoved += Mouse.current.delta.ReadValue().magnitude;
+                mouseMoved += Mouse.current != null ? Mouse.current.delta.ReadValue().magnitude : 0f;
+                mouseMoved += GamepadAim.Stick.magnitude * 1500f * Time.unscaledDeltaTime;
                 return mouseMoved >= mouseThreshold;
             });
 
@@ -208,7 +209,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator Tutorial_Attack()
     {
         yield return ShowStage(
-            "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
+            InputDevices.UsingGamepad ? "<color=yellow>X</color> — <color=red>Атака</color>" : "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
             attackObject.transform,
             () => attackObject.GetControllerComponent<HealthComponent>().currHealth <= 0);
 

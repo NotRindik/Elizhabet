@@ -3773,6 +3773,7 @@ GameObject:
   - component: {fileID: 376524663}
   - component: {fileID: 376524664}
   - component: {fileID: 376524665}
+  - component: {fileID: 376524666}
   m_Layer: 5
   m_Name: FullScreenTip
   m_TagString: Untagged
@@ -3832,6 +3833,22 @@ MonoBehaviour:
   closeButton: {fileID: 1445738259}
   duration: 0.5
   offsetX: 1200
+--- !u!114 &376524666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376524662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 103e3a743add725478f746315795b687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamepadMenuFocus
+  group: {fileID: 376524664}
+  firstSelected: {fileID: 0}
+  rememberLast: 1
+  addSelectFx: 1
 --- !u!1 &378457580
 GameObject:
   m_ObjectHideFlags: 0
@@ -5330,6 +5347,7 @@ GameObject:
   m_Component:
   - component: {fileID: 528996724}
   - component: {fileID: 528996726}
+  - component: {fileID: 528996727}
   m_Layer: 5
   m_Name: Book
   m_TagString: Untagged
@@ -5426,6 +5444,30 @@ MonoBehaviour:
     health: {fileID: 1795368140}
     protecton: {fileID: 693803938}
   isInited: 0
+--- !u!114 &528996727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 528996723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b878551b978c7a645b94afdd22458cae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamepadInventoryNavigator
+  book: {fileID: 528996726}
+  selectionFrame: {fileID: 0}
+  stickThreshold: 0.5
+  repeatDelay: 0.35
+  repeatRate: 0.11
+  frameColor: {r: 1, g: 0.78, b: 0.3, a: 1}
+  frameThickness: 3
+  framePadding: 6
+  frameMoveDuration: 0.12
+  frameBreath: 0.06
+  selectPunch: 0.08
+  carryLift: 18
 --- !u!1001 &531684004
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -22594,6 +22636,7 @@ GameObject:
   - component: {fileID: 2020050155}
   - component: {fileID: 2020050157}
   - component: {fileID: 2020050156}
+  - component: {fileID: 2020050158}
   m_Layer: 5
   m_Name: PauseMenu
   m_TagString: Untagged
@@ -22703,6 +22746,22 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
+--- !u!114 &2020050158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2020050151}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 103e3a743add725478f746315795b687, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GamepadMenuFocus
+  group: {fileID: 2020050153}
+  firstSelected: {fileID: 0}
+  rememberLast: 1
+  addSelectFx: 1
 --- !u!1 &2034634754
 GameObject:
   m_ObjectHideFlags: 0

@@ -177,6 +177,7 @@ public class StorageGrid : MonoBehaviour, IDropHandler
 
             if (i >= visible.Count)
             {
+                slot.BoundStorageIndex = -1;
                 if (current != null)
                 {
                     _visuals.Remove(current.itemData.Item);
