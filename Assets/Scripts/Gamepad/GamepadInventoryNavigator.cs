@@ -92,7 +92,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
         if (book == null)
             return;
 
-        bool isOpen = book._isBookOpen;
+        bool isOpen = book.IsOpen;
         if (isOpen && !_open)
             Open();
         else if (!isOpen && _open)
