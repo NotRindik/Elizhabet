@@ -33,6 +33,10 @@ public class ScreenTipManager : MonoBehaviour
         canvasGroup.blocksRaycasts = false;
         
         closeButton.onClick.AddListener(Hide);
+
+        var focus = canvasGroup.GetComponentInParent<GamepadMenuFocus>();
+        if (focus != null && focus.cancelButton == null)
+            focus.cancelButton = closeButton;
     }
 
     private void OnDestroy()
@@ -42,11 +46,31 @@ public class ScreenTipManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    private void OnEnable()
+    {
+        InputHints.OnChanged += RefreshText;
+    }
+
+    private void OnDisable()
+    {
+        InputHints.OnChanged -= RefreshText;
+    }
+
+    private TipData current;
+
+    private void RefreshText()
+    {
+        if (!isVisible && current.header == null && current.body == null)
+            return;
+        header.text = InputHints.Format(current.header);
+        body.text = InputHints.Format(current.body);
+    }
+
     public void Show(TipData data)
     {
+        current = data;
         image.sprite = data.icon;
-        header.text = data.header;
-        body.text = data.body;
+        RefreshText();
 
         Manipulator.FreezePlayer(true);
         isVisible = true;

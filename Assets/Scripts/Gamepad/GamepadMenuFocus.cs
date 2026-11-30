@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class GamepadMenuFocus : MonoBehaviour
@@ -8,6 +9,7 @@ public class GamepadMenuFocus : MonoBehaviour
     public Selectable firstSelected;
     public bool rememberLast = true;
     public bool addSelectFx = true;
+    public Button cancelButton;
 
     private bool _shown;
     private GameObject _last;
@@ -62,9 +64,16 @@ public class GamepadMenuFocus : MonoBehaviour
             return;
         var current = es.currentSelectedGameObject;
         if (current != null && current.activeInHierarchy && current.transform.IsChildOf(transform))
+        {
             _last = current;
+            if (addSelectFx && current.GetComponent<GamepadSelectFx>() == null && current.GetComponent<Selectable>() != null)
+                current.AddComponent<GamepadSelectFx>().OnSelect(null);
+        }
         else if (current == null || !current.activeInHierarchy)
             Focus();
+
+        if (cancelButton != null && cancelButton.gameObject.activeInHierarchy && Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame)
+            cancelButton.onClick.Invoke();
     }
 
     private void OnSchemeChanged(bool gamepad)

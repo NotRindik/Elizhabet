@@ -197,7 +197,7 @@ public class TutorialManager : MonoBehaviour
             () =>
             {
                 mouseMoved += Mouse.current != null ? Mouse.current.delta.ReadValue().magnitude : 0f;
-                mouseMoved += GamepadAim.Stick.magnitude * 1500f * Time.unscaledDeltaTime;
+                mouseMoved += GamepadAim.RightStick.magnitude * 1500f * Time.unscaledDeltaTime;
                 return mouseMoved >= mouseThreshold;
             });
 

@@ -1,5 +1,6 @@
 using Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [ExecuteAlways]
 [SaveDuringPlay]
@@ -10,6 +11,7 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
     [SerializeField] private Vector2 maxOffset = new(2f, 1.2f);
     [SerializeField] private float smoothTime = 0.2f;
     [SerializeField] private float deadzone = 0.1f;
+    [SerializeField] private bool gamepadMoveStickLook = true;
 
     [Header("Debug")]
     [SerializeField] private bool drawGizmos = true;
@@ -53,10 +55,8 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
 
         RefreshScreenCache();
 
-        Vector2 normalized = InputDevices.UsingGamepad
-            ? Vector2.ClampMagnitude(GamepadAim.Stick, 1f)
-            : GetNormalizedMouse(InputManager.inputActions.Player.Point.ReadValue<Vector2>());
-
+        Vector2 normalized = InputDevices.UsingGamepad ? Vector2.ClampMagnitude(gamepadMoveStickLook ? GamepadAim.Stick : GamepadAim.RightStick, 1f) : GetNormalizedMouse(InputManager.inputActions.Player.Point.ReadValue<Vector2>());
+        
         _debugNormalized = normalized;
 
         Vector3 targetOffset = new Vector3(normalized.x * maxOffset.x, normalized.y * maxOffset.y, 0f);
