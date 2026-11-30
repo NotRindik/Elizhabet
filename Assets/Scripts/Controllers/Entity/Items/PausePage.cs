@@ -17,6 +17,7 @@ public class PausePage : MonoBehaviour
     public void OnDestroy()
     {
         showTween?.Kill();
+        CameraPointExtension.SetPaused(this, false);
         InputManager.inputActions.UI.Settings.performed -= ShowHideAction;
     }
 
@@ -40,5 +41,6 @@ public class PausePage : MonoBehaviour
         CanvasGroup.interactable = isShow;
         CanvasGroup.blocksRaycasts = isShow;
         TimeManager.FreezeUnFreeze(isShow);
+        CameraPointExtension.SetPaused(this, isShow);
     }
 }

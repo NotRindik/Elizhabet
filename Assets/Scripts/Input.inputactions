@@ -830,6 +830,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "QuickInventory",
+                    "type": "Button",
+                    "id": "6b74e3a3-f49b-4aa8-8dd0-db856fdec950",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "FastAction",
                     "type": "Button",
                     "id": "83970e5d-db93-4379-ba7e-273f9e371ea1",
@@ -1303,7 +1312,7 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "BookOpen",
+                    "action": "QuickInventory",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

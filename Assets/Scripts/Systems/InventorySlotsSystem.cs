@@ -46,7 +46,9 @@ namespace Systems
                 .ToArray();
 
             _inventorySlotsComponent.hotSlots = nonStorageSlots.OfType<HotSlots>().ToArray();
-            _inventorySlotsComponent.armourSlots = nonStorageSlots.OfType<ArmourSlot>().ToArray();
+            _inventorySlotsComponent.armourSlots = nonStorageSlots.OfType<ArmourSlot>()
+                .OrderBy(s => ArmourSlotIndex.ToFlatIndex(s.armourType, s.armourPart))
+                .ToArray();
             _inventorySlotsComponent.modSlots = nonStorageSlots.OfType<ModSlot>().ToArray();
 
             int armorOffset = _inventoryComponent.hotBar.Count;
@@ -73,11 +75,17 @@ namespace Systems
                 _inventorySlotsComponent.slots[slot.Index] = slot;
             }
             
-            _storageGrid = _inventorySlotsComponent.slotsContainers["Storage"].GetComponent<StorageGrid>();
-            _storageGrid.InitializeGrid(owner, _inventorySlotsComponent, _inventoryComponent, _inventoryViewComponent);
+            if (_inventorySlotsComponent.slotsContainers.TryGetValue("Storage", out var storageContainer) && storageContainer != null)
+                _storageGrid = storageContainer.GetComponent<StorageGrid>();
+
+            if (_storageGrid != null)
+                _storageGrid.InitializeGrid(owner, _inventorySlotsComponent, _inventoryComponent, _inventoryViewComponent);
+            else
+                _inventorySlotsComponent.storageSlots = Array.Empty<StorageSlot>();
 
             _inventoryComponent.hotBar.OnItemChanged += OnSlotListChanged;
             _inventoryComponent.armor.OnItemChanged += OnSlotListChanged;
+            _inventoryComponent.accessories.OnItemChanged += OnSlotListChanged;
         }
         public void ReInitPlayer()
         {
@@ -103,9 +111,11 @@ namespace Systems
         {
             _inventoryComponent.hotBar.OnItemChanged -= OnSlotListChanged;
             _inventoryComponent.armor.OnItemChanged -= OnSlotListChanged;
-            _storageGrid.DisposeGrid();
-            
-            player.GetComponent<PlayerSaveLoadManager>().IsPlayerLoadReady -= ReInit;
+            _inventoryComponent.accessories.OnItemChanged -= OnSlotListChanged;
+            _storageGrid?.DisposeGrid();
+
+            if (player != null)
+                player.GetComponent<PlayerSaveLoadManager>().IsPlayerLoadReady -= ReInit;
         }
         private void OnSlotListChanged(ItemStack _)
         {
@@ -128,16 +138,20 @@ namespace Systems
         {
             var hotBar = _inventoryComponent.hotBar;
             var armor = _inventoryComponent.armor;
-            
+            var accessories = _inventoryComponent.accessories;
+
             ClearMismatched(_inventorySlotsComponent.hotSlots, hotBar);
             ClearMismatched(_inventorySlotsComponent.armourSlots, armor);
-            
+            ClearMismatched(_inventorySlotsComponent.modSlots, accessories);
+
             SpawnMissing(_inventorySlotsComponent.hotSlots, hotBar);
             SpawnMissing(_inventorySlotsComponent.armourSlots, armor);
+            SpawnMissing(_inventorySlotsComponent.modSlots, accessories);
         }
 
         private void ClearMismatched(SlotBase[] slots, ObservableList<ItemStack> list)
         {
+            if (slots == null) return;
             for (int i = 0; i < slots.Length && i < list.Count; i++)
             {
                 var slot = slots[i];
@@ -155,6 +169,7 @@ namespace Systems
 
         private void SpawnMissing(SlotBase[] slots, ObservableList<ItemStack> list)
         {
+            if (slots == null) return;
             for (int i = 0; i < slots.Length && i < list.Count; i++)
             {
                 var stack = list[i];
@@ -174,12 +189,13 @@ namespace Systems
         public void Refresh()
         {
             SpawnFixedInitial();
-            _storageGrid.Rebuild();
+            _storageGrid?.Rebuild();
         }
-        
+
 
         public void SetFilter(IInventoryFilter filter)
         {
+            if (_storageGrid == null) return;
             _inventoryViewComponent.SetFilter(filter);
             _inventorySlotsComponent.storageSlotsPage.text = _inventoryViewComponent.page.ToString();
             _storageGrid.Rebuild();
@@ -187,6 +203,7 @@ namespace Systems
 
         public void SetPage(int i)
         {
+            if (_storageGrid == null) return;
             _inventoryViewComponent.page = Mathf.Max(i, 0);
             _inventorySlotsComponent.storageSlotsPage.text = _inventoryViewComponent.page.ToString();
             _storageGrid.Rebuild();
@@ -194,6 +211,7 @@ namespace Systems
 
         public void NextPage()
         {
+            if (_storageGrid == null) return;
             _inventoryViewComponent.page++;
             _inventorySlotsComponent.storageSlotsPage.text = _inventoryViewComponent.page.ToString();
             _storageGrid.Rebuild();
@@ -201,6 +219,7 @@ namespace Systems
 
         public void PrevPage()
         {
+            if (_storageGrid == null) return;
             _inventoryViewComponent.page = Mathf.Max(_inventoryViewComponent.page - 1, 0);
             _inventorySlotsComponent.storageSlotsPage.text = _inventoryViewComponent.page.ToString();
             _storageGrid.Rebuild();

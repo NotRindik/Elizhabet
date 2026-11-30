@@ -1021,7 +1021,7 @@ TextureImporter:
         height: 17
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      border: {x: 1, y: 1, z: 1, w: 1}
       customData: 
       outline: []
       physicsShape: []
@@ -1614,7 +1614,7 @@ TextureImporter:
         width: 15
         height: 7
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1636,7 +1636,7 @@ TextureImporter:
         width: 15
         height: 12
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -1645,6 +1645,28 @@ TextureImporter:
       bones: []
       spriteID: e8e2570e6bf576c4b8b726150146e738
       internalID: -188853985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_70
+      rect:
+        serializedVersion: 2
+        x: 272
+        y: 91
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 1, y: 1, z: 1, w: 1}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5ba2c6a7e9835bd4a81bb5c3de592ab7
+      internalID: -52540360
       vertices: []
       indices: 
       edges: []
@@ -1731,6 +1753,7 @@ TextureImporter:
       InventorySet_68: 415940831
       InventorySet_69: -188853985
       InventorySet_7: -622426257
+      InventorySet_70: -52540360
       InventorySet_8: -1491435978
       InventorySet_9: -1874834270
   mipmapLimitGroupName: 

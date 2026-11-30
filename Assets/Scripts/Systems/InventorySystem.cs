@@ -113,16 +113,23 @@ namespace Systems
             if (item == null || item.isSelected || item == _inventoryComponent.ActiveItem)
                 return;
 
-            if (TryAddToExistingStack(item))
+            if (TryAddToExistingStack(item, out var existingStack))
+            {
+                _inventoryComponent.NotifyItemPickedUp(existingStack);
                 return;
+            }
 
             var newStack = CreateStack(item);
             if (AddStackToInventory(newStack, out bool inHotbar))
+            {
                 HandleActiveItem(item, newStack, inHotbar);
+                _inventoryComponent.NotifyItemPickedUp(newStack);
+            }
         }
-        
-        private bool TryAddToExistingStack(Item item)
+
+        private bool TryAddToExistingStack(Item item, out ItemStack addedTo)
         {
+            addedTo = null;
             foreach (var stack in _inventoryComponent.PickupSlots())
             {
                 if (stack == null)
@@ -142,6 +149,7 @@ namespace Systems
                         ));
                     SetActiveWeapon(_inventoryComponent.CurrentActiveIndex);
                     Object.Destroy(item.gameObject);
+                    addedTo = stack;
                     return true;
                 }
             }
@@ -462,6 +470,9 @@ namespace Systems
         
         public delegate void ActiveItemChangedHandler(Item current, Item previous);
         public event ActiveItemChangedHandler OnActiveItemChange;
+
+        public event Action<ItemStack> OnItemPickedUp;
+        public void NotifyItemPickedUp(ItemStack stack) => OnItemPickedUp?.Invoke(stack);
 
         private Item _activeItem;
 

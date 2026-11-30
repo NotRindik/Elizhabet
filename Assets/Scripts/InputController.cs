@@ -48,6 +48,7 @@ public class InputState : IComponent, IDisposable
 
     // UI
     public InputActionState Book = new();
+    public InputActionState QuickInventory = new();
     public InputActionState Back = new();
     public InputActionState Navigate = new();
     public InputActionState Submit = new();
@@ -75,6 +76,7 @@ public class InputState : IComponent, IDisposable
 
         // UI
         actionState.Add(nameof(Book), Book);
+        actionState.Add(nameof(QuickInventory), QuickInventory);
         actionState.Add(nameof(Back), Back);
         actionState.Add(nameof(Navigate), Navigate);
         actionState.Add(nameof(Submit), Submit);
@@ -207,6 +209,7 @@ public class PlayerSourceInput : IInputProvider, IDisposable
 
         // UI
         Bind<bool>(inputActions.UI.BookOpen, InputState.Book);
+        Bind<bool>(inputActions.UI.QuickInventory, InputState.QuickInventory);
         Bind<Vector2>(inputActions.UI.Navigate, InputState.Navigate);
         Bind<bool>(inputActions.UI.Submit, InputState.Submit);
         Bind<bool>(inputActions.UI.Cancel, InputState.Cancel);

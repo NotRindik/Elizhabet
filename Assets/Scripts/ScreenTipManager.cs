@@ -42,6 +42,7 @@ public class ScreenTipManager : MonoBehaviour
     private void OnDestroy()
     {
         seq?.Kill();
+        CameraPointExtension.SetPaused(this, false);
         closeButton.onClick.RemoveListener(Hide);
         if (Instance == this) Instance = null;
     }
@@ -73,6 +74,7 @@ public class ScreenTipManager : MonoBehaviour
         RefreshText();
 
         Manipulator.FreezePlayer(true);
+        CameraPointExtension.SetPaused(this, true);
         isVisible = true;
 
         seq?.Kill();
@@ -99,6 +101,7 @@ public class ScreenTipManager : MonoBehaviour
         isVisible = false;
 
         Manipulator.FreezePlayer(false);
+        CameraPointExtension.SetPaused(this, false);
 
         seq?.Kill();
 

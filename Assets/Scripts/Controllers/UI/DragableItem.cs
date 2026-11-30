@@ -359,10 +359,10 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
             if (hit.gameObject == gameObject) continue;
             if ((uiRaycastMask.value & (1 << hit.gameObject.layer)) == 0) continue;
 
-            var book = hit.gameObject.GetComponentInParent<BookController>();
-            if (book != null)
+            var window = hit.gameObject.GetComponentInParent<InventoryWindowController>();
+            if (window != null)
             {
-                foundBelt = !book._isBookOpen;
+                foundBelt = !window.IsOpen;
                 break;
             }
 
