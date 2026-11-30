@@ -75,8 +75,9 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
 
         RefreshScreenCache();
 
-        Vector2 mouse = InputManager.inputActions.Player.Point.ReadValue<Vector2>();
-        Vector2 normalized = GetNormalizedMouse(mouse);
+        Vector2 normalized = InputDevices.UsingGamepad
+            ? Vector2.ClampMagnitude(GamepadAim.Stick, 1f)
+            : GetNormalizedMouse(InputManager.inputActions.Player.Point.ReadValue<Vector2>());
 
         _debugNormalized = normalized;
 

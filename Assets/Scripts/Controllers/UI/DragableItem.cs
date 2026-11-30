@@ -280,6 +280,30 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
 
     public void OnBeginDrag(PointerEventData eventData)
     {
+        BeginDragCore(ResolveBeltUnderCursor(eventData));
+    }
+
+    public bool IsDragging => _isDragging;
+
+    public void BeginExternalDrag(bool belt)
+    {
+        BeginDragCore(belt);
+    }
+
+    public void MoveExternalDrag(Vector3 worldPosition, bool belt)
+    {
+        _dragTargetPosition = worldPosition;
+        if (belt != _lastBeltState)
+            SetVisualContext(belt);
+    }
+
+    public void EndExternalDrag()
+    {
+        OnEndDrag(null);
+    }
+
+    private void BeginDragCore(bool? beltUnderCursor)
+    {
         if (dragAnim != null && dragAnim.IsActive())
         {
             dragAnim.Kill();
@@ -295,7 +319,7 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
         _dragTargetPosition = _rectTransform.position;
         _followVelocity = Vector3.zero;
 
-        var belt = ResolveBeltUnderCursor(eventData) ?? _lastBeltState;
+        var belt = beltUnderCursor ?? _lastBeltState;
         if (!belt.HasValue) return;
 
         if (belt == _lastBeltState)

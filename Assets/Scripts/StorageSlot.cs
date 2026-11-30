@@ -46,6 +46,7 @@ public class StorageSlot : SlotBase
     {
         ItemVisual = item;
         ItemVisual.parentAfterDrag = transform;
+        ItemVisual.sourceSlot = this;
         ItemVisual.transform.SetAsLastSibling();
 
         item.slotIndex = Index;

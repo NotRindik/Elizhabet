@@ -150,5 +150,11 @@ public class ModificatorItemComponent : IComponent,ISaveSerialize
     public ModDescriptor ModDescriptor;
     public void ApplyConfig(AbstractEntity config)
     {
+        var modConfig = config.GetControllerComponentDirect<ModificatorItemComponent>();
+        if (modConfig == null)
+            return;
+
+        modificationBodyParts = modConfig.modificationBodyParts;
+        ModDescriptor = modConfig.ModDescriptor;
     }
 }
