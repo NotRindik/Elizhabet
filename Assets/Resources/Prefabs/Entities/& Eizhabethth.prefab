@@ -27,6 +27,7 @@ GameObject:
   - component: {fileID: 4451847288465109682}
   - component: {fileID: 1158548536814062966}
   - component: {fileID: 9216772259841912547}
+  - component: {fileID: 4719305528610374823}
   m_Layer: 8
   m_Name: '& Eizhabethth'
   m_TagString: Untagged
@@ -5130,3 +5131,19 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3977794713260914533, guid: 8e055a3eff0a7a343abe2c7585f6bcbc, type: 3}
   m_PrefabInstance: {fileID: 8728228172834557695}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4719305528610374823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006618339421295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569805726cf57f94faf44aaf6a612e26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  character: {fileID: 11400000, guid: 9ef16af11fbd00b458458af588983112, type: 2}
+  headAnchor: {fileID: 0}
+  anchorOffset: {x: 0, y: 0.75, z: 0}
+  isPlayer: 1

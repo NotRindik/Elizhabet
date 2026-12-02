@@ -30,6 +30,8 @@ public class ContextManager : MonoBehaviour
 
     public ExtraSpawnManager extraSpawnManager = new();
 
+    public DialogueSpeakerRegistry dialogueSpeakers = new();
+
     public Action<Camera> OnCameraChange;
 
     public Camera temp;
@@ -64,5 +66,6 @@ public class ContextManager : MonoBehaviour
     private void OnDestroy()
     {
         extraSpawnManager.Dispose();
+        dialogueSpeakers.Dispose();
     }
 }

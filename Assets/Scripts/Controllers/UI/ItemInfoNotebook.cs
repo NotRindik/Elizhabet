@@ -18,77 +18,80 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
     [SerializeField] private float minHeight = 220f;
     [SerializeField] private float maxHeight = 460f;
 
-    [System.Serializable]
-    private struct RarityColor
-    {
-        public RarityComponent.Rarity rarity;
-        public Color color;
-
-        public RarityColor(RarityComponent.Rarity rarity, Color color)
-        {
-            this.rarity = rarity;
-            this.color = color;
-        }
-    }
-
-    [Header("Ink")]
-    [SerializeField] private Color nameInk = new Color32(0x2E, 0x2A, 0x4F, 0xFF);
-    [SerializeField] private Color labelInk = new Color32(0x4A, 0x44, 0x70, 0xFF);
-    [SerializeField] private Color descriptionInk = new Color32(0x2F, 0x6B, 0xC4, 0xFF);
+    [Header("Text")]
     [SerializeField] private int nameSizePercent = 115;
 
-    [Header("Stat Colors")]
-    [SerializeField] private Color damageInk = new Color32(0xE5, 0x39, 0x35, 0xFF);
-    [SerializeField] private Color critInk = new Color32(0xD5, 0x00, 0x32, 0xFF);
-    [SerializeField] private Color penetrationInk = new Color32(0xF5, 0x7C, 0x00, 0xFF);
-    [SerializeField] private Color attackSpeedInk = new Color32(0x00, 0x97, 0xA7, 0xFF);
-    [SerializeField] private Color manaInk = new Color32(0x1E, 0x6F, 0xE5, 0xFF);
-    [SerializeField] private Color cooldownInk = new Color32(0x5C, 0x4D, 0xD6, 0xFF);
-    [SerializeField] private Color protectionInk = new Color32(0x2E, 0x9E, 0x44, 0xFF);
-    [SerializeField] private Color durabilityHighInk = new Color32(0x2E, 0x9E, 0x44, 0xFF);
-    [SerializeField] private Color durabilityMidInk = new Color32(0xF0, 0x9A, 0x00, 0xFF);
-    [SerializeField] private Color durabilityLowInk = new Color32(0xE5, 0x39, 0x35, 0xFF);
-
-    [Header("Type & Rarity")]
+    [Header("Tags")]
     [SerializeField] private DragableItem typeColorSource;
     [SerializeField, Range(0f, 0.9f)] private float markAlpha = 0.35f;
     [SerializeField] private float minMarkContrast = 4.5f;
-    [SerializeField] private Color paperColor = new Color32(0xF0, 0xE0, 0xC4, 0xFF);
-    [SerializeField] private RarityColor[] rarityColors =
-    {
-        new(RarityComponent.Rarity.Common, new Color32(0xD6, 0xD6, 0xD6, 0xFF)),
-        new(RarityComponent.Rarity.Uncommon, new Color32(0x3A, 0x3A, 0xDE, 0xFF)),
-        new(RarityComponent.Rarity.Rare, new Color32(0x4C, 0xD6, 0x4C, 0xFF)),
-        new(RarityComponent.Rarity.Elite, new Color32(0xD6, 0x48, 0x48, 0xFF)),
-        new(RarityComponent.Rarity.Epic, new Color32(0xCC, 0x30, 0xB8, 0xFF)),
-        new(RarityComponent.Rarity.Legendary, new Color32(0xFF, 0x7A, 0x00, 0xFF)),
-        new(RarityComponent.Rarity.Cum, new Color32(0xFF, 0xFF, 0xF4, 0xFF)),
-        new(RarityComponent.Rarity.Cult, new Color32(0xFF, 0xFF, 0x40, 0xFF)),
-        new(RarityComponent.Rarity.Cursed, new Color32(0x26, 0x26, 0x26, 0xFF)),
-    };
-    [SerializeField] private Color markDarkInk = new Color32(0x22, 0x1E, 0x33, 0xFF);
-    [SerializeField] private Color tagColor = new Color32(0x6F, 0x8F, 0xD9, 0xFF);
     [SerializeField] private int maxTags = 3;
 
-    private readonly System.Collections.Generic.List<(string label, Color color)> _tags = new();
+    private enum Stat { Damage, Crit, Penetration, AttackSpeed, ManaCost, Cooldown, Protection, Durability }
 
-    [Header("Labels")]
-    [SerializeField] private string emptyText = "";
-    [SerializeField] private string weaponLabel = "Weapon";
-    [SerializeField] private string armourLabel = "Armour";
-    [SerializeField] private string modificatorLabel = "Modificator";
-    [SerializeField] private string oneHandedLabel = "One-handed";
-    [SerializeField] private string twoHandedLabel = "Two-handed";
-    [SerializeField] private string rangedLabel = "Ranged";
-    [SerializeField] private string throwableLabel = "Throwable";
-    [SerializeField] private string damageLabel = "Damage";
-    [SerializeField] private string critLabel = "Crit";
-    [SerializeField] private string penetrationLabel = "Penetration";
-    [SerializeField] private string attackSpeedLabel = "Attack speed";
-    [SerializeField] private string manaCostLabel = "Mana cost";
-    [SerializeField] private string cooldownLabel = "Cooldown";
-    [SerializeField] private string protectionLabel = "Protection";
-    [SerializeField] private string durabilityLabel = "Durability";
+    private static string ComponentLabel(object source) => source switch
+    {
+        WeaponComponent => "Weapon",
+        ArmourItemComponent => "Armour",
+        ModificatorItemComponent => "Modificator",
+        TwoHandedMeleeWeapon => "Two-handed",
+        OneHandedWeapon => "One-handed",
+        ShootableWeapon => "Ranged",
+        ThrowableWeapon => "Throwable",
+        _ => null
+    };
+
+    private static string StatLabel(Stat stat) => stat switch
+    {
+        Stat.Damage => "Damage",
+        Stat.Crit => "Crit",
+        Stat.Penetration => "Penetration",
+        Stat.AttackSpeed => "Attack speed",
+        Stat.ManaCost => "Mana cost",
+        Stat.Cooldown => "Cooldown",
+        Stat.Protection => "Protection",
+        Stat.Durability => "Durability",
+        _ => stat.ToString()
+    };
+
+    private static Color StatInk(Stat stat) => stat switch
+    {
+        Stat.Damage => new Color32(229, 57, 53, 255),
+        Stat.Crit => new Color32(213, 0, 50, 255),
+        Stat.Penetration => new Color32(245, 124, 0, 255),
+        Stat.AttackSpeed => new Color32(0, 151, 167, 255),
+        Stat.ManaCost => new Color32(30, 111, 229, 255),
+        Stat.Cooldown => new Color32(92, 77, 214, 255),
+        Stat.Protection => new Color32(46, 158, 68, 255),
+        Stat.Durability => DurabilityHighInk,
+        _ => LabelInk
+    };
+
+    private static Color RarityInk(RarityComponent.Rarity rarity) => rarity switch
+    {
+        RarityComponent.Rarity.Common => new Color32(214, 214, 214, 255),
+        RarityComponent.Rarity.Uncommon => new Color32(58, 58, 222, 255),
+        RarityComponent.Rarity.Rare => new Color32(76, 214, 76, 255),
+        RarityComponent.Rarity.Elite => new Color32(214, 72, 72, 255),
+        RarityComponent.Rarity.Epic => new Color32(204, 48, 184, 255),
+        RarityComponent.Rarity.Legendary => new Color32(255, 122, 0, 255),
+        RarityComponent.Rarity.Cult => new Color32(255, 255, 64, 255),
+        RarityComponent.Rarity.Cum => new Color32(255, 255, 244, 255),
+        RarityComponent.Rarity.Cursed => new Color32(38, 38, 38, 255),
+        _ => LabelInk
+    };
+
+    private static readonly Color NameInk = new Color32(46, 42, 79, 255);
+    private static readonly Color LabelInk = new Color32(74, 68, 112, 255);
+    private static readonly Color DescriptionInk = new Color32(47, 107, 196, 255);
+    private static readonly Color PaperColor = new Color32(240, 224, 196, 255);
+    private static readonly Color MarkDarkInk = new Color32(34, 30, 51, 255);
+    private static readonly Color TagColor = new Color32(111, 143, 217, 255);
+    private static readonly Color DurabilityHighInk = new Color32(46, 158, 68, 255);
+    private static readonly Color DurabilityMidInk = new Color32(240, 154, 0, 255);
+    private static readonly Color DurabilityLowInk = new Color32(229, 57, 53, 255);
+
+    private readonly System.Collections.Generic.List<(string label, Color color)> _tags = new();
 
     [Header("Appear")]
     [SerializeField] private float flyOffset = 320f;
@@ -234,7 +237,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
             stack = null;
 
         _shown = stack;
-        text.text = stack != null ? Build(stack) : emptyText;
+        text.text = stack != null ? Build(stack) : string.Empty;
         Resize();
     }
 
@@ -325,34 +328,34 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (weapon != null)
         {
             var damage = weapon.damage;
-            hasStats |= AppendStat(damageLabel, Format(damage.BaseDamage), damageInk);
+            hasStats |= AppendStat(Stat.Damage, Format(damage.BaseDamage));
             if (damage.CritChance > 0f)
-                hasStats |= AppendStat(critLabel, $"{Format(damage.CritChance * 100f)}% x{Format(damage.CritMultiplier)}", critInk);
+                hasStats |= AppendStat(Stat.Crit, $"{Format(damage.CritChance * 100f)}% x{Format(damage.CritMultiplier)}");
             if (damage.Penetration > 0f)
-                hasStats |= AppendStat(penetrationLabel, Format(damage.Penetration), penetrationInk);
+                hasStats |= AppendStat(Stat.Penetration, Format(damage.Penetration));
         }
 
         if (melee != null && melee.attackSpeed > 0f)
-            hasStats |= AppendStat(attackSpeedLabel, Format(melee.attackSpeed), attackSpeedInk);
+            hasStats |= AppendStat(Stat.AttackSpeed, Format(melee.attackSpeed));
 
         if (prefab is ShootableWeapon shootable && shootable.shootableComponent != null)
         {
             var shoot = shootable.shootableComponent;
             if (shoot.ManaCost > 0f)
-                hasStats |= AppendStat(manaCostLabel, Format(shoot.ManaCost), manaInk);
+                hasStats |= AppendStat(Stat.ManaCost, Format(shoot.ManaCost));
             if (shoot.Cooldown > 0f)
-                hasStats |= AppendStat(cooldownLabel, $"{Format(shoot.Cooldown)}s", cooldownInk);
+                hasStats |= AppendStat(Stat.Cooldown, $"{Format(shoot.Cooldown)}s");
         }
 
         if (armour != null)
-            hasStats |= AppendStat(protectionLabel, Format(armour.protection), protectionInk);
+            hasStats |= AppendStat(Stat.Protection, Format(armour.protection));
 
         if (health != null && health.maxHealth > 0f)
         {
             var current = stack.GetItemComponent<HealthComponent>();
             float now = current != null ? current.currHealth : health.maxHealth;
             float percent = Mathf.Clamp01(now / health.maxHealth);
-            hasStats |= AppendStat(durabilityLabel, $"{Mathf.CeilToInt(now)}/{Mathf.CeilToInt(health.maxHealth)}", DurabilityInk(percent));
+            hasStats |= AppendStat(Stat.Durability, $"{Mathf.CeilToInt(now)}/{Mathf.CeilToInt(health.maxHealth)}", DurabilityInk(percent));
         }
 
         var itemConfig = stack.GetItemComponentFromConfig<ItemComponent>();
@@ -360,7 +363,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         {
             if (hasStats)
                 _builder.Append('\n');
-            _builder.Append("<align=left><color=#").Append(Hex(descriptionInk)).Append('>')
+            _builder.Append("<align=left><color=#").Append(Hex(DescriptionInk)).Append('>')
                 .Append(itemConfig.description.Trim()).Append("</color>");
         }
 
@@ -372,7 +375,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void AppendName(string itemName)
     {
-        _builder.Append("<size=").Append(nameSizePercent).Append("%><color=#").Append(Hex(nameInk)).Append('>')
+        _builder.Append("<size=").Append(nameSizePercent).Append("%><color=#").Append(Hex(NameInk)).Append('>')
             .Append(FitName(itemName)).Append("</color></size>\n");
     }
 
@@ -409,21 +412,21 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
         if (weapon != null)
         {
-            _tags.Add((weaponLabel, TypeInk(ItemCategory.Weapons)));
+            _tags.Add((ComponentLabel(weapon), TypeInk(ItemCategory.Weapons)));
             if (weapon.weaponType != null)
-                _tags.Add((weapon.weaponType.name, tagColor));
-            string kind = WeaponKind(prefab);
+                _tags.Add((weapon.weaponType.name, TagColor));
+            string kind = ComponentLabel(prefab);
             if (!string.IsNullOrEmpty(kind))
-                _tags.Add((kind, tagColor));
+                _tags.Add((kind, TagColor));
         }
         else if (armour != null)
         {
-            _tags.Add((armourLabel, TypeInk(ItemCategory.Armours)));
-            _tags.Add((armour.armourPart.ToString(), tagColor));
+            _tags.Add((ComponentLabel(armour), TypeInk(ItemCategory.Armours)));
+            _tags.Add((armour.armourPart.ToString(), TagColor));
         }
         else if (modificator != null)
         {
-            _tags.Add((modificatorLabel, TypeInk(ItemCategory.Modificators)));
+            _tags.Add((ComponentLabel(modificator), TypeInk(ItemCategory.Modificators)));
         }
 
         if (_tags.Count == 0)
@@ -450,7 +453,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private string Mark(string label, Color background)
     {
-        var visible = Color.Lerp(paperColor, background, markAlpha);
+        var visible = Color.Lerp(PaperColor, background, markAlpha);
         var ink = ReadableInk(background, visible);
         background.a = markAlpha;
         return "<mark=#" + Hex(background) + "><color=#" + Hex(ink) + "> " + label + " </color></mark>";
@@ -460,7 +463,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         if (typeColorSource == null)
             typeColorSource = ResolveTypeColorSource();
-        return typeColorSource != null ? typeColorSource.GetTypeColor(category) : labelInk;
+        return typeColorSource != null ? typeColorSource.GetTypeColor(category) : LabelInk;
     }
 
     private DragableItem ResolveTypeColorSource()
@@ -470,19 +473,11 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         return null;
     }
 
-    private Color RarityInk(RarityComponent.Rarity rarity)
-    {
-        foreach (var entry in rarityColors)
-            if (entry.rarity == rarity)
-                return entry.color;
-        return labelInk;
-    }
-
-    private Color DurabilityInk(float percent)
+    private static Color DurabilityInk(float percent)
     {
         return percent >= 0.5f
-            ? Color.Lerp(durabilityMidInk, durabilityHighInk, (percent - 0.5f) * 2f)
-            : Color.Lerp(durabilityLowInk, durabilityMidInk, percent * 2f);
+            ? Color.Lerp(DurabilityMidInk, DurabilityHighInk, (percent - 0.5f) * 2f)
+            : Color.Lerp(DurabilityLowInk, DurabilityMidInk, percent * 2f);
     }
 
     private Color ReadableInk(Color hue, Color background)
@@ -490,11 +485,11 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         hue.a = 1f;
         for (int step = 0; step <= 10; step++)
         {
-            var ink = Color.Lerp(hue, markDarkInk, step / 10f);
+            var ink = Color.Lerp(hue, MarkDarkInk, step / 10f);
             if (Contrast(background, ink) >= minMarkContrast)
                 return ink;
         }
-        return markDarkInk;
+        return MarkDarkInk;
     }
 
     private static float Contrast(Color a, Color b)
@@ -515,21 +510,11 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         return ColorUtility.ToHtmlStringRGBA(color);
     }
 
-    private string WeaponKind(Item prefab)
-    {
-        return prefab switch
-        {
-            TwoHandedMeleeWeapon => twoHandedLabel,
-            OneHandedWeapon => oneHandedLabel,
-            ShootableWeapon => rangedLabel,
-            ThrowableWeapon => throwableLabel,
-            _ => null
-        };
-    }
+    private bool AppendStat(Stat stat, string value) => AppendStat(stat, value, StatInk(stat));
 
-    private bool AppendStat(string label, string value, Color valueInk)
+    private bool AppendStat(Stat stat, string value, Color valueInk)
     {
-        _builder.Append("<align=left><color=#").Append(Hex(labelInk)).Append('>').Append(label).Append("</color><line-height=0>\n")
+        _builder.Append("<align=left><color=#").Append(Hex(LabelInk)).Append('>').Append(StatLabel(stat)).Append("</color><line-height=0>\n")
             .Append("<align=right><color=#").Append(Hex(valueInk)).Append('>')
             .Append(value).Append("</color><line-height=100%>\n");
         return true;

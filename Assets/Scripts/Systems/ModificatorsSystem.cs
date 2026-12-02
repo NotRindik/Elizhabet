@@ -14,6 +14,7 @@ namespace Assets.Scripts.Systems
     {
         private ModificatorsComponent modificatorsComponent;
         private InventoryComponent inventoryComponent;
+        private PlayerSaveLoadManager saveLoadManager;
 
         public override void Initialize(AbstractEntity owner)
         {
@@ -21,12 +22,27 @@ namespace Assets.Scripts.Systems
             modificatorsComponent = owner.GetControllerComponent<ModificatorsComponent>();
             inventoryComponent = owner.GetControllerComponent<InventoryComponent>();
 
+            EquipAll();
+
+            inventoryComponent.accessories.OnItemSet += HandleSlotChanged;
+
+            saveLoadManager = owner.GetComponent<PlayerSaveLoadManager>();
+            if (saveLoadManager != null)
+                saveLoadManager.IsPlayerLoadReady += Resync;
+        }
+
+        private void EquipAll()
+        {
             foreach (var stack in inventoryComponent.armor.Raw.Concat(inventoryComponent.accessories.Raw))
                 Equip(stack);
-            
-            inventoryComponent.accessories.OnItemSet += HandleSlotChanged;
         }
-        
+
+        private void Resync()
+        {
+            modificatorsComponent.DisposeAll();
+            EquipAll();
+        }
+
         
         private void HandleSlotChanged(ItemStack oldStack, ItemStack newStack)
         {
@@ -58,6 +74,8 @@ namespace Assets.Scripts.Systems
         public void Dispose()
         {
             inventoryComponent.accessories.OnItemSet -= HandleSlotChanged;
+            if (saveLoadManager != null)
+                saveLoadManager.IsPlayerLoadReady -= Resync;
         }
     }
 
@@ -71,10 +89,10 @@ namespace Assets.Scripts.Systems
 
         public bool RemoveMod(ItemStack stack)
         {
-            if (Descriptors[stack].modSys is IDisposable d) d.Dispose();
-            
-            if (!Descriptors.Remove(stack)) return false;
-            return true;
+            if (!Descriptors.TryGetValue(stack, out var descriptor)) return false;
+
+            if (descriptor.modSys is IDisposable d) d.Dispose();
+            return Descriptors.Remove(stack);
         }
 
         public ModDescriptor GetModBySystem(ISystem system)

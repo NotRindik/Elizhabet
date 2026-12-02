@@ -52,10 +52,18 @@ public class PausePage : MonoBehaviour
         CanvasGroup.interactable = show;
         CanvasGroup.blocksRaycasts = show;
 
+        var input = InputManager.inputActions;
+        bool inDialogue = DIALOGUE.DialogueSystem.instance != null && DIALOGUE.DialogueSystem.instance.isRunningConversation;
+
         if (show)
-            InputManager.inputActions.Player.Disable();
+        {
+            input.Player.Disable();
+            input.Dialogue.Disable();
+        }
+        else if (inDialogue)
+            input.Dialogue.Enable();
         else
-            InputManager.inputActions.Player.Enable();
+            input.Player.Enable();
 
         TimeManager.FreezeUnFreeze(show);
         CameraPointExtension.SetPaused(this, show);
