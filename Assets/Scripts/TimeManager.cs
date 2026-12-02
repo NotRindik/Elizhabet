@@ -10,6 +10,7 @@ public static class TimeManager
     static float defaultFixedDelta = -1f;
 
     static float gameplayScale = 1f;
+    static float slowMotionScale = 1f;
     static int freezeCount;
 
     static bool isLocked;
@@ -21,7 +22,7 @@ public static class TimeManager
     {
         if (defaultFixedDelta < 0f) defaultFixedDelta = Time.fixedDeltaTime;
 
-        float scale = freezeCount > 0 ? 0f : gameplayScale;
+        float scale = freezeCount > 0 ? 0f : gameplayScale * slowMotionScale;
 
         Time.timeScale = scale;
         if (scale > 0f) Time.fixedDeltaTime = defaultFixedDelta * scale;
@@ -88,6 +89,12 @@ public static class TimeManager
         Apply();
     }
 
+    public static void SetSlowMotion(float scale)
+    {
+        slowMotionScale = Mathf.Clamp01(scale);
+        Apply();
+    }
+
     public static void FreezeUnFreeze(bool isFreeze)
     {
         if (isFreeze) FreezGame();
@@ -96,14 +103,12 @@ public static class TimeManager
 
     public static void FreezGame()
     {
-        if (isLocked) return;
         freezeCount++;
         Apply();
     }
 
     public static void UnFreeze()
     {
-        if (isLocked) return;
         freezeCount = Mathf.Max(0, freezeCount - 1);
         Apply();
     }

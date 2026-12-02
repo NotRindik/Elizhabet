@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Controllers;
 using Systems;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public abstract class InventoryWindowController : UIController
 {
@@ -14,8 +15,14 @@ public abstract class InventoryWindowController : UIController
     public InventorySlotsComponent inventorySlotsComponent;
     public InventoryViewComponent InventoryViewComponent = new InventoryViewComponent();
 
+    public PlayerStatsView playerStats = new PlayerStatsView();
+
     public IInputProvider InputProvider;
     protected InventoryComponent _inventoryComponent;
+    protected HealthComponent _healthComponent;
+    protected ProtectionComponent _protectionComponent;
+    private HealthComponent _statsHealth;
+    private ProtectionComponent _statsProtection;
     protected InventorySystem _inventorySystem;
     protected InventorySlotsSystem _inventorySlotSystem;
     public bool isInited;
@@ -24,6 +31,64 @@ public abstract class InventoryWindowController : UIController
     private bool _listensPlayerChange;
 
     public bool IsOpen { get; private set; }
+    public virtual bool UsesBookStyle => false;
+
+    [SerializeField] private float dropZonePadding = 16f;
+
+    public static bool IsOverOpenWindow(Vector2 screenPosition, List<RaycastResult> hits)
+    {
+        foreach (var window in OpenWindows)
+        {
+            var slots = window.inventorySlotsComponent?.AllSlots;
+            if (slots != null)
+                foreach (var slot in slots)
+                    if (slot != null && slot.transform is RectTransform slotRect && ZoneContains(slotRect, screenPosition, window.dropZonePadding))
+                        return true;
+
+            var canvas = window.GetComponentInParent<Canvas>();
+            var scope = canvas != null ? canvas.transform : window.transform;
+            foreach (var hit in hits)
+            {
+                var go = hit.gameObject;
+                if (go == null || !go.transform.IsChildOf(scope))
+                    continue;
+                if (!IsFullScreen(go.transform as RectTransform))
+                    return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool IsFullScreen(RectTransform rect)
+    {
+        if (rect == null)
+            return true;
+        var canvas = rect.GetComponentInParent<Canvas>();
+        if (canvas == null)
+            return false;
+        var root = canvas.rootCanvas.transform as RectTransform;
+        Vector2 size = Vector2.Scale(rect.rect.size, rect.lossyScale);
+        Vector2 rootSize = Vector2.Scale(root.rect.size, root.lossyScale);
+        return size.x >= rootSize.x * 0.9f && size.y >= rootSize.y * 0.9f;
+    }
+
+    private static bool ZoneContains(RectTransform zone, Vector2 screenPosition, float padding)
+    {
+        if (!zone.gameObject.activeInHierarchy)
+            return false;
+
+        var canvas = zone.GetComponentInParent<Canvas>();
+        var cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(zone, screenPosition, cam, out var local))
+            return false;
+
+        var rect = zone.rect;
+        rect.xMin -= padding;
+        rect.yMin -= padding;
+        rect.xMax += padding;
+        rect.yMax += padding;
+        return rect.Contains(local);
+    }
 
     protected virtual bool IsWindowEnabled() => true;
 
@@ -45,11 +110,17 @@ public abstract class InventoryWindowController : UIController
         if (InputProvider != null)
             UnsubscribeInput();
 
+        UnbindStats();
+
         _inventoryComponent = player.GetControllerComponent<InventoryComponent>();
         _inventorySystem = player.GetControllerSystem<InventorySystem>();
         InputProvider = player.GetControllerSystem<IInputProvider>();
+        _healthComponent = player.GetControllerComponent<HealthComponent>();
+        _protectionComponent = player.GetControllerComponent<ProtectionComponent>();
 
         AddControllerComponent(_inventoryComponent);
+        AddControllerComponent(_healthComponent);
+        AddControllerComponent(_protectionComponent);
 
         _borrowedSystems.Clear();
         if (_inventorySystem != null) _borrowedSystems.Add(_inventorySystem);
@@ -78,11 +149,60 @@ public abstract class InventoryWindowController : UIController
             _inventorySlotSystem.ReInitPlayer();
         }
 
+        BindStats();
         isInited = true;
     }
 
     public virtual void DeInit()
     {
+        UnbindStats();
+    }
+
+    private void BindStats()
+    {
+        UnbindStats();
+
+        _statsHealth = _healthComponent;
+        _statsProtection = _protectionComponent;
+
+        if (_statsHealth != null)
+        {
+            _statsHealth.OnMaxHealthDataChanged += SetHealthText;
+            _statsHealth.OnCurrHealthDataChanged += SetHealthText;
+            SetHealthText(0f);
+        }
+
+        if (_statsProtection != null)
+        {
+            _statsProtection.OnProtectionChange += SetProtectionText;
+            SetProtectionText(_statsProtection.Protection);
+        }
+    }
+
+    private void UnbindStats()
+    {
+        if (_statsHealth != null)
+        {
+            _statsHealth.OnMaxHealthDataChanged -= SetHealthText;
+            _statsHealth.OnCurrHealthDataChanged -= SetHealthText;
+        }
+        if (_statsProtection != null)
+            _statsProtection.OnProtectionChange -= SetProtectionText;
+
+        _statsHealth = null;
+        _statsProtection = null;
+    }
+
+    private void SetHealthText(float _)
+    {
+        if (playerStats.health != null && _statsHealth != null)
+            playerStats.health.text = $"{Mathf.CeilToInt(_statsHealth.currHealth)}/{Mathf.CeilToInt(_statsHealth.maxHealth)}";
+    }
+
+    private void SetProtectionText(float value)
+    {
+        if (playerStats.protecton != null)
+            playerStats.protecton.text = $"{value}";
     }
 
     protected abstract void SubscribeInput();
@@ -94,8 +214,11 @@ public abstract class InventoryWindowController : UIController
         if (IsOpen == open)
             return true;
 
-        if (open && OpenWindows.Count > 0)
+        if (open && (OpenWindows.Count > 0 || TimeManager.IsFrozen))
             return false;
+
+        if (!open)
+            DragableItem.ResolveAll();
 
         IsOpen = open;
         if (open) OpenWindows.Add(this);
@@ -123,6 +246,12 @@ public abstract class InventoryWindowController : UIController
         state.Crouch.Enabled = enabled;
         state.Slide.Enabled = enabled;
         state.Dash.Enabled = enabled;
+
+        if (enabled && InputManager.inputActions != null)
+        {
+            var move = InputManager.inputActions.Player.Move.ReadValue<Vector2>();
+            state.Move.Update(move != Vector2.zero, move);
+        }
     }
 
     public override T GetControllerSystem<T>()

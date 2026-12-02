@@ -9,6 +9,7 @@ using UnityEngine.UI;
 public class GamepadInventoryNavigator : MonoBehaviour
 {
     public BookController book;
+    public QuickInventoryController quickInventory;
     public RectTransform selectionFrame;
 
     [Header("Navigation")]
@@ -44,12 +45,39 @@ public class GamepadInventoryNavigator : MonoBehaviour
     private readonly List<RaycastResult> _hits = new();
     private PointerEventData _pointer;
 
+    private InventoryWindowController _window;
+
+    public static GamepadInventoryNavigator Active { get; private set; }
+
     private SlotBase SelectedSlot => _selected as SlotBase;
+
+    public bool TryGetFocusScreenPoint(out Vector2 point)
+    {
+        if (_open && InputDevices.UsingGamepad && _selected != null && _selected.gameObject.activeInHierarchy)
+        {
+            point = ScreenPos(_selected);
+            return true;
+        }
+
+        point = default;
+        return false;
+    }
 
     private void Awake()
     {
         if (book == null)
             book = GetComponentInParent<BookController>();
+        if (quickInventory == null)
+            quickInventory = FindFirstObjectByType<QuickInventoryController>(FindObjectsInactive.Include);
+    }
+
+    private InventoryWindowController ResolveOpenWindow()
+    {
+        if (book != null && book.IsOpen)
+            return book;
+        if (quickInventory != null && quickInventory.IsOpen)
+            return quickInventory;
+        return null;
     }
 
     private void OnEnable()
@@ -61,6 +89,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
     {
         InputDevices.OnSchemeChanged -= OnSchemeChanged;
         Close();
+        _window = null;
     }
 
     private void OnDestroy()
@@ -89,14 +118,14 @@ public class GamepadInventoryNavigator : MonoBehaviour
 
     private void Update()
     {
-        if (book == null)
-            return;
-
-        bool isOpen = book.IsOpen;
-        if (isOpen && !_open)
-            Open();
-        else if (!isOpen && _open)
+        var window = ResolveOpenWindow();
+        if (window != _window)
+        {
             Close();
+            _window = window;
+            if (_window != null)
+                Open();
+        }
 
         if (!_open || !InputDevices.UsingGamepad)
             return;
@@ -119,6 +148,8 @@ public class GamepadInventoryNavigator : MonoBehaviour
             Cancel();
         else if (pad.buttonNorth.wasPressedThisFrame)
             FastMove();
+        else if (pad.buttonWest.wasPressedThisFrame)
+            DropToWorld();
         else if (_carried == null && pad.rightShoulder.wasPressedThisFrame)
             Page(true);
         else if (_carried == null && pad.leftShoulder.wasPressedThisFrame)
@@ -131,6 +162,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
     private void Open()
     {
         _open = true;
+        Active = this;
         if (!InputDevices.UsingGamepad)
             return;
         BlockGameplay(true);
@@ -143,6 +175,8 @@ public class GamepadInventoryNavigator : MonoBehaviour
         if (!_open)
             return;
         _open = false;
+        if (Active == this)
+            Active = null;
         CancelCarry();
         BlockGameplay(false);
         SetFrameVisible(false);
@@ -159,7 +193,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
             return;
         }
 
-        var state = book.InputProvider?.GetState();
+        var state = _window?.InputProvider?.GetState();
         if (state == null)
             return;
         foreach (var s in new[] { state.Interact, state.OnDrop, state.ThrowItem, state.Previous, state.Next, state.WeaponWheel })
@@ -174,7 +208,9 @@ public class GamepadInventoryNavigator : MonoBehaviour
     private void CollectTargets()
     {
         _targets.Clear();
-        var slots = book.inventorySlotsComponent?.AllSlots;
+        if (_window == null)
+            return;
+        var slots = _window.inventorySlotsComponent?.AllSlots;
         if (slots != null)
         {
             var freeStorage = FirstFreeStorage();
@@ -192,7 +228,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
 
         if (!includeButtons || _carried != null)
             return;
-        book.GetComponentsInChildren(false, _buttonsBuffer);
+        _window.GetComponentsInChildren(false, _buttonsBuffer);
         foreach (var button in _buttonsBuffer)
             if (button.IsInteractable() && IsUsable(button) && !IsCovered(button))
                 _targets.Add(button);
@@ -227,7 +263,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
 
     private StorageSlot FirstFreeStorage()
     {
-        var storage = book.inventorySlotsComponent?.storageSlots;
+        var storage = _window != null ? _window.inventorySlotsComponent?.storageSlots : null;
         if (storage == null)
             return null;
         foreach (var slot in storage)
@@ -242,10 +278,10 @@ public class GamepadInventoryNavigator : MonoBehaviour
         if (es == null)
             return;
         var current = es.currentSelectedGameObject;
-        if (current == null)
+        if (current == null || _window == null)
             return;
-        var canvas = book.GetComponentInParent<Canvas>(true);
-        var scope = canvas != null ? canvas.transform : book.transform;
+        var canvas = _window.GetComponentInParent<Canvas>(true);
+        var scope = canvas != null ? canvas.transform : _window.transform;
         if (current.transform.IsChildOf(scope))
             es.SetSelectedGameObject(null);
     }
@@ -353,6 +389,12 @@ public class GamepadInventoryNavigator : MonoBehaviour
             return;
         }
 
+        if (_window != book)
+        {
+            _window?.SetOpen(false);
+            return;
+        }
+
         var state = book.InputProvider?.GetState();
         if (state == null)
             return;
@@ -382,8 +424,31 @@ public class GamepadInventoryNavigator : MonoBehaviour
         Punch(slot.transform);
     }
 
+    private void DropToWorld()
+    {
+        if (_carried != null)
+        {
+            var carried = _carried;
+            _carried = null;
+            var source = carried.sourceSlot;
+            carried.EndExternalDrag();
+            if (source != null)
+                source.DropToWorld(carried);
+            return;
+        }
+
+        var slot = SelectedSlot;
+        var item = slot != null ? slot.GetItem() : null;
+        if (item == null || item.IsAnimating)
+            return;
+        Punch(slot.transform);
+        slot.DropToWorld(item);
+    }
+
     private void Page(bool next)
     {
+        if (_window != book)
+            return;
         if (next)
             book.NextPage();
         else
@@ -394,7 +459,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
 
     private Component InitialTarget()
     {
-        var slots = book.inventorySlotsComponent;
+        var slots = _window != null ? _window.inventorySlotsComponent : null;
         var player = ContextManager.Instance != null ? ContextManager.Instance.player : null;
         var inventory = player != null ? player.GetControllerComponent<InventoryComponent>() : null;
         if (slots?.hotSlots != null && inventory != null)
@@ -455,7 +520,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
 
     private static bool IsBelt(SlotBase slot)
     {
-        return slot.GetComponentInParent<BookController>() == null;
+        return slot.UsesBeltVisual;
     }
 
     private static Vector3 Center(Component target)
@@ -487,6 +552,14 @@ public class GamepadInventoryNavigator : MonoBehaviour
         bool changed = target != _selected;
         _selected = target;
         MoveFrame(target, instant);
+        if (changed)
+        {
+            var focusedItem = target is SlotBase slot ? slot.GetItem() : null;
+            if (focusedItem != null)
+                DragableItem.Focus(focusedItem);
+            else
+                DragableItem.LoseFocus(null);
+        }
         if (changed && !instant)
             Punch(target.transform);
     }

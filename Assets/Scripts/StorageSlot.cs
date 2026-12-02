@@ -52,7 +52,7 @@ public class StorageSlot : SlotBase
         item.slotIndex = Index;
         item.itemData.SlotIndex = Index;
         item.itemData.PageIndex = currPage;
-        item.SetVisualContext(IsBeltSlot); 
+        item.SetVisualContext(UsesBeltVisual);
     }
 
     public override SlotRef GetSlotRef()

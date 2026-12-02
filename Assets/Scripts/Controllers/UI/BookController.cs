@@ -3,12 +3,10 @@ using Controllers;
 using Systems;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class BookController : InventoryWindowController
 {
-    private HealthComponent _healthComponent;
-    private ProtectionComponent _protectionComponent;
-
     public GameObject playerView;
 
     public AnimationComponent animationComponent;
@@ -16,10 +14,7 @@ public class BookController : InventoryWindowController
     private Action<InputContext> BookOpenCloseHandler;
     private Action<InputContext> _tabFallbackHandler;
 
-    public PlayerStatsView playerStats = new PlayerStatsView();
-
-    public Action<float> MaxHealthUpdater;
-    public Action<float> ProtectionUpdater;
+    public override bool UsesBookStyle => true;
 
     protected override bool IsWindowEnabled()
     {
@@ -27,35 +22,48 @@ public class BookController : InventoryWindowController
         return !(globalSaves.TryGetData("InventoryActive", out string isActive) && isActive == "0");
     }
 
-    protected override void BindPlayer(PlayerController player)
-    {
-        _healthComponent = player.GetControllerComponent<HealthComponent>();
-        _protectionComponent = player.GetControllerComponent<ProtectionComponent>();
-
-        AddControllerComponent(_healthComponent);
-        AddControllerComponent(_protectionComponent);
-    }
-
     public override void Init()
     {
         base.Init();
-
-        MaxHealthUpdater = c => playerStats.health.text = $"{c}";
-        ProtectionUpdater = c => playerStats.protecton.text = $"{c}";
-
-        MaxHealthUpdater?.Invoke(_healthComponent.maxHealth);
-        ProtectionUpdater?.Invoke(_protectionComponent.Protection);
-
-        _healthComponent.OnMaxHealthDataChanged += MaxHealthUpdater;
-        _protectionComponent.OnProtectionChange += ProtectionUpdater;
+        UseUnscaledTime();
     }
 
-    public override void DeInit()
+    private EyeLookAtCursorPreview _eyePreview;
+
+    public Texture PreviewTexture
     {
-        if (_healthComponent != null && MaxHealthUpdater != null)
-            _healthComponent.OnMaxHealthDataChanged -= MaxHealthUpdater;
-        if (_protectionComponent != null && ProtectionUpdater != null)
-            _protectionComponent.OnProtectionChange -= ProtectionUpdater;
+        get
+        {
+            var cam = playerView != null ? playerView.GetComponent<Camera>() : null;
+            return cam != null ? cam.targetTexture : null;
+        }
+    }
+
+    public void SetPreviewActive(bool active, RawImage image = null)
+    {
+        if (playerView == null)
+            return;
+
+        playerView.SetActive(active);
+
+        if (_eyePreview == null)
+            _eyePreview = playerView.GetComponentInChildren<EyeLookAtCursorPreview>(true);
+        if (_eyePreview != null)
+            _eyePreview.SetPreviewImage(image);
+    }
+
+    private void UseUnscaledTime()
+    {
+        foreach (var animator in GetComponentsInParent<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var animator in GetComponentsInChildren<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var animator in playerView.GetComponentsInChildren<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var trail in playerView.GetComponentsInChildren<SpriteGhostTrail>(true))
+            trail.useUnscaledTime = true;
+        foreach (var hair in playerView.GetComponentsInChildren<HairChain>(true))
+            hair.useUnscaledTime = true;
     }
 
     public void Toggle()
@@ -103,11 +111,11 @@ public class BookController : InventoryWindowController
         {
             animationComponent.CrossFade("Appear", 0.1f);
             InputProvider.GetState().Back.started += BookOpenCloseHandler;
-            playerView.gameObject.SetActive(true);
+            SetPreviewActive(true);
         }
         else
         {
-            playerView.gameObject.SetActive(false);
+            SetPreviewActive(false);
             animationComponent.CrossFade("Disappear", 0.1f);
             InputProvider.GetState().Back.started -= BookOpenCloseHandler;
         }

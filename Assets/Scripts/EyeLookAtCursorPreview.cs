@@ -18,6 +18,20 @@ public sealed class EyeLookAtCursorPreview : MonoBehaviour
     
     SpriteFlipSystem  flip;
 
+    private RawImage _defaultImage;
+    private bool _hasDefaultImage;
+
+    public void SetPreviewImage(RawImage image)
+    {
+        if (!_hasDefaultImage)
+        {
+            _defaultImage = previewImage;
+            _hasDefaultImage = true;
+        }
+
+        previewImage = image != null ? image : _defaultImage;
+    }
+
     private void Start()
     {
         var abstractEntity = GetComponent<AbstractEntity>();
@@ -28,8 +42,10 @@ public sealed class EyeLookAtCursorPreview : MonoBehaviour
     {
         if(previewCamera == null || previewImage == null) return;
 
-        var mouse = InputManager.inputActions.UI.Point.ReadValue<Vector2>();
-        var t = 1f - Mathf.Exp(-smooth * Time.deltaTime);
+        var navigator = GamepadInventoryNavigator.Active;
+        if (navigator == null || !navigator.TryGetFocusScreenPoint(out var mouse))
+            mouse = InputManager.inputActions.UI.Point.ReadValue<Vector2>();
+        var t = 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime);
         Look(leftEye, mouse, t);
         Look(rightEye, mouse, t);
     }

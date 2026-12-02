@@ -1672,28 +1672,6 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: InventorySet_71
-      rect:
-        serializedVersion: 2
-        x: 16
-        y: 512
-        width: 224
-        height: 144
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 13, y: 15, z: 16, w: 14}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e74f1e4afd223f54ca6a50af045ed783
-      internalID: 499905397
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: InventorySet_72
       rect:
         serializedVersion: 2
@@ -1716,23 +1694,111 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: InventorySet_73
+      name: InventorySet_71
       rect:
         serializedVersion: 2
-        x: 268
-        y: 512
-        width: 162
-        height: 145
+        x: 416
+        y: 305
+        width: 16
+        height: 16
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 38899e086afaafa4092c113b58f993b4
+      spriteID: 2ae8fe5912a8d0c46a625145fd60e70b
+      internalID: 499905397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_73
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 305
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d8392b7a6cfe0e9409cbbcacc21f518c
       internalID: 154967804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_74
+      rect:
+        serializedVersion: 2
+        x: 424
+        y: 296
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 40160ca694051e4408a480e5d59de17a
+      internalID: 1771778206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_75
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 296
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3c7f51b4f1f21a4798c56a92abe57af
+      internalID: 1581546023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_76
+      rect:
+        serializedVersion: 2
+        x: 13
+        y: 510
+        width: 79
+        height: 101
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 6, y: 8, z: 6, w: 62}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5a0e33cf4dd84c4408808f922d7f6e2f
+      internalID: 128287151
       vertices: []
       indices: 
       edges: []
@@ -1823,6 +1889,9 @@ TextureImporter:
       InventorySet_71: 499905397
       InventorySet_72: 49620155
       InventorySet_73: 154967804
+      InventorySet_74: 1771778206
+      InventorySet_75: 1581546023
+      InventorySet_76: 128287151
       InventorySet_8: -1491435978
       InventorySet_9: -1874834270
   mipmapLimitGroupName: 

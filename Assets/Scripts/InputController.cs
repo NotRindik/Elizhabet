@@ -54,6 +54,7 @@ public class InputState : IComponent, IDisposable
     public InputActionState Submit = new();
     public InputActionState Cancel = new();
     public InputActionState FastPress = new();
+    public InputActionState DropItem = new();
 
     public InputState()
     {
@@ -82,6 +83,7 @@ public class InputState : IComponent, IDisposable
         actionState.Add(nameof(Submit), Submit);
         actionState.Add(nameof(Cancel), Cancel);
         actionState.Add(nameof(FastPress), FastPress);
+        actionState.Add(nameof(DropItem), DropItem);
         actionState.Add(nameof(ThrowItem), ThrowItem);
     }
 
@@ -214,6 +216,7 @@ public class PlayerSourceInput : IInputProvider, IDisposable
         Bind<bool>(inputActions.UI.Submit, InputState.Submit);
         Bind<bool>(inputActions.UI.Cancel, InputState.Cancel);
         Bind<bool>(inputActions.UI.FastAction, InputState.FastPress);
+        Bind<bool>(inputActions.UI.DropItem, InputState.DropItem);
         Bind<bool>(inputActions.UI.Back, InputState.Back);
     }
 

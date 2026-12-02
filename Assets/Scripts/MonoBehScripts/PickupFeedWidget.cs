@@ -13,9 +13,16 @@ public class PickupFeedWidget : MonoBehaviour
     [SerializeField] private float fadeOutDuration = 0.3f;
     [SerializeField] private bool newestOnTop = true;
 
+    [Header("Rank")]
+    [SerializeField] private float newestScale = 1.15f;
+    [SerializeField] private float scaleStep = 0.15f;
+    [SerializeField] private float minScale = 0.6f;
+    [SerializeField] private float alphaStep = 0.25f;
+    [SerializeField] private float minAlpha = 0.25f;
+
     private class Entry
     {
-        public ItemStack Stack;
+        public string ItemName;
         public PickupFeedRow Row;
         public int Picked;
     }
@@ -59,26 +66,29 @@ public class PickupFeedWidget : MonoBehaviour
         if (stack == null || rowPrefab == null || container == null)
             return;
 
-        var entry = _entries.Find(e => e.Stack == stack && !e.Row.IsFading);
+        var entry = _entries.Find(e => e.ItemName == stack.itemName && !e.Row.IsFading);
         if (entry != null)
         {
             entry.Picked++;
-            entry.Row.SetCounts(entry.Picked, stack.Count);
+            entry.Row.SetCount(entry.Picked);
             entry.Row.TimeLeft = lifetime;
             entry.Row.Punch();
             PlaceRow(entry.Row);
+            _entries.Remove(entry);
+            _entries.Add(entry);
             return;
         }
 
         var row = GetRow();
         var itemComponent = stack.GetItemComponentFromConfig<ItemComponent>();
         row.Setup(itemComponent?.itemIcon, stack.itemName);
-        row.SetCounts(1, stack.Count);
+        row.SetCount(1);
         row.TimeLeft = lifetime;
+        row.SetRank(RankScale(0), RankAlpha(0), true);
         row.Show(fadeInDuration);
         PlaceRow(row);
 
-        _entries.Add(new Entry { Stack = stack, Row = row, Picked = 1 });
+        _entries.Add(new Entry { ItemName = stack.itemName, Row = row, Picked = 1 });
         TrimOverflow();
     }
 
@@ -112,7 +122,23 @@ public class PickupFeedWidget : MonoBehaviour
             if (entry.Row.TimeLeft <= 0f)
                 Expire(entry);
         }
+
+        UpdateRanks();
     }
+
+    private void UpdateRanks()
+    {
+        int rank = 0;
+        for (int i = _entries.Count - 1; i >= 0; i--)
+        {
+            _entries[i].Row.SetRank(RankScale(rank), RankAlpha(rank), false);
+            rank++;
+        }
+    }
+
+    private float RankScale(int rank) => Mathf.Max(minScale, newestScale - rank * scaleStep);
+
+    private float RankAlpha(int rank) => Mathf.Max(minAlpha, 1f - rank * alphaStep);
 
     private void Expire(Entry entry)
     {
@@ -129,7 +155,6 @@ public class PickupFeedWidget : MonoBehaviour
     {
         var row = _pool.Count > 0 ? _pool.Pop() : Instantiate(rowPrefab, container);
         row.gameObject.SetActive(true);
-        row.transform.localScale = Vector3.one;
         return row;
     }
 }

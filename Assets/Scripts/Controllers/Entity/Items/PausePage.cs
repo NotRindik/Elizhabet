@@ -19,28 +19,45 @@ public class PausePage : MonoBehaviour
         showTween?.Kill();
         CameraPointExtension.SetPaused(this, false);
         InputManager.inputActions.UI.Settings.performed -= ShowHideAction;
+
+        if (isShow)
+        {
+            isShow = false;
+            TimeManager.UnFreeze();
+            InputManager.inputActions.Player.Enable();
+        }
     }
 
     public void ShowHideAction(InputAction.CallbackContext clx)
     {
-        isShow = !isShow;
-        ShowHide(isShow);
+        ShowHide(!isShow);
     }
 
     public void MainMenu()
     {
-        TimeManager.UnFreeze();
+        ShowHide(false);
         GameModeManager.Instance.HandleStartRequest(GameModeManager.Instance.mainMenuMode);
     }
 
-    public void ShowHide(bool isShow)
+    public void ShowHide(bool show)
     {
+        if (isShow == show)
+            return;
+
+        isShow = show;
+
         showTween?.Kill();
-        showTween = CanvasGroup.DOFade(isShow ? 1 : 0,0.2f).SetUpdate(true);
-        
-        CanvasGroup.interactable = isShow;
-        CanvasGroup.blocksRaycasts = isShow;
-        TimeManager.FreezeUnFreeze(isShow);
-        CameraPointExtension.SetPaused(this, isShow);
+        showTween = CanvasGroup.DOFade(show ? 1 : 0,0.2f).SetUpdate(true);
+
+        CanvasGroup.interactable = show;
+        CanvasGroup.blocksRaycasts = show;
+
+        if (show)
+            InputManager.inputActions.Player.Disable();
+        else
+            InputManager.inputActions.Player.Enable();
+
+        TimeManager.FreezeUnFreeze(show);
+        CameraPointExtension.SetPaused(this, show);
     }
 }

@@ -220,6 +220,7 @@ public class ItemComponent : IComponent,ISaveSerialize
     }
 
     public Sprite itemIcon;
+    [TextArea(2, 5)] public string description;
     public int stackSize = 1;
     public EventSound breakSound;
     
@@ -231,6 +232,7 @@ public class ItemComponent : IComponent,ISaveSerialize
         if (itemConfig != null)
         {
             itemIcon = itemConfig.itemIcon;
+            description = itemConfig.description;
             stackSize = itemConfig.stackSize;
             breakSound = itemConfig.breakSound;
             itemPrefab = itemConfig.itemPrefab;

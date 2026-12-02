@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class QuickInventoryController : InventoryWindowController
 {
@@ -8,10 +9,15 @@ public class QuickInventoryController : InventoryWindowController
     [SerializeField] private float fadeDuration = 0.12f;
     [SerializeField] private BookController book;
     [SerializeField] private float holdThreshold = 0.2f;
+    [SerializeField, Range(0.01f, 1f)] private float openTimeScale = 0.1f;
+    [SerializeField] private float slowMotionDuration = 0.15f;
 
     private Action<InputContext> _pressHandler;
     private Action<InputContext> _releaseHandler;
     private Tween _fadeTween;
+    private Tween _slowTween;
+    private float _currentSlow = 1f;
+    private RawImage _previewImage;
 
     private bool _waitingForHold;
     private bool _ignoreRelease;
@@ -60,6 +66,14 @@ public class QuickInventoryController : InventoryWindowController
 
     private void OnPress()
     {
+        if (IsOpen)
+        {
+            SetOpen(false);
+            _waitingForHold = false;
+            _ignoreRelease = true;
+            return;
+        }
+
         if (book != null && book.IsOpen)
         {
             book.Toggle();
@@ -83,7 +97,8 @@ public class QuickInventoryController : InventoryWindowController
 
         if (IsOpen)
         {
-            SetOpen(false);
+            if (!InputDevices.UsingGamepad)
+                SetOpen(false);
         }
         else if (_waitingForHold && book != null)
         {
@@ -111,6 +126,39 @@ public class QuickInventoryController : InventoryWindowController
     protected override void OnOpenChanged(bool open)
     {
         ApplyVisibility(open, false);
+        ApplySlowMotion(open);
+        if (book != null)
+            book.SetPreviewActive(open, open ? ResolvePreviewImage() : null);
+    }
+
+    private RawImage ResolvePreviewImage()
+    {
+        if (_previewImage != null)
+            return _previewImage;
+
+        var texture = book.PreviewTexture;
+        foreach (var image in GetComponentsInChildren<RawImage>(true))
+        {
+            if (texture == null || image.texture == texture)
+            {
+                _previewImage = image;
+                break;
+            }
+        }
+
+        return _previewImage;
+    }
+
+    private void ApplySlowMotion(bool open)
+    {
+        _slowTween?.Kill();
+        _slowTween = DOTween.To(() => _currentSlow, x =>
+            {
+                _currentSlow = x;
+                TimeManager.SetSlowMotion(x);
+            }, open ? openTimeScale : 1f, slowMotionDuration)
+            .SetEase(Ease.OutCubic)
+            .SetUpdate(true);
     }
 
     private void ApplyVisibility(bool visible, bool instant)
@@ -119,6 +167,7 @@ public class QuickInventoryController : InventoryWindowController
             return;
 
         _fadeTween?.Kill();
+        canvasGroup.ignoreParentGroups = visible;
         canvasGroup.interactable = visible;
         canvasGroup.blocksRaycasts = visible;
 
@@ -133,5 +182,8 @@ public class QuickInventoryController : InventoryWindowController
         base.ReferenceClean();
         _instanceCount = Mathf.Max(0, _instanceCount - 1);
         _fadeTween?.Kill();
+        _slowTween?.Kill();
+        _currentSlow = 1f;
+        TimeManager.SetSlowMotion(1f);
     }
 }

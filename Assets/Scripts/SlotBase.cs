@@ -7,7 +7,8 @@ using UnityEngine.EventSystems;
 public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntity)>,IDropHandler
 {
     protected virtual bool IsBeltSlot => false;
-        
+    public bool UsesBeltVisual => IsBeltSlot || !(Owner is InventoryWindowController window && window.UsesBookStyle);
+
     protected DragableItem _itemVisual;
     protected DragableItem ItemVisual
     {
@@ -40,7 +41,7 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
     public virtual void SetData(InventoryItemData item)
     {
         ItemVisual = DrawItem(item);
-        if (ItemVisual) ItemVisual.SetVisualContext(IsBeltSlot);
+        if (ItemVisual) ItemVisual.SetVisualContext(UsesBeltVisual);
     }
     public virtual bool TrySetItem(DragableItem item)
     {
@@ -53,7 +54,7 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
             
             item.slotIndex = Index;
             UpdateItemData(item);
-            ItemVisual.SetVisualContext(IsBeltSlot); 
+            ItemVisual.SetVisualContext(UsesBeltVisual);
             return true;
         }
         return false;
@@ -105,7 +106,7 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
         instance.parentAfterDrag = container.transform;
         
         instance.sourceSlot = this;
-        instance.SetVisualContext(this is HotSlots); 
+        instance.SetVisualContext(UsesBeltVisual);
         
         return instance;
     }
@@ -134,12 +135,34 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
 
     public virtual void OnItemClick()
     {
+        if (ItemVisual == null || !InventoryWindowController.AnyOpen)
+            return;
+
+        var input = Owner.GetControllerSystem<IInputProvider>();
+        if (input != null && input.GetState().DropItem.IsPressed)
+            DropToWorld(ItemVisual);
+    }
+
+    public void DropToWorld(DragableItem item)
+    {
+        if (item == null || InventorySystem == null)
+            return;
+
+        var stack = item.itemData.Item;
+        if (ReferenceEquals(ItemVisual, item))
+            DestroyVisual();
+        else
+            Destroy(item.gameObject);
+
+        InventorySystem.DropStack(stack);
     }
     
     public virtual void OnDrop(PointerEventData eventData)
     {
         var dropped = eventData.pointerDrag;
+        if (dropped == null) return;
         var dragItem = dropped.GetComponent<DragableItem>();
+        if (dragItem == null || !dragItem.IsDragging) return;
         SwapItems(dragItem);
     }
 

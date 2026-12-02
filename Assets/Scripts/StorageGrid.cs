@@ -81,7 +81,7 @@ public class StorageGrid : MonoBehaviour, IDropHandler
         if (dropped == null) return;
 
         var dragItem = dropped.GetComponent<DragableItem>();
-        if (dragItem == null) return;
+        if (dragItem == null || !dragItem.IsDragging) return;
 
         var stack = dragItem.itemData.Item;
         if (stack == null) return;

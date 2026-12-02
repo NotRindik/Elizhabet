@@ -925,6 +925,15 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""DropItem"",
+                    ""type"": ""Button"",
+                    ""id"": ""5d0f3c8e-7a41-4b6e-9c2d-1e8f4a6b3c70"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""FastAction"",
                     ""type"": ""Button"",
                     ""id"": ""83970e5d-db93-4379-ba7e-273f9e371ea1"",
@@ -1404,12 +1413,34 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""9b2e6f14-3c58-4d7a-8e01-6a4c2f9d5b83"",
+                    ""path"": ""<Keyboard>/ctrl"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard&Mouse"",
+                    ""action"": ""DropItem"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c47a1d92-8e3b-4f65-a210-7d9e3b5c8f16"",
+                    ""path"": ""<Gamepad>/buttonWest"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Gamepad"",
+                    ""action"": ""DropItem"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""256ff509-43de-476c-b7a3-2cadad7ef5b5"",
                     ""path"": ""<Gamepad>/select"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
-                    ""action"": ""BookOpen"",
+                    ""action"": ""QuickInventory"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1638,6 +1669,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
         m_UI_TrackedDeviceOrientation = m_UI.FindAction("TrackedDeviceOrientation", throwIfNotFound: true);
         m_UI_BookOpen = m_UI.FindAction("BookOpen", throwIfNotFound: true);
         m_UI_QuickInventory = m_UI.FindAction("QuickInventory", throwIfNotFound: true);
+        m_UI_DropItem = m_UI.FindAction("DropItem", throwIfNotFound: true);
         m_UI_FastAction = m_UI.FindAction("FastAction", throwIfNotFound: true);
         m_UI_Back = m_UI.FindAction("Back", throwIfNotFound: true);
         m_UI_Skip = m_UI.FindAction("Skip", throwIfNotFound: true);
@@ -2000,6 +2032,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
     private readonly InputAction m_UI_TrackedDeviceOrientation;
     private readonly InputAction m_UI_BookOpen;
     private readonly InputAction m_UI_QuickInventory;
+    private readonly InputAction m_UI_DropItem;
     private readonly InputAction m_UI_FastAction;
     private readonly InputAction m_UI_Back;
     private readonly InputAction m_UI_Skip;
@@ -2063,6 +2096,10 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "UI/QuickInventory".
         /// </summary>
         public InputAction @QuickInventory => m_Wrapper.m_UI_QuickInventory;
+        /// <summary>
+        /// Provides access to the underlying input action "UI/DropItem".
+        /// </summary>
+        public InputAction @DropItem => m_Wrapper.m_UI_DropItem;
         /// <summary>
         /// Provides access to the underlying input action "UI/FastAction".
         /// </summary>
@@ -2141,6 +2178,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @QuickInventory.started += instance.OnQuickInventory;
             @QuickInventory.performed += instance.OnQuickInventory;
             @QuickInventory.canceled += instance.OnQuickInventory;
+            @DropItem.started += instance.OnDropItem;
+            @DropItem.performed += instance.OnDropItem;
+            @DropItem.canceled += instance.OnDropItem;
             @FastAction.started += instance.OnFastAction;
             @FastAction.performed += instance.OnFastAction;
             @FastAction.canceled += instance.OnFastAction;
@@ -2200,6 +2240,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @QuickInventory.started -= instance.OnQuickInventory;
             @QuickInventory.performed -= instance.OnQuickInventory;
             @QuickInventory.canceled -= instance.OnQuickInventory;
+            @DropItem.started -= instance.OnDropItem;
+            @DropItem.performed -= instance.OnDropItem;
+            @DropItem.canceled -= instance.OnDropItem;
             @FastAction.started -= instance.OnFastAction;
             @FastAction.performed -= instance.OnFastAction;
             @FastAction.canceled -= instance.OnFastAction;
@@ -2617,6 +2660,13 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnQuickInventory(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "DropItem" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnDropItem(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "FastAction" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

@@ -266,7 +266,7 @@ namespace Systems
             }
             
             int actualIndex = list.FindIndex(s => ReferenceEquals(s, stack));
-            if (actualIndex >= 0 && actualIndex <= 4)
+            if (actualIndex >= 0 && actualIndex < count)
             {
                 SetActiveWeaponWithoutDestroy(actualIndex);
                 return;
@@ -312,6 +312,40 @@ namespace Systems
             }
         }
 
+        public void DropStack(ItemStack stack, float force = 4f)
+        {
+            if (stack == null || stack.Count == 0)
+                return;
+
+            bool wasActive = _inventoryComponent.ActiveItem != null && ReferenceEquals(stack, _inventoryComponent.ActiveStack);
+            int activeIndex = _inventoryComponent.CurrentActiveIndex;
+            if (wasActive)
+                SetActiveWeapon(-1);
+
+            var prefab = GameResourcesManager.Instance.ItemsDataBase.Get(stack.itemName);
+            var items = new List<Dictionary<Type, ISaveSerialize>>(stack.items);
+            _inventoryComponent.RemoveItemAnywhere(stack);
+
+            var origin = owner.transform;
+            float facing = origin.IsFacingLeft() ? -1f : 1f;
+
+            foreach (var data in items)
+            {
+                if (prefab == null)
+                    break;
+
+                var inst = Object.Instantiate(prefab.gameObject, origin.position + Vector3.up * 0.5f, Quaternion.identity);
+                SceneManager.MoveGameObjectToScene(inst, SceneLoader.SceneFlow.CurrentScene);
+                var item = inst.GetComponent<Item>();
+                item.InitAfterSpawnFromInventory(data);
+                var dir = new Vector2(facing, 0.8f + UnityEngine.Random.Range(-0.2f, 0.2f)).normalized;
+                item.Throw(dir, force * UnityEngine.Random.Range(0.85f, 1.15f));
+            }
+
+            if (wasActive)
+                SetNearestItem(Mathf.Max(activeIndex, 0), stack);
+        }
+
         public void ThrowItem(Vector2 dir, float powerN, float force, float torque)
         {
             if (_inventoryComponent.ActiveItem)
@@ -351,7 +385,7 @@ namespace Systems
         {
             int current = _inventoryComponent.CurrentActiveIndex;
             
-            for (int i = current + 1; i < 5; i++)
+            for (int i = current + 1; i < _inventoryComponent.hotBar.Count; i++)
             {
                 if (_inventoryComponent.hotBar[i] != null)
                 {
