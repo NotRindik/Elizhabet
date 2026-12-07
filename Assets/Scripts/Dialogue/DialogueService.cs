@@ -69,6 +69,8 @@ public class DialogueService : MonoBehaviour, IGameService
         Choice.Opened += View.Hide;
         dialogueSystem.SetChoiceView(Choice);
 
+        DialogueGameFunctions.Register(dialogueSystem);
+
         dialogueSystem.onConversationStarted += OnConversationStarted;
         dialogueSystem.onConversationEnded += OnConversationEnded;
 
