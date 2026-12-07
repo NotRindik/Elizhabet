@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: Dialogue_ru
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: ru
+  m_SharedData: {fileID: 11400000, guid: f41361a59251b924e92a8de3ec87fb6f, type: 2}
+  m_Metadata:
+    m_Items: []
+  m_TableData:
+  - m_Id: 255334879232
+    m_Localized: "\u041F\u0440\u0438\u0432\u0435\u0442! \u041A\u0442\u043E \u0431\u044B
+      \u044D\u0442\u043E \u043D\u0438 \u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B...{wa
+      0.5} {a} \u042D\u0442\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435
+      \u043F\u043E\u0441\u0432\u044F\u0449\u0435\u043D\u043E \u043F\u0430\u043F\u0435."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761687
+  - m_Id: 255431348224
+    m_Localized: "\u0410 \u0435\u0441\u043B\u0438 \u0442\u043E\u0447\u043D\u0435\u0435...{wa
+      0.5} \u0423\u0438\u043B\u044C\u044F\u043C\u0443 \u0411\u0440\u0430\u0439\u043D\u0441\u0443."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761688
+  - m_Id: 255439736832
+    m_Localized: "\u041A\u0445\u043C...{wa 0.6} \u041F\u0430\u043F, \u044F \u0432\u044B\u0448\u043B\u0430
+      \u0438\u0437 \u043A\u0430\u043F\u0441\u0443\u043B\u044B \u0438...{wa 0.5} \u0445\u043E\u0447\u0443
+      \u043D\u0430\u0439\u0442\u0438 \u0442\u0435\u0431\u044F."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761689
+  - m_Id: 255439736833
+    m_Localized: "\u042F \u043F\u043E\u0434\u0443\u043C\u0430\u043B\u0430, \u0447\u0442\u043E
+      \u0442\u044B \u0442\u043E\u0436\u0435 \u043C\u043E\u0436\u0435\u0448\u044C
+      \u0438\u0441\u043A\u0430\u0442\u044C \u043C\u0435\u043D\u044F, \u043F\u043E\u044D\u0442\u043E\u043C\u0443
+      \u043E\u0441\u0442\u0430\u0432\u043B\u044F\u044E \u044D\u0442\u043E \u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761690
+  - m_Id: 255439736834
+    m_Localized: "\u0427\u0442\u043E\u0431\u044B \u0442\u044B \u0437\u043D\u0430\u043B,
+      \u0447\u0442\u043E \u044F \u0442\u043E\u0436\u0435 \u0442\u0435\u0431\u044F
+      \u0438\u0449\u0443!{wa 0.4} \u0418 \u0447\u0442\u043E\u0431\u044B \u0442\u044B
+      \u043D\u0435 \u0432\u043E\u043B\u043D\u043E\u0432\u0430\u043B\u0441\u044F,
+      \u0435\u0441\u043B\u0438 \u0443\u0432\u0438\u0434\u0438\u0448\u044C, \u0447\u0442\u043E
+      \u043C\u0435\u043D\u044F \u043D\u0435\u0442 \u0432 \u043A\u0430\u043F\u0441\u0443\u043B\u0435."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761691
+  - m_Id: 255439736835
+    m_Localized: "\u0412\u0435\u0434\u044C \u043A\u043E\u0433\u0434\u0430 \u0442\u044B
+      \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u0441\u044E\u0434\u0430,
+      \u0442\u043E \u043D\u0430\u0432\u0435\u0440\u043D\u044F\u043A\u0430 \u0443\u0434\u0438\u0432\u0438\u0448\u044C\u0441\u044F,
+      \u0447\u0442\u043E \u043C\u0435\u043D\u044F \u0437\u0434\u0435\u0441\u044C
+      \u043D\u0435\u0442."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761692
+  - m_Id: 255439736836
+    m_Localized: "\u042F \u043D\u0435 \u043C\u043E\u0433\u0443 \u043F\u0440\u043E\u0441\u0442\u043E
+      \u0441\u0438\u0434\u0435\u0442\u044C \u0442\u0443\u0442 \u0438 \u0436\u0434\u0430\u0442\u044C
+      \u0442\u0435\u0431\u044F...{wa 0.5} \u041A\u0430\u043F\u0441\u0443\u043B\u0430
+      \u0443\u0436\u0435 \u0441\u043B\u043E\u043C\u0430\u043D\u0430, \u0438, \u043F\u043E\u0445\u043E\u0436\u0435,
+      \u043E\u0431\u0440\u0430\u0442\u043D\u043E \u043C\u0435\u043D\u044F \u0432
+      \u043D\u0435\u0451 \u0443\u0436\u0435 \u043D\u0435 \u043F\u0443\u0441\u0442\u0438\u0442."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761693
+  - m_Id: 255439736837
+    m_Localized: "\u0414\u0430 \u0438 \u0435\u0434\u044B \u0441 \u0432\u043E\u0434\u043E\u0439
+      \u0442\u0443\u0442 \u043D\u0435 \u0442\u0430\u043A \u0443\u0436 \u043C\u043D\u043E\u0433\u043E...{wa
+      0.8}"
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761694
+  - m_Id: 255439736838
+    m_Localized: "\u041F\u043E\u044D\u0442\u043E\u043C\u0443 \u0438\u0441\u043A\u0430\u0442\u044C
+      \u0442\u0435\u0431\u044F \u0431\u0443\u0434\u0443 \u044F, \u0430 \u043D\u0435
+      \u0442\u044B \u043C\u0435\u043D\u044F!!!{wa 0.5}"
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761695
+  - m_Id: 255439736839
+    m_Localized: "\u0412 \u043B\u044E\u0431\u043E\u043C \u0441\u043B\u0443\u0447\u0430\u0435,
+      \u043F\u0430\u043F...{wa 0.6} \u042F \u043E\u0447\u0435\u043D\u044C \u043D\u0430\u0434\u0435\u044E\u0441\u044C,
+      \u0447\u0442\u043E \u043C\u044B \u0441\u043A\u043E\u0440\u043E \u0443\u0432\u0438\u0434\u0438\u043C\u0441\u044F..."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761696
+  - m_Id: 255439736840
+    m_Localized: "\u0414\u043E \u0441\u0432\u044F\u0437\u0438.."
+    m_Metadata:
+      m_Items:
+      - rid: 47898201302761697
+  references:
+    version: 2
+    RefIds:
+    - rid: 47898201302761687
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:1"
+    - rid: 47898201302761688
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:2"
+    - rid: 47898201302761689
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:3"
+    - rid: 47898201302761690
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:4"
+    - rid: 47898201302761691
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:5"
+    - rid: 47898201302761692
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:6"
+    - rid: 47898201302761693
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:7"
+    - rid: 47898201302761694
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:8"
+    - rid: 47898201302761695
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:9"
+    - rid: 47898201302761696
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:10"
+    - rid: 47898201302761697
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: "narrator \u2014 Assets/Resources/Dialogues/Messages/Message_0.dlg:11"

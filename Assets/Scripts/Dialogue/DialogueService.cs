@@ -70,6 +70,7 @@ public class DialogueService : MonoBehaviour, IGameService
         dialogueSystem.SetChoiceView(Choice);
 
         DialogueGameFunctions.Register(dialogueSystem);
+        DialogueLocalization.Register(dialogueSystem);
 
         dialogueSystem.onConversationStarted += OnConversationStarted;
         dialogueSystem.onConversationEnded += OnConversationEnded;
