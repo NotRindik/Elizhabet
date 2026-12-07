@@ -6,17 +6,23 @@ public class StartDialogue : Interaction
 {
     public TextAsset dialogue;
     public DialogueSpeaker speaker;
+    public BetterEvent onCompleted = new BetterEvent();
+    public BetterEvent onInterrupted = new BetterEvent();
 
     public override void Interact(AbstractEntity interactor)
     {
         var system = DialogueSystem.instance;
-        if (!system || !dialogue || system.isRunningConversation)
-            return;
+        if (!system) return;
 
         var service = system.GetComponent<DialogueService>();
-        if (service && service.View != null)
-            service.View.Focus = speaker;
+        if (!service) return;
 
-        system.Say(dialogue);
+        service.Play(dialogue, speaker, OnEnd);
+    }
+
+    private void OnEnd(DialogueEndReason reason)
+    {
+        if (reason == DialogueEndReason.Interrupted) onInterrupted.Invoke();
+        else onCompleted.Invoke();
     }
 }

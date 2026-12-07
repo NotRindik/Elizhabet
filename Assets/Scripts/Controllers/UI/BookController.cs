@@ -13,6 +13,7 @@ public class BookController : InventoryWindowController
 
     private Action<InputContext> BookOpenCloseHandler;
     private Action<InputContext> _tabFallbackHandler;
+    private IDisposable _closeEscape;
 
     public override bool UsesBookStyle => true;
 
@@ -99,7 +100,6 @@ public class BookController : InventoryWindowController
             return;
 
         InputProvider.GetState().Book.started -= BookOpenCloseHandler;
-        InputProvider.GetState().Back.started -= BookOpenCloseHandler;
         InputProvider.GetState().QuickInventory.started -= _tabFallbackHandler;
         BookOpenCloseHandler = null;
         _tabFallbackHandler = null;
@@ -110,15 +110,27 @@ public class BookController : InventoryWindowController
         if (open)
         {
             animationComponent.CrossFade("Appear", 0.1f);
-            InputProvider.GetState().Back.started += BookOpenCloseHandler;
+            _closeEscape ??= InputManager.Instance.Escape.Push(() => SetOpen(false));
             SetPreviewActive(true);
         }
         else
         {
             SetPreviewActive(false);
             animationComponent.CrossFade("Disappear", 0.1f);
-            InputProvider.GetState().Back.started -= BookOpenCloseHandler;
+            ReleaseEscape();
         }
+    }
+
+    private void ReleaseEscape()
+    {
+        _closeEscape?.Dispose();
+        _closeEscape = null;
+    }
+
+    public override void OnDestroy()
+    {
+        ReleaseEscape();
+        base.OnDestroy();
     }
 
     public void SetPage(int i)

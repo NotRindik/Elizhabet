@@ -5,7 +5,8 @@ public enum DialogueBubblePriority
 {
     Ambient = 0,
     Conversation = 10,
-    Focus = 20
+    Focus = 20,
+    Choice = 30
 }
 
 public class DialogueBubbleStack
@@ -14,6 +15,7 @@ public class DialogueBubbleStack
     {
         public DialogueBubble Bubble;
         public DialogueBubblePriority Priority;
+        public int Order;
         public float Offset;
         public float Velocity;
         public Rect Base;
@@ -30,7 +32,7 @@ public class DialogueBubbleStack
         _smoothTime = smoothTime;
     }
 
-    public void Add(DialogueBubble bubble, DialogueBubblePriority priority)
+    public void Add(DialogueBubble bubble, DialogueBubblePriority priority, int order = 0)
     {
         var entry = Find(bubble);
         if (entry == null)
@@ -40,6 +42,7 @@ public class DialogueBubbleStack
         }
 
         entry.Priority = priority;
+        entry.Order = order;
         entry.Offset = 0f;
         entry.Velocity = 0f;
         bubble.SetStackOffset(0f);
@@ -64,9 +67,7 @@ public class DialogueBubbleStack
         foreach (var entry in _entries)
             entry.Base = entry.Bubble.CanvasRect;
 
-        _entries.Sort((a, b) => a.Priority != b.Priority
-            ? b.Priority.CompareTo(a.Priority)
-            : a.Base.yMin.CompareTo(b.Base.yMin));
+        _entries.Sort(Compare);
 
         _placed.Clear();
         foreach (var entry in _entries)
@@ -77,6 +78,13 @@ public class DialogueBubbleStack
             entry.Offset = Mathf.SmoothDamp(entry.Offset, target, ref entry.Velocity, _smoothTime, Mathf.Infinity, deltaTime);
             entry.Bubble.SetStackOffset(entry.Offset);
         }
+    }
+
+    private static int Compare(Entry a, Entry b)
+    {
+        if (a.Priority != b.Priority) return b.Priority.CompareTo(a.Priority);
+        int y = a.Base.yMin.CompareTo(b.Base.yMin);
+        return y != 0 ? y : a.Order.CompareTo(b.Order);
     }
 
     private float FindFreeOffset(Rect rect)

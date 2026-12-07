@@ -9,16 +9,22 @@ public class PausePage : MonoBehaviour
     private bool isShow = false;
 
     private Tween showTween;
+    private System.IDisposable _openEscape;
+    private System.IDisposable _closeEscape;
+
     public void Start()
     {
-        InputManager.inputActions.UI.Settings.performed += ShowHideAction;
+        _openEscape = InputManager.Instance.Escape.PushRoot(() => ShowHide(true));
     }
 
     public void OnDestroy()
     {
         showTween?.Kill();
         CameraPointExtension.SetPaused(this, false);
-        InputManager.inputActions.UI.Settings.performed -= ShowHideAction;
+        _openEscape?.Dispose();
+        _closeEscape?.Dispose();
+        _openEscape = null;
+        _closeEscape = null;
 
         if (isShow)
         {
@@ -26,11 +32,6 @@ public class PausePage : MonoBehaviour
             TimeManager.UnFreeze();
             InputManager.inputActions.Player.Enable();
         }
-    }
-
-    public void ShowHideAction(InputAction.CallbackContext clx)
-    {
-        ShowHide(!isShow);
     }
 
     public void MainMenu()
@@ -57,13 +58,20 @@ public class PausePage : MonoBehaviour
 
         if (show)
         {
+            _closeEscape ??= InputManager.Instance.Escape.Push(() => ShowHide(false));
             input.Player.Disable();
             input.Dialogue.Disable();
         }
-        else if (inDialogue)
-            input.Dialogue.Enable();
         else
-            input.Player.Enable();
+        {
+            _closeEscape?.Dispose();
+            _closeEscape = null;
+
+            if (inDialogue)
+                input.Dialogue.Enable();
+            else
+                input.Player.Enable();
+        }
 
         TimeManager.FreezeUnFreeze(show);
         CameraPointExtension.SetPaused(this, show);

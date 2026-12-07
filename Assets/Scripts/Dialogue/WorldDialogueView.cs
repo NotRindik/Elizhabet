@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using DIALOGUE;
 using UnityEngine;
@@ -9,6 +10,7 @@ public class WorldDialogueView : IDialogueView
     private readonly DialogueBubbleStack _stack;
     private readonly float _fadeIn;
     private readonly float _fadeOut;
+    private readonly DialogueBubblePriority _priority;
     private readonly Dictionary<DialogueSpeaker, DialogueBubble> _bubbles = new();
     private readonly List<DialogueSpeaker> _toHide = new();
 
@@ -16,13 +18,31 @@ public class WorldDialogueView : IDialogueView
 
     public DialogueSpeaker Focus { get; set; }
 
+    public event Action<DialogueSpeaker> SpeakerClaimed;
+
     public bool isBuilding => _current && _current.IsBuilding;
 
-    public WorldDialogueView(DialogueBubbleStack stack, float fadeIn, float fadeOut)
+    public WorldDialogueView(DialogueBubbleStack stack, float fadeIn, float fadeOut, DialogueBubblePriority priority = DialogueBubblePriority.Conversation)
     {
         _stack = stack;
         _fadeIn = fadeIn;
         _fadeOut = fadeOut;
+        _priority = priority;
+    }
+
+    public bool IsShowing(DialogueSpeaker speaker) => speaker && _bubbles.ContainsKey(speaker);
+
+    public void Hide(DialogueSpeaker speaker)
+    {
+        if (!speaker || !_bubbles.TryGetValue(speaker, out var bubble)) return;
+
+        _bubbles.Remove(speaker);
+        if (_current == bubble) _current = null;
+        if (!bubble || !bubble.isActiveAndEnabled) return;
+
+        _stack.Remove(bubble);
+        bubble.HideContinuePrompt();
+        bubble.Element.Hide(_fadeOut);
     }
 
     public void OnConversationStarted()
@@ -46,6 +66,8 @@ public class WorldDialogueView : IDialogueView
             _current = null;
             return;
         }
+
+        SpeakerClaimed?.Invoke(speaker);
 
         if (!_bubbles.TryGetValue(speaker, out var bubble) || !bubble || !bubble.isActiveAndEnabled)
         {
@@ -138,6 +160,8 @@ public class WorldDialogueView : IDialogueView
 
     private DialogueBubblePriority PriorityOf(DialogueSpeaker speaker)
     {
+        if (_priority == DialogueBubblePriority.Ambient)
+            return DialogueBubblePriority.Ambient;
         if (Focus && (speaker == Focus || speaker.IsPlayer))
             return DialogueBubblePriority.Focus;
         return DialogueBubblePriority.Conversation;

@@ -17,6 +17,10 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private float promptBobAmplitude = 3f;
     [SerializeField] private float promptBobFrequency = 1.2f;
 
+    [Header("Choice")]
+    [SerializeField] private float selectedScale = 1.08f;
+    [SerializeField, Range(0f, 1f)] private float unselectedAlpha = 0.5f;
+
     private TextArchitect _architect;
     private WorldUIElement _element;
     private RectTransform _rect;
@@ -31,6 +35,16 @@ public class DialogueBubble : MonoBehaviour
 
     public WorldUIElement Element => _element;
     public bool IsBuilding => _architect != null && _architect.isBuilding;
+
+    public Rect VisualCanvasRect
+    {
+        get
+        {
+            var rect = CanvasRect;
+            rect.y += _stackOffset;
+            return rect;
+        }
+    }
 
     public Rect CanvasRect
     {
@@ -79,6 +93,19 @@ public class DialogueBubble : MonoBehaviour
         HideContinuePrompt();
         if (append) _architect.Append(text);
         else _architect.Build(text);
+    }
+
+    public void ShowInstant(string text, CharacterSO character)
+    {
+        Setup(character);
+        label.text = text;
+        label.maxVisibleCharacters = int.MaxValue;
+    }
+
+    public void SetSelected(bool selected)
+    {
+        if (visual) visual.localScale = Vector3.one * (selected ? selectedScale : 1f);
+        label.alpha = selected ? 1f : unselectedAlpha;
     }
 
     public void HurryUp() => _architect.hurryUp = true;
@@ -131,6 +158,7 @@ public class DialogueBubble : MonoBehaviour
         _architect?.Stop();
         _bob = 0f;
         SetStackOffset(0f);
+        if (visual) visual.localScale = Vector3.one;
         if (_prompt) _prompt.anchoredPosition = _promptBase;
     }
 }
