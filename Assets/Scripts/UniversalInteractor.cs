@@ -225,6 +225,19 @@ public class ActiveGameObject : InteractionCondition
         return interactionObj.isActiveAndEnabled;
     }
 }
+
+public class NotGoingDialogue : InteractionCondition
+{
+    public override bool ConditionMet(UniversalInteractor owner, Interaction interaction, AbstractEntity entity)
+    {
+        var dlg = App.Instance.GetService<DialogueService>().Dialogue;
+
+        if (dlg == null)
+            return true;
+
+        return dlg.isRunningConversation == false;
+    }
+}
 [System.Serializable]
 public class InventoryHasFreeSpace : InteractionCondition
 {
