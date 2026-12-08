@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using CHARACTERS;
 using DIALOGUE;
+using DIALOGUE.Lang;
 using UnityEngine;
 
-public class WorldDialogueView : IDialogueView
+public class WorldDialogueView : IDialogueView, ILineTagsView
 {
     private const string BubbleKey = "dialogueBubble";
 
@@ -15,6 +17,7 @@ public class WorldDialogueView : IDialogueView
     private readonly List<DialogueSpeaker> _toHide = new();
 
     private DialogueBubble _current;
+    private LineTags _lineTags;
 
     public DialogueSpeaker Focus { get; set; }
 
@@ -56,6 +59,8 @@ public class WorldDialogueView : IDialogueView
         Focus = null;
     }
 
+    public void SetLineTags(LineTags tags) => _lineTags = tags;
+
     public void BeginLine(string speakerName, bool isNarrator)
     {
         var speaker = FindSpeaker(speakerName, isNarrator);
@@ -76,6 +81,9 @@ public class WorldDialogueView : IDialogueView
         }
 
         bubble.Setup(isNarrator ? null : speaker.Character);
+        bool plain = _lineTags != null && _lineTags.Has("plain");
+        bubble.SetGalactic(!isNarrator && !plain && speaker.Character && speaker.Character.language == CharacterLanguage.Galactic, DialogueLocalization.TextLocale(_lineTags));
+        _lineTags = null;
         _stack.SetPriority(bubble, PriorityOf(speaker));
         _current = bubble;
     }

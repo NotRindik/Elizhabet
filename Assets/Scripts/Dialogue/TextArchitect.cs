@@ -171,8 +171,6 @@ public class TextArchitect
         Color colorVisible = new Color(textColor.r, textColor.g, textColor.b, 1);
         Color colorHiden = new Color(textColor.r, textColor.g, textColor.b, 0);
 
-        Color32[] vertexColor = textInfo.meshInfo[textInfo.characterInfo[0].materialReferenceIndex].colors32;
-
         for (int i = 0; i < textInfo.characterCount; i++)
         {
             TMP_CharacterInfo charInfo = textInfo.characterInfo[i];
@@ -181,6 +179,7 @@ public class TextArchitect
             {
                 continue;
             }
+            Color32[] vertexColor = textInfo.meshInfo[charInfo.materialReferenceIndex].colors32;
             if (i < preTextLength)
             {
                 for (int v = 0; v < 4; v++)
@@ -218,7 +217,6 @@ public class TextArchitect
 
         TMP_TextInfo textInfo = tmpro.textInfo;
 
-        Color32[] vertexColors = textInfo.meshInfo[textInfo.characterInfo[0].materialReferenceIndex].colors32;
         float[] alphas = new float[textInfo.characterCount];
 
         while (true)
@@ -234,7 +232,7 @@ public class TextArchitect
                     continue;
                 }
 
-                int vertexIndex = textInfo.characterInfo[i].vertexIndex;
+                Color32[] vertexColors = textInfo.meshInfo[charInfo.materialReferenceIndex].colors32;
                 alphas[i] = Mathf.MoveTowards(alphas[i], 255, fadeSpeed);
 
                 for (int v = 0; v < 4; v++)

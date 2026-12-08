@@ -1,3 +1,7 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
 using CHARACTERS;
 using DIALOGUE.Lang;
 using TMPro;
@@ -22,6 +26,13 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private float selectedScale = 1.08f;
     [SerializeField, Range(0f, 1f)] private float unselectedAlpha = 0.5f;
 
+    [Header("Rune reveal")]
+    [SerializeField] private float runeOutDuration = 0.2f;
+    [SerializeField] private float runeOutScale = 1.3f;
+    [SerializeField] private float textInDuration = 0.3f;
+    [SerializeField] private float textInStagger = 0.035f;
+    [SerializeField] private float textInRise = 6f;
+
     private TextArchitect _architect;
     private WorldUIElement _element;
     private RectTransform _rect;
@@ -33,6 +44,29 @@ public class DialogueBubble : MonoBehaviour
     private float _stackOffset;
     private float _bobPhase;
     private float _bob;
+
+    private bool _galactic;
+    private string _locale;
+    private int _nextWordId;
+    private readonly List<LanguageLine> _lines = new();
+    private readonly List<string> _pendingReveal = new();
+    private readonly List<string> _animating = new();
+    private Coroutine _reveal;
+    private LanguageService _language;
+    private bool _subscribed;
+
+    private LanguageService Language
+    {
+        get
+        {
+            if (!_language && App.Instance)
+            {
+                var service = App.Instance.GetService<DialogueService>();
+                if (service) _language = service.Language;
+            }
+            return _language;
+        }
+    }
 
     public WorldUIElement Element => _element;
     public bool IsBuilding => _architect != null && _architect.isBuilding;
@@ -85,16 +119,155 @@ public class DialogueBubble : MonoBehaviour
         label.fontSize = _defaultFontSize * (character ? character.dialogueFontScale : 1f);
         _architect.characterVoice = character ? character.voice : null;
 
+        StopReveal();
+        _galactic = false;
+        _lines.Clear();
+        _pendingReveal.Clear();
+
         label.text = string.Empty;
         HideContinuePrompt();
+    }
+
+    public void SetGalactic(bool galactic, string locale)
+    {
+        _galactic = galactic && Language;
+        _locale = locale;
+        if (_galactic && !_subscribed)
+        {
+            Language.ConceptLearned += OnConceptLearned;
+            _subscribed = true;
+        }
     }
 
     public void Build(string text, bool append)
     {
         HideContinuePrompt();
-        text = DialogueMarkup.Strip(text);
-        if (append) _architect.Append(text);
-        else _architect.Build(text);
+
+        if (!append)
+        {
+            StopReveal();
+            _lines.Clear();
+            _pendingReveal.Clear();
+        }
+        else if (_reveal != null)
+        {
+            FinishReveal();
+        }
+
+        string shown = _galactic ? Compose(AddLine(text)) : DialogueMarkup.Strip(text);
+        if (append) _architect.Append(shown);
+        else _architect.Build(shown);
+    }
+
+    private LanguageLine AddLine(string text)
+    {
+        var language = Language;
+        var line = LanguageRenderer.Analyze(text, language.MatcherFor(_locale), language.FindConcept, ref _nextWordId);
+        foreach (var word in line.Words)
+            word.StartedHidden = !language.IsReadable(word);
+        _lines.Add(line);
+        return line;
+    }
+
+    private string Compose(LanguageLine line)
+    {
+        var language = Language;
+        return LanguageRenderer.Compose(line, language.IsReadable, label, language.RunesOpen, language.RunesClose);
+    }
+
+    private string ComposeAll()
+    {
+        var sb = new StringBuilder();
+        foreach (var line in _lines)
+            sb.Append(Compose(line));
+        return sb.ToString();
+    }
+
+    private void OnConceptLearned(string concept)
+    {
+        if (!_galactic) return;
+
+        foreach (var line in _lines)
+            foreach (var word in line.Words)
+                if (word.StartedHidden && word.Concept == concept && !_pendingReveal.Contains(word.LinkId) && !_animating.Contains(word.LinkId))
+                    _pendingReveal.Add(word.LinkId);
+    }
+
+    private IEnumerator Reveal()
+    {
+        _animating.Clear();
+        _animating.AddRange(_pendingReveal);
+        _pendingReveal.Clear();
+
+        yield return AnimateLinks(runeOutDuration, 0f, t => (Mathf.Lerp(1f, runeOutScale, t), 1f - t, 0f));
+
+        label.text = ComposeAll();
+        label.ForceMeshUpdate();
+        label.maxVisibleCharacters = label.textInfo.characterCount;
+
+        yield return AnimateLinks(textInDuration, textInStagger, t =>
+        {
+            float eased = 1f - (1f - t) * (1f - t);
+            return (1f, t, Mathf.Lerp(-textInRise, 0f, eased));
+        });
+
+        label.ForceMeshUpdate();
+        _animating.Clear();
+        _reveal = null;
+    }
+
+    private IEnumerator AnimateLinks(float duration, float stagger, Func<float, (float scale, float alpha, float rise)> curve)
+    {
+        float longest = 0f;
+        for (float time = 0f; time <= duration + longest; time += Time.deltaTime)
+        {
+            label.ForceMeshUpdate();
+            var info = label.textInfo;
+
+            for (int l = 0; l < info.linkCount; l++)
+            {
+                var link = info.linkInfo[l];
+                if (!_animating.Contains(link.GetLinkID())) continue;
+
+                longest = Mathf.Max(longest, stagger * link.linkTextLength);
+                for (int k = 0; k < link.linkTextLength; k++)
+                {
+                    var character = info.characterInfo[link.linkTextfirstCharacterIndex + k];
+                    if (!character.isVisible) continue;
+
+                    var (scale, alpha, rise) = curve(duration <= 0f ? 1f : Mathf.Clamp01((time - stagger * k) / duration));
+                    var mesh = info.meshInfo[character.materialReferenceIndex];
+                    int v = character.vertexIndex;
+                    Vector3 center = (mesh.vertices[v] + mesh.vertices[v + 2]) * 0.5f;
+
+                    for (int j = 0; j < 4; j++)
+                    {
+                        mesh.vertices[v + j] = center + (mesh.vertices[v + j] - center) * scale + Vector3.up * rise;
+                        var color = mesh.colors32[v + j];
+                        color.a = (byte)(color.a * alpha);
+                        mesh.colors32[v + j] = color;
+                    }
+                }
+            }
+
+            label.UpdateVertexData(TMP_VertexDataUpdateFlags.All);
+            yield return null;
+        }
+    }
+
+    private void FinishReveal()
+    {
+        StopReveal();
+        label.text = ComposeAll();
+        label.ForceMeshUpdate();
+        label.maxVisibleCharacters = label.textInfo.characterCount;
+    }
+
+    private void StopReveal()
+    {
+        if (_reveal != null) StopCoroutine(_reveal);
+        _reveal = null;
+        _animating.Clear();
     }
 
     public void ShowInstant(string text, CharacterSO character)
@@ -132,11 +305,14 @@ public class DialogueBubble : MonoBehaviour
 
     private void OnEnable()
     {
-        _bobPhase = Random.value * Mathf.PI * 2f;
+        _bobPhase = UnityEngine.Random.value * Mathf.PI * 2f;
     }
 
     private void Update()
     {
+        if (_pendingReveal.Count > 0 && _reveal == null && !IsBuilding)
+            _reveal = StartCoroutine(Reveal());
+
         _bob = Bob(bobAmplitude, bobFrequency, _bobPhase);
         ApplyVisualOffset();
 
@@ -158,6 +334,10 @@ public class DialogueBubble : MonoBehaviour
     private void OnDisable()
     {
         _architect?.Stop();
+        StopReveal();
+        _pendingReveal.Clear();
+        if (_subscribed && _language) _language.ConceptLearned -= OnConceptLearned;
+        _subscribed = false;
         _bob = 0f;
         SetStackOffset(0f);
         if (visual) visual.localScale = Vector3.one;

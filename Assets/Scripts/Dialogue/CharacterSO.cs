@@ -3,6 +3,12 @@ using UnityEngine;
 
 namespace CHARACTERS
 {
+    public enum CharacterLanguage
+    {
+        Readable,
+        Galactic
+    }
+
     [CreateAssetMenu(fileName = "New Character", menuName = "Dialogue System/Character")]
     public class CharacterSO : ScriptableObject
     {
@@ -19,6 +25,8 @@ namespace CHARACTERS
         public float dialogueFontScale = 1f;
 
         public AudioClip voice;
+
+        public CharacterLanguage language = CharacterLanguage.Readable;
 
         public string CharacterName => string.IsNullOrEmpty(characterName) ? name : characterName;
 

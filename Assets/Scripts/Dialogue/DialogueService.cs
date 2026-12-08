@@ -15,6 +15,7 @@ public enum DialogueEndReason
 public class DialogueService : MonoBehaviour, IGameService
 {
     [SerializeField] private DialogueSystem dialogueSystem;
+    [SerializeField] private LanguageService language;
 
     [Header("Bubbles")]
     [SerializeField] private float bubbleGap = 8f;
@@ -46,6 +47,7 @@ public class DialogueService : MonoBehaviour, IGameService
     private readonly List<AmbientConversation> _ambient = new();
 
     public DialogueSystem Dialogue => dialogueSystem;
+    public LanguageService Language => language;
     public WorldDialogueView View { get; private set; }
     public WorldChoiceView Choice { get; private set; }
     public DialogueBubbleStack BubbleStack { get; private set; }
@@ -71,6 +73,11 @@ public class DialogueService : MonoBehaviour, IGameService
 
         DialogueGameFunctions.Register(dialogueSystem);
         DialogueLocalization.Register(dialogueSystem);
+
+        if (!language)
+            language = GetComponent<LanguageService>();
+        if (language)
+            language.Init(dialogueSystem);
 
         dialogueSystem.onConversationStarted += OnConversationStarted;
         dialogueSystem.onConversationEnded += OnConversationEnded;

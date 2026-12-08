@@ -204,6 +204,7 @@ GameObject:
   - component: {fileID: 3710492853164720512}
   - component: {fileID: 3710492853164720513}
   - component: {fileID: 3710492853164720514}
+  - component: {fileID: 3710492853164720515}
   m_Layer: 0
   m_Name: DialogueService
   m_TagString: Untagged
@@ -253,10 +254,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   dialogueSystem: {fileID: 3710492853164720513}
+  language: {fileID: 3710492853164720515}
   bubbleGap: 8
   stackSmoothTime: 0.08
   fadeIn: 0.2
   fadeOut: 0.15
+--- !u!114 &3710492853164720515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242ccb114e9db30499e123f450d75f18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  concepts: {fileID: 11400000, guid: 02d5d5ccffad05745b3bd25484cca43a, type: 2}
+  runesFont: {fileID: 11400000, guid: be77e96ab877f9b4ca8fb2f29c6fd7ab, type: 2}
+  runesSize: 70
+  languageSkill: 0
+  knownConcepts: []
 --- !u!1 &3933608337832321611
 GameObject:
   m_ObjectHideFlags: 0

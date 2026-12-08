@@ -11,6 +11,9 @@ public static class DialogueLocalization
 
     public static void Register(DialogueSystem system) => system.LineTranslator = Translate;
 
+    public static string TextLocale(LineTags tags) =>
+        tags?.Id != null && Translate(tags) != null ? LocalizationSettings.SelectedLocale.Identifier.Code : SourceLocale;
+
     private static string Translate(LineTags tags)
     {
         if (!LocalizationSettings.HasSettings) return null;
