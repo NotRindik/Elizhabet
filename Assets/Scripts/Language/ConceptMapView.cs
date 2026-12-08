@@ -85,10 +85,15 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float gamepadZoomSpeed = 1.5f;
     [SerializeField] private float gamepadPanSpeed = 180f;
 
+    [Header("Vignette")]
+    [SerializeField] private float vignetteFadeZoom = 1.4f;
+    [SerializeField, Range(0f, 0.5f)] private float vignetteWidth = 0.2f;
+
     private static readonly Color RuneInk = new Color32(244, 241, 232, 255);
     private static readonly Color WordInk = new Color32(255, 214, 110, 255);
     private static readonly Color LinkInk = new Color32(214, 220, 240, 255);
     private static readonly Color LabelInk = new Color32(214, 220, 240, 255);
+    private static readonly Color VignetteInk = new Color32(10, 14, 30, 255);
 
     private readonly Dictionary<string, Node> _nodes = new();
     private readonly List<Link> _links = new();
@@ -107,6 +112,8 @@ public class ConceptMapView : MonoBehaviour
     private Material _runesMaterial;
     private readonly List<InputActionState> _blocked = new();
     private float _zoom = 1f;
+    private readonly RawImage[] _vignettes = new RawImage[2];
+    private Texture2D _vignetteTexture;
     private Vector2 _view;
     private bool _panning;
     private Vector2 _panScreen;
@@ -121,6 +128,7 @@ public class ConceptMapView : MonoBehaviour
         ReleaseEscape();
         BlockWeaponSwitch(false);
         if (_runesMaterial) Destroy(_runesMaterial);
+        if (_vignetteTexture) Destroy(_vignetteTexture);
     }
 
     public void Toggle()
@@ -222,8 +230,62 @@ public class ConceptMapView : MonoBehaviour
             _linkLayers[i] = Container(_panels[i], "Links");
             _nodeLayers[i] = Container(_panels[i], "Nodes");
         }
+        BuildVignette();
         _levelLabel = Label(leftPanel, "Level");
         _countLabel = Label(rightPanel, "Count");
+    }
+
+    private void BuildVignette()
+    {
+        const int width = 128, height = 64;
+        _vignetteTexture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear
+        };
+        var pixels = new Color32[width * height];
+        float aspect = (float)width / height;
+        for (int y = 0; y < height; y++)
+        for (int x = 0; x < width; x++)
+        {
+            float u = (x + 0.5f) / width, v = (y + 0.5f) / height;
+            float edgeX = Mathf.Min(u, 1f - u) * aspect;
+            float edgeY = Mathf.Min(v, 1f - v);
+            float clear = Mathf.SmoothStep(0f, 1f, edgeX / Mathf.Max(0.001f, vignetteWidth)) * Mathf.SmoothStep(0f, 1f, edgeY / Mathf.Max(0.001f, vignetteWidth));
+            pixels[y * width + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt((1f - clear) * 255f));
+        }
+        _vignetteTexture.SetPixels32(pixels);
+        _vignetteTexture.Apply();
+
+        for (int i = 0; i < 2; i++)
+        {
+            var image = new GameObject("Vignette", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            image.gameObject.layer = _panels[i].gameObject.layer;
+            var rect = image.rectTransform;
+            rect.SetParent(_panels[i], false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            image.texture = _vignetteTexture;
+            image.raycastTarget = false;
+            image.color = WithAlpha(VignetteInk, 0f);
+            _vignettes[i] = image;
+        }
+    }
+
+    private void UpdateVignette()
+    {
+        float split = SpineX / Mathf.Max(1f, Space.x);
+        float alpha = Mathf.InverseLerp(vignetteFadeZoom, minZoom, _zoom);
+        for (int i = 0; i < 2; i++)
+        {
+            var image = _vignettes[i];
+            if (!image) continue;
+            image.rectTransform.SetAsLastSibling();
+            image.uvRect = i == 0 ? new Rect(0f, 0f, split, 1f) : new Rect(split, 0f, 1f - split, 1f);
+            image.color = WithAlpha(VignetteInk, alpha);
+            image.enabled = alpha > 0.001f;
+        }
     }
 
     private RectTransform Container(RectTransform parent, string name)
@@ -300,6 +362,7 @@ public class ConceptMapView : MonoBehaviour
         if (_open && bookOpen) HandleZoom(dt);
         Simulate(dt);
         Layout(dt);
+        UpdateVignette();
     }
 
     private bool HasAreas => leftArea && rightArea;
