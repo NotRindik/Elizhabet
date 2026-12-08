@@ -27,6 +27,7 @@ Shader "Eliza/Sprite Lit"
         [Toggle(_EMISSION_ON)] _UseEmission ("Enable", Float) = 0
         [NoScaleOffset] _EmissionTex ("Emission (R)", 2D) = "black" {}
         _EmissionIntensity ("Emission Intensity", Float) = 1
+        _EmissionColor ("Emission Color (A = replace sprite color)", Color) = (1, 1, 1, 0)
 
         [Header(Damage Flash)]
         _FlashAmount ("Flash Amount", Range(0, 1)) = 0
@@ -63,6 +64,7 @@ Shader "Eliza/Sprite Lit"
         float _CorrectionLutSize;
         float _CorrectionOn;
         float _EmissionIntensity;
+        float4 _EmissionColor;
     CBUFFER_END
 
     half3 ApplyCorrection(half3 rgb)
@@ -87,7 +89,11 @@ Shader "Eliza/Sprite Lit"
     {
 #if defined(_EMISSION_ON)
         half emission = SAMPLE_TEXTURE2D(_EmissionTex, sampler_EmissionTex, uv).r;
-        return color * emission * _EmissionIntensity;
+#if defined(_OUTLINE_ON)
+        emission *= step(0.5, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv).a);
+#endif
+        half3 tint = lerp(color, _EmissionColor.rgb, _EmissionColor.a);
+        return tint * emission * _EmissionIntensity;
 #else
         return half3(0, 0, 0);
 #endif
