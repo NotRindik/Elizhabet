@@ -46,6 +46,7 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private RectTransform rightPanel;
     [SerializeField] private RectTransform leftArea;
     [SerializeField] private RectTransform rightArea;
+    [SerializeField] private List<RectTransform> extraParts = new();
     [SerializeField] private TMP_FontAsset runesFont;
     [SerializeField] private TMP_FontAsset textFont;
 
@@ -204,7 +205,7 @@ public class ConceptMapView : MonoBehaviour
             _runesMaterial.SetColor(ShaderUtilities.ID_FaceColor, Color.white);
         }
 
-        foreach (var panel in new[] { leftPanel, rightPanel })
+        foreach (var panel in new[] { leftPanel, rightPanel }.Concat(extraParts.Where(p => p)))
         {
             var group = panel.GetComponent<CanvasGroup>();
             if (!group) group = panel.gameObject.AddComponent<CanvasGroup>();
