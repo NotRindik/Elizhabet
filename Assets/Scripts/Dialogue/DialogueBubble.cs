@@ -57,6 +57,7 @@ public class DialogueBubble : MonoBehaviour
     private TMP_FontAsset _defaultNameFont;
     private float _defaultNameSize;
     private CharacterSO _character;
+    private string _nameConcept;
     private RectTransform _prompt;
     private Vector2 _promptBase;
     private float _stackOffset;
@@ -160,6 +161,7 @@ public class DialogueBubble : MonoBehaviour
         HideContinuePrompt();
 
         _character = character;
+        _nameConcept = character ? character.nameConcept : null;
         Subscribe();
         RefreshName();
         SetPortrait(character ? character.portrait : null);
@@ -207,11 +209,17 @@ public class DialogueBubble : MonoBehaviour
         nameLabel.font = _character.nameFont ? _character.nameFont : _defaultNameFont;
         nameLabel.color = _character.nameColor;
         nameLabel.fontSize = _defaultNameSize * _character.nameFontScale;
-        nameLabel.text = NameKnown(_character) ? _character.CharacterName : hiddenName;
+        nameLabel.text = NameKnown() ? _character.CharacterName : hiddenName;
     }
 
-    private bool NameKnown(CharacterSO character) =>
-        string.IsNullOrEmpty(character.nameConcept) || (Language && Language.KnowsConcept(character.nameConcept));
+    public void SetNameConcept(string concept)
+    {
+        _nameConcept = concept;
+        RefreshName();
+    }
+
+    private bool NameKnown() =>
+        string.IsNullOrEmpty(_nameConcept) || (Language && Language.KnowsConcept(_nameConcept));
 
     public void SetGalactic(bool galactic, string locale, string lineId, bool reportsUnderstood)
     {

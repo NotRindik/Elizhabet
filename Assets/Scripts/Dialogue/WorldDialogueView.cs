@@ -82,6 +82,7 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
         }
 
         bubble.Setup(isNarrator ? null : speaker.Character);
+        if (!isNarrator && !string.IsNullOrEmpty(speaker.NameConcept)) bubble.SetNameConcept(speaker.NameConcept);
         bool plain = _lineTags != null && _lineTags.Has("plain");
         bubble.SetGalactic(!plain && SpeaksGalactic(speaker, isNarrator), DialogueLocalization.TextLocale(_lineTags), _lineTags?.Id, _priority != DialogueBubblePriority.Ambient);
         _lineTags = null;

@@ -134,6 +134,14 @@ MonoBehaviour:
     description: family name
     related: []
     suggested: 0
+  - id: NAME_ELIZABETH
+    runes: elizabeth
+    category: 1
+    importance: 2
+    skillThreshold: 0
+    description: Elizabeth, author of the message
+    related: []
+    suggested: 0
   - id: HMM
     runes: hmm
     category: 2

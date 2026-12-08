@@ -7,6 +7,7 @@ public class DialogueSpeaker : MonoBehaviour
     [SerializeField] private Transform headAnchor;
     [SerializeField] private Vector3 anchorOffset = new(0f, 1.5f, 0f);
     [SerializeField] private bool isPlayer;
+    [SerializeField] private string nameConcept;
 
     private bool _registered;
 
@@ -16,6 +17,7 @@ public class DialogueSpeaker : MonoBehaviour
     public Vector3 AnchorOffset => headAnchor ? Vector3.zero : anchorOffset;
     public Vector3 AnchorPosition => HeadAnchor.position + AnchorOffset;
     public bool IsPlayer => isPlayer;
+    public string NameConcept => nameConcept;
 
     private void Start()
     {
