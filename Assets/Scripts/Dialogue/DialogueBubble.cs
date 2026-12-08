@@ -44,7 +44,7 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private float framePadding = 3f;
     [SerializeField] private Color frameIdle = new(1f, 1f, 1f, 0.35f);
     [SerializeField] private Color frameSelected = Color.white;
-    [SerializeField] private Color frameFill = new(1f, 1f, 1f, 0.3f);
+    [SerializeField] private Color frameFill = new Color32(255, 214, 110, 255);
     [SerializeField] private float learnedPopDuration = 0.3f;
     [SerializeField] private float learnedPopScale = 1.3f;
 
