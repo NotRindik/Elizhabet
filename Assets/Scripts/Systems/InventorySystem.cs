@@ -346,6 +346,40 @@ namespace Systems
                 SetNearestItem(Mathf.Max(activeIndex, 0), stack);
         }
 
+        public int TakeItems(string itemName, int amount)
+        {
+            if (string.IsNullOrEmpty(itemName) || amount <= 0)
+                return 0;
+
+            var stacks = _inventoryComponent.AllSlotsFlat()
+                .Where(stack => stack != null && string.Equals(stack.itemName, itemName, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (stacks.Count == 0)
+                return 0;
+
+            bool wasActive = _inventoryComponent.ActiveItem != null && stacks.Any(stack => ReferenceEquals(stack, _inventoryComponent.ActiveStack));
+            int activeIndex = _inventoryComponent.CurrentActiveIndex;
+            var activeStack = _inventoryComponent.ActiveStack;
+            if (wasActive)
+                SetActiveWeapon(-1);
+
+            int taken = 0;
+            foreach (var stack in stacks)
+            {
+                while (taken < amount && stack.Count > 0)
+                {
+                    stack.RemoveLast();
+                    taken++;
+                }
+                if (taken >= amount)
+                    break;
+            }
+
+            if (wasActive)
+                SetNearestItem(Mathf.Max(activeIndex, 0), activeStack);
+            return taken;
+        }
+
         public void ThrowItem(Vector2 dir, float powerN, float force, float torque)
         {
             if (_inventoryComponent.ActiveItem)
@@ -700,6 +734,14 @@ namespace Systems
         public void AddItem(Dictionary<Type, ISaveSerialize> item)
         {
             items.Add(item);
+            OnQuantityChange?.Invoke(Count);
+        }
+
+        public void RemoveLast()
+        {
+            if (items.Count == 0)
+                return;
+            items.RemoveAt(items.Count - 1);
             OnQuantityChange?.Invoke(Count);
         }
 

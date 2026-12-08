@@ -78,6 +78,7 @@ public class DialogueService : MonoBehaviour, IGameService
         dialogueSystem.SetChoiceView(Choice);
 
         DialogueGameFunctions.Register(dialogueSystem);
+        DialogueAudioFunctions.Register(dialogueSystem);
         DialogueLocalization.Register(dialogueSystem);
 
         if (!language)
