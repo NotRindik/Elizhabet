@@ -11,6 +11,8 @@ using UnityEngine;
 public class DialogueBubble : MonoBehaviour
 {
     [SerializeField] private TextMeshProUGUI label;
+    [SerializeField] private TextMeshProUGUI nameLabel;
+    [SerializeField] private string hiddenName = "???";
     [SerializeField] private RectTransform visual;
     [SerializeField] private GameObject continuePrompt;
     [SerializeField] private TextArchitect.BuildMethod buildMethod = TextArchitect.BuildMethod.typewriter;
@@ -48,6 +50,9 @@ public class DialogueBubble : MonoBehaviour
     private TMP_FontAsset _defaultFont;
     private Color _defaultColor;
     private float _defaultFontSize;
+    private TMP_FontAsset _defaultNameFont;
+    private float _defaultNameSize;
+    private CharacterSO _character;
     private RectTransform _prompt;
     private Vector2 _promptBase;
     private float _stackOffset;
@@ -116,6 +121,11 @@ public class DialogueBubble : MonoBehaviour
         _defaultFont = label.font;
         _defaultColor = label.color;
         _defaultFontSize = label.fontSize;
+        if (nameLabel)
+        {
+            _defaultNameFont = nameLabel.font;
+            _defaultNameSize = nameLabel.fontSize;
+        }
         if (continuePrompt)
         {
             _prompt = (RectTransform)continuePrompt.transform;
@@ -144,7 +154,35 @@ public class DialogueBubble : MonoBehaviour
 
         label.text = string.Empty;
         HideContinuePrompt();
+
+        _character = character;
+        Subscribe();
+        RefreshName();
     }
+
+    private void Subscribe()
+    {
+        if (_subscribed || !Language) return;
+        Language.VocabularyChanged += OnVocabularyChanged;
+        _subscribed = true;
+    }
+
+    private void RefreshName()
+    {
+        if (!nameLabel) return;
+
+        bool show = _character && _character.showName;
+        nameLabel.gameObject.SetActive(show);
+        if (!show) return;
+
+        nameLabel.font = _character.nameFont ? _character.nameFont : _defaultNameFont;
+        nameLabel.color = _character.nameColor;
+        nameLabel.fontSize = _defaultNameSize * _character.nameFontScale;
+        nameLabel.text = NameKnown(_character) ? _character.CharacterName : hiddenName;
+    }
+
+    private bool NameKnown(CharacterSO character) =>
+        string.IsNullOrEmpty(character.nameConcept) || (Language && Language.KnowsConcept(character.nameConcept));
 
     public void SetGalactic(bool galactic, string locale, string lineId, bool reportsUnderstood)
     {
@@ -152,11 +190,7 @@ public class DialogueBubble : MonoBehaviour
         _locale = locale;
         _lineId = lineId;
         _reportsUnderstood = reportsUnderstood;
-        if (_galactic && !_subscribed)
-        {
-            Language.VocabularyChanged += OnVocabularyChanged;
-            _subscribed = true;
-        }
+        if (_galactic) Subscribe();
     }
 
     public void Build(string text, bool append)
@@ -288,6 +322,7 @@ public class DialogueBubble : MonoBehaviour
 
     private void OnVocabularyChanged()
     {
+        RefreshName();
         if (!_galactic) return;
 
         var language = Language;

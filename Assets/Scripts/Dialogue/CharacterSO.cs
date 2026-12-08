@@ -28,6 +28,9 @@ namespace CHARACTERS
 
         public CharacterLanguage language = CharacterLanguage.Readable;
 
+        public bool showName = true;
+        public string nameConcept;
+
         public string CharacterName => string.IsNullOrEmpty(characterName) ? name : characterName;
 
         public bool Matches(string value)
