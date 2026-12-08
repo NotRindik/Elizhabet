@@ -30,6 +30,8 @@ namespace CHARACTERS
 
         public bool showName = true;
         public string nameConcept;
+        public Sprite portrait;
+        public bool showBorder = true;
 
         public string CharacterName => string.IsNullOrEmpty(characterName) ? name : characterName;
 

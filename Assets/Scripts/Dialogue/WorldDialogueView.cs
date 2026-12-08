@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class WorldDialogueView : IDialogueView, ILineTagsView
 {
-    private const string BubbleKey = "dialogueBubble";
+    private const string BubbleKey = "dialogue";
 
     private readonly DialogueBubbleStack _stack;
     private readonly float _fadeIn;

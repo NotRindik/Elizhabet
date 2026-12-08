@@ -6,6 +6,7 @@ using CHARACTERS;
 using DIALOGUE.Lang;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(WorldUIElement))]
 public class DialogueBubble : MonoBehaviour
@@ -13,6 +14,9 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private TextMeshProUGUI label;
     [SerializeField] private TextMeshProUGUI nameLabel;
     [SerializeField] private string hiddenName = "???";
+    [SerializeField] private GameObject portraitRoot;
+    [SerializeField] private Image portrait;
+    [SerializeField] private GameObject[] border = Array.Empty<GameObject>();
     [SerializeField] private RectTransform visual;
     [SerializeField] private GameObject continuePrompt;
     [SerializeField] private TextArchitect.BuildMethod buildMethod = TextArchitect.BuildMethod.typewriter;
@@ -158,6 +162,31 @@ public class DialogueBubble : MonoBehaviour
         _character = character;
         Subscribe();
         RefreshName();
+        SetPortrait(character ? character.portrait : null);
+        SetBorder(!character || character.showBorder);
+    }
+
+    public void SetText(string text) => Build(text, false);
+
+    public void SetName(string value)
+    {
+        if (!nameLabel) return;
+        bool show = !string.IsNullOrEmpty(value);
+        nameLabel.gameObject.SetActive(show);
+        if (show) nameLabel.text = value;
+    }
+
+    public void SetPortrait(Sprite sprite)
+    {
+        if (portrait) portrait.sprite = sprite;
+        var root = portraitRoot ? portraitRoot : portrait ? portrait.gameObject : null;
+        if (root) root.SetActive(sprite);
+    }
+
+    public void SetBorder(bool visible)
+    {
+        foreach (var part in border)
+            if (part) part.SetActive(visible);
     }
 
     private void Subscribe()
