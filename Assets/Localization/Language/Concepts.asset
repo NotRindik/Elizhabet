@@ -19,462 +19,462 @@ MonoBehaviour:
     importance: 1
     skillThreshold: 0
     description: greeting
-    suggested: 1
+    suggested: 0
   - id: WHO
     runes: who
     category: 0
     importance: 1
     skillThreshold: 0
     description: question word
-    suggested: 1
+    suggested: 0
   - id: WOULD
     runes: would
     category: 2
     importance: 0.3
     skillThreshold: 30
     description: conditional particle
-    suggested: 1
+    suggested: 0
   - id: THIS
     runes: this
     category: 2
     importance: 0.5
     skillThreshold: 20
     description: 
-    suggested: 1
+    suggested: 0
   - id: EVER
     runes: ever
     category: 2
     importance: 0.3
     skillThreshold: 40
     description: particle in 'whoever'
-    suggested: 1
+    suggested: 0
   - id: READ
     runes: read
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: MESSAGE
     runes: message
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: DEDICATE
     runes: dedicate
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: DAD
     runes: dad
     category: 0
     importance: 2
     skillThreshold: 0
     description: Eliza's father
-    suggested: 1
+    suggested: 0
   - id: BUT
     runes: but
     category: 2
     importance: 0.3
     skillThreshold: 10
     description: 
-    suggested: 1
+    suggested: 0
   - id: IF
     runes: if
     category: 2
     importance: 0.5
     skillThreshold: 30
     description: 
-    suggested: 1
+    suggested: 0
   - id: EXACT
     runes: exact
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: '''more precisely'''
-    suggested: 1
+    suggested: 0
   - id: NAME_WILLIAM
     runes: william
     category: 1
     importance: 2
     skillThreshold: 0
     description: William Brains, Eliza's father
-    suggested: 1
+    suggested: 0
   - id: NAME_BRAINS
     runes: brains
     category: 1
     importance: 1.5
     skillThreshold: 0
     description: family name
-    suggested: 1
+    suggested: 0
   - id: HMM
     runes: hmm
     category: 2
     importance: 0.1
     skillThreshold: 0
     description: interjection
-    suggested: 1
+    suggested: 0
   - id: I
     runes: i
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: YOU
     runes: you
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: WE
     runes: we
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: IT
     runes: it
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: EXIT
     runes: exit
     category: 0
     importance: 1
     skillThreshold: 0
     description: '''got out'''
-    suggested: 1
+    suggested: 0
   - id: FROM
     runes: from
     category: 2
     importance: 0.3
     skillThreshold: 20
     description: 
-    suggested: 1
+    suggested: 0
   - id: CAPSULE
     runes: capsule
     category: 0
     importance: 2
     skillThreshold: 0
     description: Eliza's stasis capsule
-    suggested: 1
+    suggested: 0
   - id: AND
     runes: and
     category: 2
     importance: 0.2
     skillThreshold: 5
     description: 
-    suggested: 1
+    suggested: 0
   - id: WANT
     runes: want
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: FIND
     runes: find
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: THINK
     runes: think
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: THAT
     runes: that
     category: 2
     importance: 0.3
     skillThreshold: 20
     description: conjunction; 'what' would be another concept
-    suggested: 1
+    suggested: 0
   - id: ALSO
     runes: also
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: CAN
     runes: can
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SEARCH
     runes: search
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: '''look for'''
-    suggested: 1
+    suggested: 0
   - id: THEREFORE
     runes: therefore
     category: 2
     importance: 0.5
     skillThreshold: 30
     description: 
-    suggested: 1
+    suggested: 0
   - id: LEAVE
     runes: leave
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SO_THAT
     runes: so that
     category: 2
     importance: 0.5
     skillThreshold: 30
     description: 
-    suggested: 1
+    suggested: 0
   - id: KNOW
     runes: know
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: NOT
     runes: not
     category: 2
     importance: 1.5
     skillThreshold: 10
     description: negation flips the meaning
-    suggested: 1
+    suggested: 0
   - id: WORRY
     runes: worry
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SEE
     runes: see
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: NONE
     runes: no
     category: 2
     importance: 1
     skillThreshold: 15
     description: '''is not here'''
-    suggested: 1
+    suggested: 0
   - id: IN
     runes: in
     category: 2
     importance: 0.3
     skillThreshold: 5
     description: 
-    suggested: 1
+    suggested: 0
   - id: AFTER_ALL
     runes: after all
     category: 2
     importance: 0.3
     skillThreshold: 40
     description: 
-    suggested: 1
+    suggested: 0
   - id: WHEN
     runes: when
     category: 2
     importance: 0.5
     skillThreshold: 30
     description: 
-    suggested: 1
+    suggested: 0
   - id: RETURN
     runes: return
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: HERE
     runes: here
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: THEN
     runes: then
     category: 2
     importance: 0.2
     skillThreshold: 30
     description: 
-    suggested: 1
+    suggested: 0
   - id: SURELY
     runes: surely
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SURPRISE
     runes: surprise
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: JUST
     runes: just
     category: 2
     importance: 0.3
     skillThreshold: 40
     description: 
-    suggested: 1
+    suggested: 0
   - id: SIT
     runes: sit
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: WAIT
     runes: wait
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: ALREADY
     runes: already
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: BROKEN
     runes: broken
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SEEM
     runes: seem
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: BACK
     runes: back
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: LET
     runes: let
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: YES
     runes: yes
     category: 2
     importance: 1
     skillThreshold: 10
     description: 
-    suggested: 1
+    suggested: 0
   - id: FOOD
     runes: food
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: WATER
     runes: water
     category: 0
     importance: 2
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SO
     runes: so
     category: 2
     importance: 0.3
     skillThreshold: 30
     description: '''that much'''
-    suggested: 1
+    suggested: 0
   - id: MUCH
     runes: much
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: WILL
     runes: will
     category: 2
     importance: 0.5
     skillThreshold: 20
     description: 
-    suggested: 1
+    suggested: 0
   - id: ANYWAY
     runes: anyway
     category: 0
     importance: 0.7
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: VERY
     runes: very
     category: 2
     importance: 0.5
     skillThreshold: 20
     description: 
-    suggested: 1
+    suggested: 0
   - id: HOPE
     runes: hope
     category: 0
     importance: 1.5
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: SOON
     runes: soon
     category: 0
     importance: 1
     skillThreshold: 0
     description: 
-    suggested: 1
+    suggested: 0
   - id: GOODBYE
     runes: bye
     category: 0
     importance: 1
     skillThreshold: 0
     description: '''talk later'', end of a message'
-    suggested: 1
+    suggested: 0
   - id: WITH
     runes: with
     category: 2
     importance: 0.2
     skillThreshold: 10
     description: 
-    suggested: 1
+    suggested: 0
   formTables:
   - {fileID: 11400000, guid: a4b98fcb54fac0a4e945038a7fd9e65c, type: 2}
   - {fileID: 11400000, guid: 85861c2900cead34bb4acdfb37b98ead, type: 2}

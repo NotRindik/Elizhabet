@@ -22,6 +22,7 @@ public class WordFormsWindow : EditorWindow
         public int Count;
         public readonly List<Occurrence> Examples = new();
         public string Input = string.Empty;
+        public string WordInput = string.Empty;
     }
 
     [SerializeField] private ConceptTableSO concepts;
@@ -153,12 +154,12 @@ public class WordFormsWindow : EditorWindow
         if (!_scanned) Scan();
 
         int percent = _words == 0 ? 0 : Mathf.RoundToInt(100f * _known / _words);
-        EditorGUILayout.LabelField($"Lines {_lines} · words {_words} · known {percent}% · concepts {concepts.concepts.Count} · forms {Forms.forms.Count}", EditorStyles.miniLabel);
+        EditorGUILayout.LabelField($"Lines {_lines} · text words {_words} · known {percent}% · concepts {concepts.concepts.Count} · dictionary words {Forms.words.Count} · forms {Forms.words.Sum(w => 1 + w.forms.Count)}", EditorStyles.miniLabel);
 
         var problems = CollectProblems();
         Tabs[0] = $"New words ({_newWords.Count})";
         Tabs[1] = $"Ambiguous ({_ambiguous.Count})";
-        Tabs[2] = $"Suggestions ({Forms.forms.Count(f => f.suggested) + concepts.concepts.Count(c => c.suggested)})";
+        Tabs[2] = $"Suggestions ({Forms.words.Count(w => w.suggested) + concepts.concepts.Count(c => c.suggested)})";
         Tabs[3] = $"Problems ({problems.Count})";
         tab = GUILayout.Toolbar(tab, Tabs);
 
@@ -210,7 +211,7 @@ public class WordFormsWindow : EditorWindow
             {
                 if (GUILayout.Button(concepts.Find(_phraseConcept) == null ? "Add + new concept" : "Add", GUILayout.Width(130)))
                 {
-                    AddForm(ConceptMatcher.NormalizePhrase(_phraseForm), _phraseConcept);
+                    AddForm(ConceptMatcher.NormalizePhrase(_phraseForm), null, _phraseConcept);
                     _phraseForm = _phraseConcept = string.Empty;
                     GUI.FocusControl(null);
                 }
@@ -231,7 +232,8 @@ public class WordFormsWindow : EditorWindow
                 using (new EditorGUILayout.HorizontalScope())
                 {
                     EditorGUILayout.LabelField($"{word.Display}  ×{word.Count}", EditorStyles.boldLabel, GUILayout.Width(180));
-                    word.Input = EditorGUILayout.TextField(word.Input, GUILayout.MinWidth(100));
+                    word.WordInput = TextWithHint(word.WordInput, word.Display, "Base word: forms of one word share it. Blank = this form is a new word.");
+                    word.Input = TextWithHint(word.Input, "CONCEPT", "Concept id");
                     if (GUILayout.Button("▾", GUILayout.Width(20))) PickConcept(word.Input, id => word.Input = id);
 
                     bool exists = concepts.Find(word.Input) != null;
@@ -239,7 +241,7 @@ public class WordFormsWindow : EditorWindow
                     {
                         if (GUILayout.Button(exists ? "Map" : "New concept", GUILayout.Width(90)))
                         {
-                            AddForm(word.Key, word.Input);
+                            AddForm(word.Key, word.WordInput, word.Input);
                             GUI.FocusControl(null);
                         }
                     }
@@ -281,7 +283,7 @@ public class WordFormsWindow : EditorWindow
     private void DrawSuggestions()
     {
         var forms = Forms;
-        var suggestedForms = forms.forms.Where(f => f.suggested).ToList();
+        var suggestedForms = forms.words.Where(w => w.suggested).ToList();
         var suggestedConcepts = concepts.concepts.Where(c => c.suggested).ToList();
 
         if (suggestedForms.Count == 0 && suggestedConcepts.Count == 0)
@@ -317,7 +319,7 @@ public class WordFormsWindow : EditorWindow
                         EditorUtility.SetDirty(concepts);
                     }
 
-                    string usedBy = string.Join(", ", forms.forms.Where(f => f.concept == concept.id).Select(f => f.form));
+                    string usedBy = string.Join(", ", forms.words.Where(w => w.concept == concept.id).Select(w => w.word));
                     EditorGUILayout.LabelField(new GUIContent(usedBy, concept.description), EditorStyles.miniLabel);
 
                     if (GUILayout.Button("✓", GUILayout.Width(24)))
@@ -331,7 +333,7 @@ public class WordFormsWindow : EditorWindow
                     {
                         Undo.RecordObjects(new Object[] { concepts, forms }, "Reject concept");
                         concepts.concepts.Remove(concept);
-                        forms.forms.RemoveAll(f => f.concept == concept.id && f.suggested);
+                        forms.words.RemoveAll(w => w.concept == concept.id && w.suggested);
                         Save();
                     }
                 }
@@ -340,27 +342,28 @@ public class WordFormsWindow : EditorWindow
 
         if (suggestedForms.Count > 0)
         {
-            EditorGUILayout.LabelField("Word forms", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Words", EditorStyles.boldLabel);
             foreach (var form in suggestedForms)
             {
                 using (new EditorGUILayout.HorizontalScope(EditorStyles.helpBox))
                 {
                     var concept = concepts.Find(form.concept);
-                    EditorGUILayout.LabelField(form.form, GUILayout.Width(160));
-                    EditorGUILayout.LabelField($"→ {form.concept}", EditorStyles.boldLabel, GUILayout.Width(160));
+                    string others = form.forms.Count == 0 ? string.Empty : $"  ({string.Join(", ", form.forms)})";
+                    EditorGUILayout.LabelField(new GUIContent(form.word + others), GUILayout.Width(260));
+                    EditorGUILayout.LabelField($"→ {form.concept}", EditorStyles.boldLabel, GUILayout.Width(140));
                     EditorGUILayout.LabelField(concept != null ? concept.runes : "missing concept", EditorStyles.miniLabel);
 
                     if (GUILayout.Button("✓", GUILayout.Width(24)))
                     {
-                        Undo.RecordObject(forms, "Accept word form");
+                        Undo.RecordObject(forms, "Accept word");
                         form.suggested = false;
                         Save();
                     }
 
                     if (GUILayout.Button("✗", GUILayout.Width(24)))
                     {
-                        Undo.RecordObject(forms, "Reject word form");
-                        forms.forms.Remove(form);
+                        Undo.RecordObject(forms, "Reject word");
+                        forms.words.Remove(form);
                         Save();
                     }
                 }
@@ -411,11 +414,15 @@ public class WordFormsWindow : EditorWindow
             problems.Add($"Concept id {group.Key} is used {group.Count()} times.");
 
         var forms = Forms;
-        foreach (var form in forms.forms.Where(f => concepts.Find(f.concept) == null))
-            problems.Add($"Form '{form.form}' points to a missing concept '{form.concept}'.");
+        foreach (var entry in forms.words.Where(w => concepts.Find(w.concept) == null))
+            problems.Add($"Word '{entry.word}' points to a missing concept '{entry.concept}'.");
 
-        foreach (var group in forms.forms.GroupBy(f => (ConceptMatcher.NormalizePhrase(f.form), f.concept)).Where(g => g.Count() > 1))
-            problems.Add($"Form '{group.Key.Item1}' → {group.Key.concept} is listed {group.Count()} times.");
+        foreach (var group in forms.words.GroupBy(w => (ConceptMatcher.NormalizePhrase(w.word), w.concept)).Where(g => g.Count() > 1))
+            problems.Add($"Word '{group.Key.Item1}' → {group.Key.concept} is listed {group.Count()} times, merge the forms.");
+
+        foreach (var group in forms.words.SelectMany(w => w.AllForms().Select(f => (form: ConceptMatcher.NormalizePhrase(f), w)))
+                     .GroupBy(x => (x.form, x.w.concept)).Where(g => g.Select(x => x.w).Distinct().Count() > 1))
+            problems.Add($"Form '{group.Key.form}' belongs to several words of {group.Key.concept}: {string.Join(", ", group.Select(x => x.w.word).Distinct())}.");
 
         problems.AddRange(_scanProblems);
         return problems;
@@ -444,6 +451,18 @@ public class WordFormsWindow : EditorWindow
 
     private static string Escape(string text) => text.Replace("<", "<​");
 
+    private static string TextWithHint(string value, string hint, string tooltip)
+    {
+        string result = EditorGUILayout.TextField(new GUIContent(string.Empty, tooltip), value, GUILayout.MinWidth(100));
+        if (string.IsNullOrEmpty(result))
+        {
+            var rect = GUILayoutUtility.GetLastRect();
+            rect.xMin += 4;
+            GUI.Label(rect, hint, EditorStyles.centeredGreyMiniLabel);
+        }
+        return result;
+    }
+
     private void PickConcept(string prefix, System.Action<string> pick)
     {
         var menu = new GenericMenu();
@@ -459,7 +478,7 @@ public class WordFormsWindow : EditorWindow
         menu.ShowAsContext();
     }
 
-    private void AddForm(string form, string id)
+    private void AddForm(string form, string word, string id)
     {
         var forms = Forms;
         Undo.RecordObjects(new Object[] { concepts, forms }, "Add word form");
@@ -467,7 +486,7 @@ public class WordFormsWindow : EditorWindow
         if (concepts.Find(id) == null)
             concepts.concepts.Add(new LanguageConcept { id = id });
 
-        forms.forms.Add(new WordForm { form = form, concept = id });
+        forms.Add(form, word, id, false);
         Save();
     }
 

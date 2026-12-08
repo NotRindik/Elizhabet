@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using DIALOGUE.Lang;
 
@@ -8,6 +9,7 @@ public struct ConceptToken
     public int End;
     public string Text;
     public string Concept;
+    public string Word;
     public string[] Candidates;
     public bool Plain;
     public bool Forced;
@@ -24,7 +26,7 @@ public class ConceptMatcher
     private const string WordOpen = DialogueMarkup.WordOpenPrefix;
     private const string WordClose = DialogueMarkup.WordClose;
 
-    private readonly Dictionary<string, List<string>> _forms = new();
+    private readonly Dictionary<string, List<WordEntry>> _forms = new();
     private readonly HashSet<string> _ignored = new();
     private int _longest = 1;
 
@@ -43,17 +45,22 @@ public class ConceptMatcher
     {
         if (!table) return;
 
-        foreach (var entry in table.forms)
+        foreach (var entry in table.words)
         {
-            string key = NormalizePhrase(entry.form);
-            if (key.Length == 0 || string.IsNullOrEmpty(entry.concept)) continue;
+            if (entry == null || string.IsNullOrEmpty(entry.concept)) continue;
 
-            if (!_forms.TryGetValue(key, out var concepts))
-                _forms[key] = concepts = new List<string>();
-            if (!concepts.Contains(entry.concept))
-                concepts.Add(entry.concept);
+            foreach (string form in entry.AllForms())
+            {
+                string key = NormalizePhrase(form);
+                if (key.Length == 0) continue;
 
-            _longest = System.Math.Max(_longest, key.Split(' ').Length);
+                if (!_forms.TryGetValue(key, out var entries))
+                    _forms[key] = entries = new List<WordEntry>();
+                if (!entries.Contains(entry))
+                    entries.Add(entry);
+
+                _longest = System.Math.Max(_longest, key.Split(' ').Length);
+            }
         }
 
         foreach (string word in table.ignored)
@@ -95,13 +102,16 @@ public class ConceptMatcher
                 while (last + 1 < words.Count && words[last + 1].Group == word.Group)
                     last++;
 
-                tokens.Add(Make(text, words, i, last, word.Forced, null, true, false));
+                var forcedToken = Make(text, words, i, last, word.Forced, null, true, false);
+                if (_forms.TryGetValue(Key(words, i, last - i + 1), out var forcedEntries))
+                    forcedToken.Word = forcedEntries.Find(e => e.concept == word.Forced)?.word;
+                tokens.Add(forcedToken);
                 i = last + 1;
                 continue;
             }
 
             int span = 1;
-            List<string> found = null;
+            List<WordEntry> found = null;
             bool ignored = false;
             for (int n = System.Math.Min(_longest, CanJoin(words, i)); n >= 1; n--)
             {
@@ -116,9 +126,12 @@ public class ConceptMatcher
                     ignored = _ignored.Contains(key);
             }
 
-            string concept = found != null && found.Count == 1 ? found[0] : null;
-            string[] candidates = found != null && found.Count > 1 ? found.ToArray() : null;
-            tokens.Add(Make(text, words, i, i + span - 1, concept, candidates, false, ignored));
+            var concepts = found?.Select(e => e.concept).Distinct().ToArray();
+            string concept = concepts is { Length: 1 } ? concepts[0] : null;
+            string[] candidates = concepts is { Length: > 1 } ? concepts : null;
+            var token = Make(text, words, i, i + span - 1, concept, candidates, false, ignored);
+            if (concept != null) token.Word = found[0].word;
+            tokens.Add(token);
             i += span;
         }
 

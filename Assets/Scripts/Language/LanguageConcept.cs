@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -37,14 +38,24 @@ public class LanguageConcept
 }
 
 [Serializable]
-public class WordForm
+public class WordEntry
 {
     [HorizontalGroup, HideLabel]
-    public string form;
+    public string word;
 
     [HorizontalGroup, HideLabel]
     public string concept;
 
-    [HorizontalGroup(70), ToggleLeft]
+    [HorizontalGroup(80), ToggleLeft]
     public bool suggested;
+
+    [ListDrawerSettings(ShowFoldout = true)]
+    public List<string> forms = new();
+
+    public IEnumerable<string> AllForms()
+    {
+        yield return word;
+        foreach (string form in forms)
+            yield return form;
+    }
 }

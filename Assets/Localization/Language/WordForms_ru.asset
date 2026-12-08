@@ -13,236 +13,316 @@ MonoBehaviour:
   m_Name: WordForms_ru
   m_EditorClassIdentifier: Assembly-CSharp::WordFormTableSO
   locale: ru
-  forms:
-  - form: "\u043F\u0440\u0438\u0432\u0435\u0442"
+  words:
+  - word: "\u043F\u0440\u0438\u0432\u0435\u0442"
     concept: HELLO
     suggested: 1
-  - form: "\u043A\u0442\u043E"
+    forms: []
+  - word: "\u043A\u0442\u043E"
     concept: WHO
     suggested: 1
-  - form: "\u0431\u044B"
+    forms: []
+  - word: "\u0431\u044B"
     concept: WOULD
     suggested: 1
-  - form: "\u044D\u0442\u043E"
+    forms: []
+  - word: "\u044D\u0442\u043E"
     concept: THIS
     suggested: 1
-  - form: "\u043D\u0438"
+    forms: []
+  - word: "\u043D\u0438"
     concept: EVER
     suggested: 1
-  - form: "\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B"
+    forms: []
+  - word: "\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u0442\u044C"
     concept: READ
     suggested: 1
-  - form: "\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"
+    forms:
+    - "\u043F\u0440\u043E\u0447\u0438\u0442\u0430\u043B"
+  - word: "\u0441\u043E\u043E\u0431\u0449\u0435\u043D\u0438\u0435"
     concept: MESSAGE
     suggested: 1
-  - form: "\u043F\u043E\u0441\u0432\u044F\u0449\u0435\u043D\u043E"
+    forms: []
+  - word: "\u043F\u043E\u0441\u0432\u044F\u0442\u0438\u0442\u044C"
     concept: DEDICATE
     suggested: 1
-  - form: "\u043F\u0430\u043F\u0435"
+    forms:
+    - "\u043F\u043E\u0441\u0432\u044F\u0449\u0435\u043D\u043E"
+  - word: "\u043F\u0430\u043F\u0430"
     concept: DAD
     suggested: 1
-  - form: "\u043F\u0430\u043F"
-    concept: DAD
-    suggested: 1
-  - form: "\u0430"
+    forms:
+    - "\u043F\u0430\u043F\u0435"
+    - "\u043F\u0430\u043F"
+  - word: "\u0430"
     concept: BUT
     suggested: 1
-  - form: "\u0435\u0441\u043B\u0438"
+    forms: []
+  - word: "\u0435\u0441\u043B\u0438"
     concept: IF
     suggested: 1
-  - form: "\u0442\u043E\u0447\u043D\u0435\u0435"
+    forms: []
+  - word: "\u0442\u043E\u0447\u043D\u043E"
     concept: EXACT
     suggested: 1
-  - form: "\u0443\u0438\u043B\u044C\u044F\u043C\u0443"
+    forms:
+    - "\u0442\u043E\u0447\u043D\u0435\u0435"
+  - word: "\u0423\u0438\u043B\u044C\u044F\u043C"
     concept: NAME_WILLIAM
     suggested: 1
-  - form: "\u0431\u0440\u0430\u0439\u043D\u0441\u0443"
+    forms:
+    - "\u0443\u0438\u043B\u044C\u044F\u043C\u0443"
+  - word: "\u0411\u0440\u0430\u0439\u043D\u0441"
     concept: NAME_BRAINS
     suggested: 1
-  - form: "\u043A\u0445\u043C"
+    forms:
+    - "\u0431\u0440\u0430\u0439\u043D\u0441\u0443"
+  - word: "\u043A\u0445\u043C"
     concept: HMM
     suggested: 1
-  - form: "\u044F"
+    forms: []
+  - word: "\u044F"
     concept: I
     suggested: 1
-  - form: "\u043C\u0435\u043D\u044F"
-    concept: I
-    suggested: 1
-  - form: "\u0442\u044B"
+    forms:
+    - "\u043C\u0435\u043D\u044F"
+  - word: "\u0442\u044B"
     concept: YOU
     suggested: 1
-  - form: "\u0442\u0435\u0431\u044F"
-    concept: YOU
-    suggested: 1
-  - form: "\u043C\u044B"
+    forms:
+    - "\u0442\u0435\u0431\u044F"
+  - word: "\u043C\u044B"
     concept: WE
     suggested: 1
-  - form: "\u043D\u0435\u0451"
+    forms: []
+  - word: "\u043E\u043D\u0430"
     concept: IT
     suggested: 1
-  - form: "\u0432\u044B\u0448\u043B\u0430"
+    forms:
+    - "\u043D\u0435\u0451"
+  - word: "\u0432\u044B\u0439\u0442\u0438"
     concept: EXIT
     suggested: 1
-  - form: "\u0438\u0437"
+    forms:
+    - "\u0432\u044B\u0448\u043B\u0430"
+  - word: "\u0438\u0437"
     concept: FROM
     suggested: 1
-  - form: "\u043A\u0430\u043F\u0441\u0443\u043B\u044B"
+    forms: []
+  - word: "\u043A\u0430\u043F\u0441\u0443\u043B\u0430"
     concept: CAPSULE
     suggested: 1
-  - form: "\u043A\u0430\u043F\u0441\u0443\u043B\u0435"
-    concept: CAPSULE
-    suggested: 1
-  - form: "\u043A\u0430\u043F\u0441\u0443\u043B\u0430"
-    concept: CAPSULE
-    suggested: 1
-  - form: "\u0438"
+    forms:
+    - "\u043A\u0430\u043F\u0441\u0443\u043B\u044B"
+    - "\u043A\u0430\u043F\u0441\u0443\u043B\u0435"
+  - word: "\u0438"
     concept: AND
     suggested: 1
-  - form: "\u0445\u043E\u0447\u0443"
+    forms: []
+  - word: "\u0445\u043E\u0442\u0435\u0442\u044C"
     concept: WANT
     suggested: 1
-  - form: "\u043D\u0430\u0439\u0442\u0438"
+    forms:
+    - "\u0445\u043E\u0447\u0443"
+  - word: "\u043D\u0430\u0439\u0442\u0438"
     concept: FIND
     suggested: 1
-  - form: "\u043F\u043E\u0434\u0443\u043C\u0430\u043B\u0430"
+    forms: []
+  - word: "\u043F\u043E\u0434\u0443\u043C\u0430\u0442\u044C"
     concept: THINK
     suggested: 1
-  - form: "\u0447\u0442\u043E"
+    forms:
+    - "\u043F\u043E\u0434\u0443\u043C\u0430\u043B\u0430"
+  - word: "\u0447\u0442\u043E"
     concept: THAT
     suggested: 1
-  - form: "\u0442\u043E\u0436\u0435"
+    forms: []
+  - word: "\u0442\u043E\u0436\u0435"
     concept: ALSO
     suggested: 1
-  - form: "\u043C\u043E\u0436\u0435\u0448\u044C"
+    forms: []
+  - word: "\u043C\u043E\u0447\u044C"
     concept: CAN
     suggested: 1
-  - form: "\u043C\u043E\u0433\u0443"
-    concept: CAN
-    suggested: 1
-  - form: "\u0438\u0441\u043A\u0430\u0442\u044C"
+    forms:
+    - "\u043C\u043E\u0436\u0435\u0448\u044C"
+    - "\u043C\u043E\u0433\u0443"
+  - word: "\u0438\u0441\u043A\u0430\u0442\u044C"
     concept: SEARCH
     suggested: 1
-  - form: "\u0438\u0449\u0443"
-    concept: SEARCH
-    suggested: 1
-  - form: "\u043F\u043E\u044D\u0442\u043E\u043C\u0443"
+    forms:
+    - "\u0438\u0449\u0443"
+  - word: "\u043F\u043E\u044D\u0442\u043E\u043C\u0443"
     concept: THEREFORE
     suggested: 1
-  - form: "\u043E\u0441\u0442\u0430\u0432\u043B\u044F\u044E"
+    forms: []
+  - word: "\u043E\u0441\u0442\u0430\u0432\u043B\u044F\u0442\u044C"
     concept: LEAVE
     suggested: 1
-  - form: "\u0447\u0442\u043E\u0431\u044B"
+    forms:
+    - "\u043E\u0441\u0442\u0430\u0432\u043B\u044F\u044E"
+  - word: "\u0447\u0442\u043E\u0431\u044B"
     concept: SO_THAT
     suggested: 1
-  - form: "\u0437\u043D\u0430\u043B"
+    forms: []
+  - word: "\u0437\u043D\u0430\u0442\u044C"
     concept: KNOW
     suggested: 1
-  - form: "\u043D\u0435"
+    forms:
+    - "\u0437\u043D\u0430\u043B"
+  - word: "\u043D\u0435"
     concept: NOT
     suggested: 1
-  - form: "\u0432\u043E\u043B\u043D\u043E\u0432\u0430\u043B\u0441\u044F"
+    forms: []
+  - word: "\u0432\u043E\u043B\u043D\u043E\u0432\u0430\u0442\u044C\u0441\u044F"
     concept: WORRY
     suggested: 1
-  - form: "\u0443\u0432\u0438\u0434\u0438\u0448\u044C"
+    forms:
+    - "\u0432\u043E\u043B\u043D\u043E\u0432\u0430\u043B\u0441\u044F"
+  - word: "\u0443\u0432\u0438\u0434\u0435\u0442\u044C"
     concept: SEE
     suggested: 1
-  - form: "\u0443\u0432\u0438\u0434\u0438\u043C\u0441\u044F"
+    forms:
+    - "\u0443\u0432\u0438\u0434\u0438\u0448\u044C"
+  - word: "\u0443\u0432\u0438\u0434\u0435\u0442\u044C\u0441\u044F"
     concept: SEE
     suggested: 1
-  - form: "\u043D\u0435\u0442"
+    forms:
+    - "\u0443\u0432\u0438\u0434\u0438\u043C\u0441\u044F"
+  - word: "\u043D\u0435\u0442"
     concept: NONE
     suggested: 1
-  - form: "\u0432"
+    forms: []
+  - word: "\u0432"
     concept: IN
     suggested: 1
-  - form: "\u0432\u0435\u0434\u044C"
+    forms: []
+  - word: "\u0432\u0435\u0434\u044C"
     concept: AFTER_ALL
     suggested: 1
-  - form: "\u043A\u043E\u0433\u0434\u0430"
+    forms: []
+  - word: "\u043A\u043E\u0433\u0434\u0430"
     concept: WHEN
     suggested: 1
-  - form: "\u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F"
+    forms: []
+  - word: "\u0432\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F"
     concept: RETURN
     suggested: 1
-  - form: "\u0441\u044E\u0434\u0430"
+    forms:
+    - "\u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F"
+  - word: "\u0441\u044E\u0434\u0430"
     concept: HERE
     suggested: 1
-  - form: "\u0437\u0434\u0435\u0441\u044C"
+    forms: []
+  - word: "\u0437\u0434\u0435\u0441\u044C"
     concept: HERE
     suggested: 1
-  - form: "\u0442\u0443\u0442"
+    forms: []
+  - word: "\u0442\u0443\u0442"
     concept: HERE
     suggested: 1
-  - form: "\u0442\u043E"
+    forms: []
+  - word: "\u0442\u043E"
     concept: THEN
     suggested: 1
-  - form: "\u043D\u0430\u0432\u0435\u0440\u043D\u044F\u043A\u0430"
+    forms: []
+  - word: "\u043D\u0430\u0432\u0435\u0440\u043D\u044F\u043A\u0430"
     concept: SURELY
     suggested: 1
-  - form: "\u0443\u0434\u0438\u0432\u0438\u0448\u044C\u0441\u044F"
+    forms: []
+  - word: "\u0443\u0434\u0438\u0432\u0438\u0442\u044C\u0441\u044F"
     concept: SURPRISE
     suggested: 1
-  - form: "\u043F\u0440\u043E\u0441\u0442\u043E"
+    forms:
+    - "\u0443\u0434\u0438\u0432\u0438\u0448\u044C\u0441\u044F"
+  - word: "\u043F\u0440\u043E\u0441\u0442\u043E"
     concept: JUST
     suggested: 1
-  - form: "\u0441\u0438\u0434\u0435\u0442\u044C"
+    forms: []
+  - word: "\u0441\u0438\u0434\u0435\u0442\u044C"
     concept: SIT
     suggested: 1
-  - form: "\u0436\u0434\u0430\u0442\u044C"
+    forms: []
+  - word: "\u0436\u0434\u0430\u0442\u044C"
     concept: WAIT
     suggested: 1
-  - form: "\u0443\u0436\u0435"
+    forms: []
+  - word: "\u0443\u0436\u0435"
     concept: ALREADY
     suggested: 1
-  - form: "\u0441\u043B\u043E\u043C\u0430\u043D\u0430"
+    forms: []
+  - word: "\u0441\u043B\u043E\u043C\u0430\u043D\u043D\u044B\u0439"
     concept: BROKEN
     suggested: 1
-  - form: "\u043F\u043E\u0445\u043E\u0436\u0435"
+    forms:
+    - "\u0441\u043B\u043E\u043C\u0430\u043D\u0430"
+  - word: "\u043F\u043E\u0445\u043E\u0436\u0435"
     concept: SEEM
     suggested: 1
-  - form: "\u043E\u0431\u0440\u0430\u0442\u043D\u043E"
+    forms: []
+  - word: "\u043E\u0431\u0440\u0430\u0442\u043D\u043E"
     concept: BACK
     suggested: 1
-  - form: "\u043F\u0443\u0441\u0442\u0438\u0442"
+    forms: []
+  - word: "\u043F\u0443\u0441\u0442\u0438\u0442\u044C"
     concept: LET
     suggested: 1
-  - form: "\u0434\u0430"
+    forms:
+    - "\u043F\u0443\u0441\u0442\u0438\u0442"
+  - word: "\u0434\u0430"
     concept: YES
     suggested: 1
-  - form: "\u0434\u0430"
+    forms: []
+  - word: "\u0434\u0430"
     concept: AND
     suggested: 1
-  - form: "\u0435\u0434\u044B"
+    forms: []
+  - word: "\u0435\u0434\u0430"
     concept: FOOD
     suggested: 1
-  - form: "\u0432\u043E\u0434\u043E\u0439"
+    forms:
+    - "\u0435\u0434\u044B"
+  - word: "\u0432\u043E\u0434\u0430"
     concept: WATER
     suggested: 1
-  - form: "\u0442\u0430\u043A \u0443\u0436"
+    forms:
+    - "\u0432\u043E\u0434\u043E\u0439"
+  - word: "\u0442\u0430\u043A \u0443\u0436"
     concept: SO
     suggested: 1
-  - form: "\u043C\u043D\u043E\u0433\u043E"
+    forms: []
+  - word: "\u043C\u043D\u043E\u0433\u043E"
     concept: MUCH
     suggested: 1
-  - form: "\u0431\u0443\u0434\u0443"
+    forms: []
+  - word: "\u0431\u044B\u0442\u044C"
     concept: WILL
     suggested: 1
-  - form: "\u0432 \u043B\u044E\u0431\u043E\u043C \u0441\u043B\u0443\u0447\u0430\u0435"
+    forms:
+    - "\u0431\u0443\u0434\u0443"
+  - word: "\u0432 \u043B\u044E\u0431\u043E\u043C \u0441\u043B\u0443\u0447\u0430\u0435"
     concept: ANYWAY
     suggested: 1
-  - form: "\u043E\u0447\u0435\u043D\u044C"
+    forms: []
+  - word: "\u043E\u0447\u0435\u043D\u044C"
     concept: VERY
     suggested: 1
-  - form: "\u043D\u0430\u0434\u0435\u044E\u0441\u044C"
+    forms: []
+  - word: "\u043D\u0430\u0434\u0435\u044F\u0442\u044C\u0441\u044F"
     concept: HOPE
     suggested: 1
-  - form: "\u0441\u043A\u043E\u0440\u043E"
+    forms:
+    - "\u043D\u0430\u0434\u0435\u044E\u0441\u044C"
+  - word: "\u0441\u043A\u043E\u0440\u043E"
     concept: SOON
     suggested: 1
-  - form: "\u0434\u043E \u0441\u0432\u044F\u0437\u0438"
+    forms: []
+  - word: "\u0434\u043E \u0441\u0432\u044F\u0437\u0438"
     concept: GOODBYE
     suggested: 1
-  - form: "\u0441"
+    forms: []
+  - word: "\u0441"
     concept: WITH
     suggested: 1
+    forms: []
   ignored: []

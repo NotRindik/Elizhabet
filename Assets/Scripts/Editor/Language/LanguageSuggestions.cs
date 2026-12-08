@@ -8,15 +8,16 @@ using UnityEditor;
 
 public static class LanguageSuggestions
 {
-    public const string Header = "# form\tconcept\trunes\tcategory (Regular/Name/BySkill)\timportance\tskill threshold\tdescription";
+    public const string Header = "# form\tword (base form, blank = the form itself)\tconcept\trunes\tcategory (Regular/Name/BySkill)\timportance\tskill threshold\tdescription";
 
     public static void Export(string path, IEnumerable<(string form, int count, string example)> words)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("# New words: fill concept and runes, keep the form column as is.");
+        sb.AppendLine("# New words: fill word, concept and runes, keep the form column as is.");
+        sb.AppendLine("# Forms of one word share the word (капсулы, капсуле -> капсула). Synonyms are different words of one concept (тут, здесь -> HERE).");
         sb.AppendLine(Header);
         foreach (var (form, count, example) in words)
-            sb.AppendLine($"{form}\t\t\t\t\t\t# x{count}: {example.Replace('\t', ' ').Replace('\n', ' ')}");
+            sb.AppendLine($"{form}\t\t\t\t\t\t\t# x{count}: {example.Replace('\t', ' ').Replace('\n', ' ')}");
         File.WriteAllText(path, sb.ToString(), new UTF8Encoding(false));
     }
 
@@ -41,8 +42,9 @@ public static class LanguageSuggestions
 
             string[] cells = raw.Split('\t').Select(c => c.Trim()).ToArray();
             string form = Cell(cells, 0);
-            string id = Cell(cells, 1);
-            if (string.IsNullOrEmpty(form) || string.IsNullOrEmpty(id) || id.StartsWith("#")) continue;
+            string word = Cell(cells, 1);
+            string id = Cell(cells, 2);
+            if (string.IsNullOrEmpty(form) || string.IsNullOrEmpty(id)) continue;
 
             if (!IsValidId(id))
             {
@@ -55,20 +57,17 @@ public static class LanguageSuggestions
                 concepts.concepts.Add(new LanguageConcept
                 {
                     id = id,
-                    runes = Cell(cells, 2),
-                    category = ParseCategory(Cell(cells, 3)),
-                    importance = ParseFloat(Cell(cells, 4), 1f),
-                    skillThreshold = (int)ParseFloat(Cell(cells, 5), 0f),
-                    description = Cell(cells, 6),
+                    runes = Cell(cells, 3),
+                    category = ParseCategory(Cell(cells, 4)),
+                    importance = ParseFloat(Cell(cells, 5), 1f),
+                    skillThreshold = (int)ParseFloat(Cell(cells, 6), 0f),
+                    description = Cell(cells, 7),
                     suggested = true
                 });
             }
 
-            string normalized = ConceptMatcher.NormalizePhrase(form);
-            if (forms.forms.Any(f => f.concept == id && ConceptMatcher.NormalizePhrase(f.form) == normalized)) continue;
-
-            forms.forms.Add(new WordForm { form = form, concept = id, suggested = true });
-            added++;
+            if (forms.Add(form, word, id, true))
+                added++;
         }
 
         EditorUtility.SetDirty(concepts);
