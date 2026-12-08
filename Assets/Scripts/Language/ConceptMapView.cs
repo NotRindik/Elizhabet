@@ -84,18 +84,16 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float fadeDuration = 0.2f;
 
     [Header("Zoom")]
-    [SerializeField] private float minZoom = 0.7f;
     [SerializeField] private float maxZoom = 2.5f;
     [SerializeField] private float wheelStep = 0.15f;
     [SerializeField] private float gamepadZoomSpeed = 1.5f;
     [SerializeField] private float gamepadPanSpeed = 180f;
     [SerializeField, Min(1f)] private float maxFieldScale = 3f;
-    [SerializeField, Min(1f)] private float roomPerNode = 4f;
+    [SerializeField, Min(1f)] private float roomPerNode = 2.5f;
     [SerializeField] private float fieldGrowSpeed = 0.3f;
-    [SerializeField, Range(0f, 0.5f)] private float edgeReach = 0.25f;
 
     [Header("Vignette")]
-    [SerializeField, Range(0f, 0.5f)] private float vignetteWidth = 0.2f;
+    [SerializeField] private float vignetteBand = 80f;
 
     private static readonly Color RuneInk = new Color32(244, 241, 232, 255);
     private static readonly Color WordInk = new Color32(255, 214, 110, 255);
@@ -124,8 +122,9 @@ public class ConceptMapView : MonoBehaviour
     private readonly Dictionary<Node, Vector2> _trial = new();
     private readonly List<Node> _group = new();
     private float _relaxTimer;
-    private readonly RawImage[] _vignettes = new RawImage[2];
+    private readonly Image[] _vignettes = new Image[2];
     private Texture2D _vignetteTexture;
+    private Sprite _vignetteSprite;
     private Vector2 _view;
     private bool _panning;
     private Vector2 _panScreen;
@@ -140,6 +139,7 @@ public class ConceptMapView : MonoBehaviour
         ReleaseEscape();
         BlockWeaponSwitch(false);
         if (_runesMaterial) Destroy(_runesMaterial);
+        if (_vignetteSprite) Destroy(_vignetteSprite);
         if (_vignetteTexture) Destroy(_vignetteTexture);
     }
 
@@ -248,37 +248,40 @@ public class ConceptMapView : MonoBehaviour
         _countLabel = Label(rightPanel, "Count");
     }
 
+    private const int VignettePixels = 32;
+
     private void BuildVignette()
     {
-        const int width = 384, height = 192;
-        _vignetteTexture = new Texture2D(width, height, TextureFormat.RGBA32, false)
+        const int size = VignettePixels * 2 + 2;
+        _vignetteTexture = new Texture2D(size, size, TextureFormat.RGBA32, false)
         {
             wrapMode = TextureWrapMode.Clamp,
             filterMode = FilterMode.Bilinear
         };
-        var pixels = new Color32[width * height];
-        float aspect = (float)width / height;
-        for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++)
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
         {
-            float u = (x + 0.5f) / width * 3f - 1f, v = (y + 0.5f) / height * 3f - 1f;
-            float edgeX = Mathf.Max(0f, Mathf.Min(u, 1f - u)) * aspect;
-            float edgeY = Mathf.Max(0f, Mathf.Min(v, 1f - v));
-            float clear = Mathf.SmoothStep(0f, 1f, edgeX / Mathf.Max(0.001f, vignetteWidth)) * Mathf.SmoothStep(0f, 1f, edgeY / Mathf.Max(0.001f, vignetteWidth));
-            pixels[y * width + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt((1f - clear) * 255f));
+            float edgeX = Mathf.Min(x + 0.5f, size - x - 0.5f) / VignettePixels;
+            float edgeY = Mathf.Min(y + 0.5f, size - y - 0.5f) / VignettePixels;
+            float clear = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(edgeX)) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(edgeY));
+            pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt((1f - clear) * 255f));
         }
         _vignetteTexture.SetPixels32(pixels);
         _vignetteTexture.Apply();
+        _vignetteSprite = Sprite.Create(_vignetteTexture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f, 0,
+            SpriteMeshType.FullRect, new Vector4(VignettePixels, VignettePixels, VignettePixels, VignettePixels));
 
         for (int i = 0; i < 2; i++)
         {
-            var image = new GameObject("Vignette", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
+            var image = new GameObject("Vignette", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             image.gameObject.layer = _panels[i].gameObject.layer;
             var rect = image.rectTransform;
             rect.SetParent(_panels[i], false);
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = Vector2.zero;
-            image.texture = _vignetteTexture;
+            image.sprite = _vignetteSprite;
+            image.type = Image.Type.Sliced;
             image.raycastTarget = false;
             image.color = VignetteInk;
             _vignettes[i] = image;
@@ -292,13 +295,14 @@ public class ConceptMapView : MonoBehaviour
         {
             var image = _vignettes[i];
             if (!image) continue;
-            var min = LocalIn(i, -space);
-            var max = LocalIn(i, space * 2f);
+            var min = LocalIn(i, Vector2.zero);
+            var max = LocalIn(i, space);
             var rect = image.rectTransform;
             rect.SetAsLastSibling();
             rect.localPosition = min;
             rect.sizeDelta = max - min;
-            image.color = VignetteInk;
+            float band = Mathf.Max(0.01f, vignetteBand * _zoom);
+            image.pixelsPerUnitMultiplier = VignettePixels / (band * Mathf.Max(0.0001f, image.pixelsPerUnit));
         }
     }
 
@@ -395,7 +399,18 @@ public class ConceptMapView : MonoBehaviour
             var size = node.Half * 2f + Vector2.one * nodeGap;
             area += size.x * size.y * roomPerNode;
         }
-        return Mathf.Clamp(Mathf.Sqrt(area / (view.x * view.y)), 1f, maxFieldScale);
+        return Mathf.Clamp(Mathf.Sqrt(area / (view.x * view.y)) + vignetteBand * 2f / view.y, 1f, maxFieldScale);
+    }
+
+    private float MinZoom
+    {
+        get
+        {
+            var space = Space;
+            var view = View;
+            if (space.x <= 0f || space.y <= 0f) return 1f;
+            return Mathf.Min(1f, view.x / space.x, view.y / space.y);
+        }
     }
 
     private void SetFieldScale(float scale)
@@ -635,7 +650,7 @@ public class ConceptMapView : MonoBehaviour
             var node = nodes[i];
             float angle = Mathf.PerlinNoise(node.Seed, time * 0.15f) * Mathf.PI * 4f;
             forces[i] += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * wander * (node.Linked ? 0.4f : 1f);
-            forces[i] += (Clamp(node.Position) - node.Position) * 20f;
+            forces[i] += (ClampNode(node, node.Position) - node.Position) * 20f;
             forces[i] += (Space * 0.5f - node.Position) * centerPull;
             float fromSpine = node.Position.x - SpineInSpace;
             float clear = spineClear / _zoom;
@@ -644,7 +659,7 @@ public class ConceptMapView : MonoBehaviour
             node.Velocity += forces[i] * dt;
             node.Velocity /= 1f + damping * dt;
             node.Velocity = Vector2.ClampMagnitude(node.Velocity, maxSpeed);
-            node.Position = Clamp(node.Position + node.Velocity * dt, margin * 0.5f);
+            node.Position = ClampNode(node, node.Position + node.Velocity * dt);
         }
 
         for (int i = 0; i < nodes.Count; i++)
@@ -655,8 +670,8 @@ public class ConceptMapView : MonoBehaviour
             var direction = distance > 0.01f ? delta / distance : Vector2.right;
             float overlap = Separation(nodes[i], nodes[j], direction) - distance;
             if (overlap <= 0f) continue;
-            nodes[i].Position = Clamp(nodes[i].Position + direction * overlap * 0.5f, margin * 0.5f);
-            nodes[j].Position = Clamp(nodes[j].Position - direction * overlap * 0.5f, margin * 0.5f);
+            nodes[i].Position = ClampNode(nodes[i], nodes[i].Position + direction * overlap * 0.5f);
+            nodes[j].Position = ClampNode(nodes[j], nodes[j].Position - direction * overlap * 0.5f);
         }
     }
 
@@ -756,7 +771,7 @@ public class ConceptMapView : MonoBehaviour
             {
                 Component(node);
                 var shift = UnityEngine.Random.insideUnitCircle * linkLength * 3f;
-                foreach (var member in _group) _trial[member] = Clamp(member.Position + shift);
+                foreach (var member in _group) _trial[member] = ClampNode(member, member.Position + shift);
             }
             else
             {
@@ -769,7 +784,7 @@ public class ConceptMapView : MonoBehaviour
                 }
                 center = count > 0 ? center / count : node.Position;
                 float reach = Separation(node, node, Vector2.right) + linkLength * UnityEngine.Random.Range(0.5f, 1.5f);
-                _trial[node] = Clamp(center + UnityEngine.Random.insideUnitCircle.normalized * reach);
+                _trial[node] = ClampNode(node, center + UnityEngine.Random.insideUnitCircle.normalized * reach);
             }
 
             float after = Cost(nodes);
@@ -852,6 +867,15 @@ public class ConceptMapView : MonoBehaviour
     }
 
     private Vector2 Clamp(Vector2 position) => Clamp(position, margin);
+
+    private Vector2 ClampNode(Node node, Vector2 position)
+    {
+        var space = Space;
+        var inset = node.Half + Vector2.one * (vignetteBand + nodeGap * 0.25f);
+        return new Vector2(
+            Mathf.Clamp(position.x, inset.x, Mathf.Max(inset.x, space.x - inset.x)),
+            Mathf.Clamp(position.y, inset.y, Mathf.Max(inset.y, space.y - inset.y)));
+    }
 
     private Vector2 Clamp(Vector2 position, float inset)
     {
@@ -995,6 +1019,7 @@ public class ConceptMapView : MonoBehaviour
             if (stick.sqrMagnitude > 0.04f) _view += stick * gamepadPanSpeed * dt / _zoom;
         }
 
+        _zoom = Mathf.Clamp(_zoom, MinZoom, maxZoom);
         _view = ClampView(_view);
     }
 
@@ -1002,8 +1027,7 @@ public class ConceptMapView : MonoBehaviour
     {
         var space = Space;
         var half = View * 0.5f / _zoom;
-        var reach = half - View * edgeReach / _zoom;
-        return new Vector2(ClampAxis(view.x, reach.x, space.x), ClampAxis(view.y, reach.y, space.y));
+        return new Vector2(ClampAxis(view.x, half.x, space.x), ClampAxis(view.y, half.y, space.y));
     }
 
     private static float ClampAxis(float value, float reach, float size) =>
@@ -1012,7 +1036,7 @@ public class ConceptMapView : MonoBehaviour
     private void ZoomAt(Vector2 display, float zoom)
     {
         var anchor = FromDisplay(display);
-        _zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
+        _zoom = Mathf.Clamp(zoom, MinZoom, maxZoom);
         _view = anchor - (display - View * 0.5f) / _zoom;
     }
 
