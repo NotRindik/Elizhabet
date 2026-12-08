@@ -47,7 +47,6 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private RectTransform rightArea;
     [SerializeField] private TMP_FontAsset runesFont;
     [SerializeField] private TMP_FontAsset textFont;
-    [SerializeField] private Color ink = new(0.16f, 0.12f, 0.1f, 1f);
 
     [Header("Content")]
     [SerializeField, Min(0)] private int maxLearning = 4;
@@ -82,6 +81,11 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float wheelStep = 0.15f;
     [SerializeField] private float gamepadZoomSpeed = 1.5f;
     [SerializeField] private float gamepadPanSpeed = 180f;
+
+    private static readonly Color RuneInk = new Color32(244, 241, 232, 255);
+    private static readonly Color WordInk = new Color32(255, 214, 110, 255);
+    private static readonly Color LinkInk = new Color32(214, 220, 240, 255);
+    private static readonly Color LabelInk = new Color32(214, 220, 240, 255);
 
     private readonly Dictionary<string, Node> _nodes = new();
     private readonly List<Link> _links = new();
@@ -249,7 +253,7 @@ public class ConceptMapView : MonoBehaviour
         text.gameObject.layer = parent.gameObject.layer;
         if (font) text.font = font;
         text.fontSize = size;
-        text.color = ink;
+        text.color = LabelInk;
         text.alignment = TextAlignmentOptions.Center;
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.raycastTarget = false;
@@ -555,9 +559,9 @@ public class ConceptMapView : MonoBehaviour
                 view.Root.localPosition = local;
                 hovered |= RectTransformUtility.RectangleContainsScreenPoint(_panels[i], mouse, camera)
                            && RectTransformUtility.RectangleContainsScreenPoint(view.Root, mouse, camera);
-                view.Runes.color = WithAlpha(ink, alpha);
-                view.Word.color = ink;
-                if (view.Frame) view.Frame.color = WithAlpha(ink, node.Known ? knownFrameAlpha : learningFrameAlpha * alpha);
+                view.Runes.color = WithAlpha(RuneInk, alpha);
+                view.Word.color = WordInk;
+                if (view.Frame) view.Frame.color = WithAlpha(RuneInk, node.Known ? knownFrameAlpha : learningFrameAlpha * alpha);
             }
 
             node.Hovered = hovered;
@@ -598,7 +602,7 @@ public class ConceptMapView : MonoBehaviour
                 line.localPosition = a;
                 line.sizeDelta = new Vector2(delta.magnitude, 2f);
                 line.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-                link.Images[i].color = WithAlpha(ink, (lit ? 0.6f : 0.22f) * appear);
+                link.Images[i].color = WithAlpha(LinkInk, (lit ? 0.7f : 0.3f) * appear);
             }
         }
     }
