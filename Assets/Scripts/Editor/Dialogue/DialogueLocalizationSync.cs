@@ -99,7 +99,7 @@ public static class DialogueLocalizationSync
         }
 
         var failed = new List<string>();
-        var lines = DlgLineCatalog.CollectProject(failed);
+        var lines = DlgLineCatalog.CollectProject(failed).Where(l => DialogueOverridesSync.LocaleOf(l.File) == null).ToList();
         var report = new StringBuilder();
         var known = new HashSet<string>();
         int stale = 0, problems = 0;

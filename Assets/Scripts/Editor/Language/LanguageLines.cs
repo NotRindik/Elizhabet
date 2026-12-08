@@ -22,6 +22,15 @@ public static class LanguageLines
             problems.Add($"{path} has errors and was skipped.");
 
         var lines = new List<LanguageLine>();
+        foreach (var entry in catalog)
+        {
+            string overrideLocale = DialogueOverridesSync.LocaleOf(entry.File);
+            if (overrideLocale == null) continue;
+            if (overrideLocale == locale)
+                lines.Add(new LanguageLine { Source = entry, Text = Flatten(entry.Parsed) });
+        }
+        catalog.RemoveAll(entry => DialogueOverridesSync.LocaleOf(entry.File) != null);
+
         if (locale == DialogueLocalization.SourceLocale)
         {
             foreach (var entry in catalog)

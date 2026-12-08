@@ -256,6 +256,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   dialogueSystem: {fileID: 3710492853164720513}
   language: {fileID: 3710492853164720515}
+  overrides: {fileID: 11400000, guid: 43824208f6c73da45b96e5584be51858, type: 2}
   bubbleGap: 8
   stackSmoothTime: 0.08
   fadeIn: 0.2

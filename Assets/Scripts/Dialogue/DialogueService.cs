@@ -16,6 +16,7 @@ public class DialogueService : MonoBehaviour, IGameService
 {
     [SerializeField] private DialogueSystem dialogueSystem;
     [SerializeField] private LanguageService language;
+    [SerializeField] private DialogueOverridesSO overrides;
 
     [Header("Bubbles")]
     [SerializeField] private float bubbleGap = 8f;
@@ -79,7 +80,7 @@ public class DialogueService : MonoBehaviour, IGameService
 
         DialogueGameFunctions.Register(dialogueSystem);
         DialogueAudioFunctions.Register(dialogueSystem);
-        DialogueLocalization.Register(dialogueSystem);
+        DialogueLocalization.Register(dialogueSystem, overrides);
 
         if (!language)
             language = GetComponent<LanguageService>();
