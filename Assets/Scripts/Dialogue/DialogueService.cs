@@ -30,6 +30,7 @@ public class DialogueService : MonoBehaviour, IGameService
     private bool _inited;
     private int _conversationStartFrame = -1;
     private bool _navigateHeld;
+    private bool _navigateXHeld;
     private IDisposable _skipEscape;
     private Action<DialogueEndReason> _onCurrentEnd;
     private bool _interrupted;
@@ -51,6 +52,7 @@ public class DialogueService : MonoBehaviour, IGameService
     public WorldDialogueView View { get; private set; }
     public WorldChoiceView Choice { get; private set; }
     public DialogueBubbleStack BubbleStack { get; private set; }
+    public DialogueWordFocus WordFocus { get; private set; }
 
     private void Awake() => Init();
 
@@ -69,6 +71,7 @@ public class DialogueService : MonoBehaviour, IGameService
 
         Choice = new WorldChoiceView(BubbleStack, fadeIn, fadeOut);
         Choice.Opened += View.Hide;
+        WordFocus = new DialogueWordFocus(() => View.Current, () => dialogueSystem.isRunningConversation && !Choice.IsOpen);
         dialogueSystem.SetChoiceView(Choice);
 
         DialogueGameFunctions.Register(dialogueSystem);
@@ -85,6 +88,7 @@ public class DialogueService : MonoBehaviour, IGameService
         if (InputManager.inputActions != null)
         {
             InputManager.inputActions.Dialogue.Next.performed += OnNext;
+            InputManager.inputActions.Dialogue.Focus.performed += OnFocus;
             InputManager.inputActions.UI.Navigate.performed += OnNavigate;
             InputManager.inputActions.UI.Navigate.canceled += OnNavigate;
         }
@@ -101,6 +105,7 @@ public class DialogueService : MonoBehaviour, IGameService
         if (InputManager.inputActions != null)
         {
             InputManager.inputActions.Dialogue.Next.performed -= OnNext;
+            InputManager.inputActions.Dialogue.Focus.performed -= OnFocus;
             InputManager.inputActions.UI.Navigate.performed -= OnNavigate;
             InputManager.inputActions.UI.Navigate.canceled -= OnNavigate;
         }
@@ -121,6 +126,7 @@ public class DialogueService : MonoBehaviour, IGameService
 
     private void OnConversationEnded()
     {
+        WordFocus.Exit();
         Choice.Close();
         ReleaseSkip();
         SetGameplayInput(true);
@@ -171,11 +177,31 @@ public class DialogueService : MonoBehaviour, IGameService
             return;
         }
 
+        if (WordFocus.IsActive)
+        {
+            WordFocus.Confirm();
+            return;
+        }
+
         dialogueSystem.OnUserPrompt_Next();
+    }
+
+    private void OnFocus(InputAction.CallbackContext ctx)
+    {
+        if (!dialogueSystem.isRunningConversation) return;
+        WordFocus.Toggle(false);
     }
 
     private void OnNavigate(InputAction.CallbackContext ctx)
     {
+        float x = ctx.ReadValue<Vector2>().x;
+        if (Mathf.Abs(x) < 0.3f) _navigateXHeld = false;
+        else if (!_navigateXHeld && Mathf.Abs(x) >= 0.5f && WordFocus.IsActive)
+        {
+            _navigateXHeld = true;
+            WordFocus.Move(x > 0f ? 1 : -1);
+        }
+
         float y = ctx.ReadValue<Vector2>().y;
         if (Mathf.Abs(y) < 0.3f)
         {
@@ -274,14 +300,17 @@ public class DialogueService : MonoBehaviour, IGameService
 
     private void Update()
     {
-        if (!Choice.IsOpen || InputDevices.UsingGamepad) return;
+        WordFocus.Tick();
+        if (InputDevices.UsingGamepad) return;
 
         var mouse = Mouse.current;
         if (mouse == null) return;
 
         bool click = mouse.leftButton.wasPressedThisFrame;
-        if (click || mouse.delta.ReadValue().sqrMagnitude > 0f)
-            Choice.Point(mouse.position.ReadValue(), click);
+        if (!click && mouse.delta.ReadValue().sqrMagnitude <= 0f) return;
+
+        if (Choice.IsOpen) Choice.Point(mouse.position.ReadValue(), click);
+        else if (WordFocus.IsActive) WordFocus.Point(mouse.position.ReadValue(), click);
     }
 
     private void LateUpdate()

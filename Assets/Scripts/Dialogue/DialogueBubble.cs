@@ -33,6 +33,10 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private float textInStagger = 0.035f;
     [SerializeField] private float textInRise = 6f;
 
+    [Header("Word focus")]
+    [SerializeField] private float focusPulseDuration = 0.25f;
+    [SerializeField] private float focusPulseScale = 1.25f;
+
     private TextArchitect _architect;
     private WorldUIElement _element;
     private RectTransform _rect;
@@ -56,7 +60,10 @@ public class DialogueBubble : MonoBehaviour
     private readonly List<LanguageLine> _lines = new();
     private readonly List<string> _pendingReveal = new();
     private readonly List<string> _animating = new();
+    private readonly HashSet<string> _focused = new();
     private Coroutine _reveal;
+    private Coroutine _pulse;
+    private string _highlight;
     private LanguageService _language;
     private bool _subscribed;
 
@@ -75,6 +82,7 @@ public class DialogueBubble : MonoBehaviour
 
     public WorldUIElement Element => _element;
     public bool IsBuilding => _architect != null && _architect.isBuilding;
+    public bool CanFocus => _galactic && !IsBuilding && _reveal == null && Language;
 
     public Rect VisualCanvasRect
     {
@@ -128,6 +136,8 @@ public class DialogueBubble : MonoBehaviour
         _galactic = false;
         _lines.Clear();
         _pendingReveal.Clear();
+        _focused.Clear();
+        _highlight = null;
 
         label.text = string.Empty;
         HideContinuePrompt();
@@ -155,6 +165,8 @@ public class DialogueBubble : MonoBehaviour
             StopReveal();
             _lines.Clear();
             _pendingReveal.Clear();
+            _focused.Clear();
+            _highlight = null;
             _knownWeight = _totalWeight = 0f;
             if (_galactic) _falloff = Language.BeginLineView(_lineId ?? "#" + StableHash(text));
         }
@@ -220,7 +232,7 @@ public class DialogueBubble : MonoBehaviour
     private string Compose(LanguageLine line)
     {
         var language = Language;
-        return LanguageRenderer.Compose(line, language.IsReadable, label, language.RunesOpen, language.RunesClose);
+        return LanguageRenderer.Compose(line, language.IsReadable, label, language.RunesOpen, language.RunesClose, _highlight);
     }
 
     private string ComposeAll()
@@ -229,6 +241,65 @@ public class DialogueBubble : MonoBehaviour
         foreach (var line in _lines)
             sb.Append(Compose(line));
         return sb.ToString();
+    }
+
+    public List<LanguageWord> FocusableWords()
+    {
+        var words = new List<LanguageWord>();
+        if (!_galactic || !Language) return words;
+
+        foreach (var line in _lines)
+            foreach (var word in line.Words)
+                if (!word.Revealed && !_focused.Contains(word.LinkId) && Language.CanFocus(word))
+                    words.Add(word);
+        return words;
+    }
+
+    public LanguageWord FocusableAt(Vector2 screenPosition, List<LanguageWord> words)
+    {
+        var canvas = label.canvas;
+        var camera = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        int index = TMP_TextUtilities.FindIntersectingLink(label, screenPosition, camera);
+        if (index < 0) return null;
+
+        string id = label.textInfo.linkInfo[index].GetLinkID();
+        return words.Find(w => w.LinkId == id);
+    }
+
+    public void SetHighlight(LanguageWord word)
+    {
+        string id = word?.LinkId;
+        if (id == _highlight) return;
+
+        _highlight = id;
+        if (IsBuilding || _reveal != null) return;
+        RefreshText();
+    }
+
+    public void Focus(LanguageWord word)
+    {
+        if (word == null || !_focused.Add(word.LinkId)) return;
+
+        if (_pulse != null) StopCoroutine(_pulse);
+        _highlight = null;
+        RefreshText();
+        Language.Focus(word, _falloff);
+        if (!word.Revealed) _pulse = StartCoroutine(Pulse(word.LinkId));
+    }
+
+    private void RefreshText()
+    {
+        label.text = ComposeAll();
+        label.ForceMeshUpdate();
+        label.maxVisibleCharacters = label.textInfo.characterCount;
+    }
+
+    private IEnumerator Pulse(string id)
+    {
+        var ids = new List<string> { id };
+        yield return AnimateLinks(ids, focusPulseDuration, 0f, t => (1f + (focusPulseScale - 1f) * Mathf.Sin(t * Mathf.PI), 1f, 0f));
+        label.ForceMeshUpdate();
+        _pulse = null;
     }
 
     private void OnVocabularyChanged()
@@ -247,17 +318,17 @@ public class DialogueBubble : MonoBehaviour
 
     private IEnumerator Reveal()
     {
+        if (_pulse != null) StopCoroutine(_pulse);
+        _pulse = null;
         _animating.Clear();
         _animating.AddRange(_pendingReveal);
         _pendingReveal.Clear();
 
-        yield return AnimateLinks(runeOutDuration, 0f, t => (Mathf.Lerp(1f, runeOutScale, t), 1f - t, 0f));
+        yield return AnimateLinks(_animating, runeOutDuration, 0f, t => (Mathf.Lerp(1f, runeOutScale, t), 1f - t, 0f));
 
-        label.text = ComposeAll();
-        label.ForceMeshUpdate();
-        label.maxVisibleCharacters = label.textInfo.characterCount;
+        RefreshText();
 
-        yield return AnimateLinks(textInDuration, textInStagger, t =>
+        yield return AnimateLinks(_animating, textInDuration, textInStagger, t =>
         {
             float eased = 1f - (1f - t) * (1f - t);
             return (1f, t, Mathf.Lerp(-textInRise, 0f, eased));
@@ -268,7 +339,7 @@ public class DialogueBubble : MonoBehaviour
         _reveal = null;
     }
 
-    private IEnumerator AnimateLinks(float duration, float stagger, Func<float, (float scale, float alpha, float rise)> curve)
+    private IEnumerator AnimateLinks(List<string> ids, float duration, float stagger, Func<float, (float scale, float alpha, float rise)> curve)
     {
         float longest = 0f;
         for (float time = 0f; time <= duration + longest; time += Time.deltaTime)
@@ -279,7 +350,7 @@ public class DialogueBubble : MonoBehaviour
             for (int l = 0; l < info.linkCount; l++)
             {
                 var link = info.linkInfo[l];
-                if (!_animating.Contains(link.GetLinkID())) continue;
+                if (!ids.Contains(link.GetLinkID())) continue;
 
                 longest = Mathf.Max(longest, stagger * link.linkTextLength);
                 for (int k = 0; k < link.linkTextLength; k++)
@@ -310,15 +381,15 @@ public class DialogueBubble : MonoBehaviour
     private void FinishReveal()
     {
         StopReveal();
-        label.text = ComposeAll();
-        label.ForceMeshUpdate();
-        label.maxVisibleCharacters = label.textInfo.characterCount;
+        RefreshText();
     }
 
     private void StopReveal()
     {
         if (_reveal != null) StopCoroutine(_reveal);
+        if (_pulse != null) StopCoroutine(_pulse);
         _reveal = null;
+        _pulse = null;
         _animating.Clear();
     }
 

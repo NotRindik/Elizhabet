@@ -13,6 +13,7 @@ public class LanguageService : MonoBehaviour
     [Header("Learning")]
     [SerializeField, Range(0.01f, 1f)] private float passiveGain = 0.12f;
     [SerializeField, Range(0.01f, 1f)] private float synonymGain = 0.6f;
+    [SerializeField, Range(0.01f, 1f)] private float focusGain = 0.35f;
 
     [SerializeField] private LanguageVocabulary vocabulary = new();
 
@@ -112,38 +113,47 @@ public class LanguageService : MonoBehaviour
     {
         bool changed = false;
         foreach (var word in words)
+            if (word.StartedHidden) changed |= Gain(word, passiveGain * falloff, synonymGain * falloff);
+        if (changed) Changed();
+    }
+
+    public bool CanFocus(LanguageWord word) => word.Concept != null && FindConcept(word.Concept) != null && !IsReadable(word);
+
+    public void Focus(LanguageWord word, float falloff)
+    {
+        if (!CanFocus(word)) return;
+        if (Gain(word, focusGain * falloff, 1f)) Changed();
+    }
+
+    private bool Gain(LanguageWord word, float conceptGain, float wordGain)
+    {
+        if (word.Concept == null || FindConcept(word.Concept) == null) return false;
+
+        var concept = vocabulary.Concept(word.Concept, true);
+        var progress = vocabulary.Word(word.Locale, word.WordKey, word.Concept, true);
+        if (progress.known) return false;
+
+        if (concept.known)
         {
-            if (!word.StartedHidden || word.Concept == null || FindConcept(word.Concept) == null) continue;
-
-            var concept = vocabulary.Concept(word.Concept, true);
-            var progress = vocabulary.Word(word.Locale, word.WordKey, word.Concept, true);
-            if (progress.known) continue;
-
-            if (concept.known)
+            if (!vocabulary.HasKnownWord(word.Locale, word.Concept)) progress.exposure = 1f;
+            else progress.exposure += wordGain;
+        }
+        else
+        {
+            concept.exposure += conceptGain;
+            progress.exposure = Mathf.Max(progress.exposure, concept.exposure);
+            if (concept.exposure >= 1f)
             {
-                if (!vocabulary.HasKnownWord(word.Locale, word.Concept)) progress.exposure = 1f;
-                else progress.exposure += synonymGain * falloff;
-            }
-            else
-            {
-                concept.exposure += passiveGain * falloff;
-                progress.exposure = Mathf.Max(progress.exposure, concept.exposure);
-                if (concept.exposure >= 1f)
-                {
-                    concept.exposure = 1f;
-                    concept.known = true;
-                }
-            }
-
-            if (concept.known && progress.exposure >= 1f)
-            {
-                progress.exposure = 1f;
-                progress.known = true;
-                changed = true;
+                concept.exposure = 1f;
+                concept.known = true;
             }
         }
 
-        if (changed) Changed();
+        if (!concept.known || progress.exposure < 1f) return false;
+
+        progress.exposure = 1f;
+        progress.known = true;
+        return true;
     }
 
     public void ReportUnderstood(float value) => _understood = Mathf.Clamp01(value);

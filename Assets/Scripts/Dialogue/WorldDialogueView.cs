@@ -20,6 +20,7 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
     private LineTags _lineTags;
 
     public DialogueSpeaker Focus { get; set; }
+    public DialogueBubble Current => _current;
 
     public event Action<DialogueSpeaker> SpeakerClaimed;
 

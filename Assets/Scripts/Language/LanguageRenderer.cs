@@ -87,7 +87,7 @@ public static class LanguageRenderer
         return line;
     }
 
-    public static string Compose(LanguageLine line, Func<LanguageWord, bool> readable, TMP_Text measure, string runesOpen, string runesClose)
+    public static string Compose(LanguageLine line, Func<LanguageWord, bool> readable, TMP_Text measure, string runesOpen, string runesClose, string highlight = null)
     {
         var sb = new StringBuilder();
         foreach (object piece in line.Pieces)
@@ -102,8 +102,11 @@ public static class LanguageRenderer
             bool showText = readable(word);
             string runes = runesOpen + word.Runes + runesClose;
 
+            bool lit = highlight != null && highlight == word.LinkId;
             sb.Append("<link=\"").Append(word.LinkId).Append("\">");
+            if (lit) sb.Append("<u>");
             sb.Append(showText ? word.Text : runes);
+            if (lit) sb.Append("</u>");
             sb.Append("</link>");
 
             if (word.StartedHidden && measure)
