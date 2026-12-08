@@ -59,6 +59,13 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float headerHeight = 50f;
     [SerializeField] private float fadeDuration = 0.2f;
 
+    [Header("Zoom")]
+    [SerializeField] private float minZoom = 0.7f;
+    [SerializeField] private float maxZoom = 2.5f;
+    [SerializeField] private float wheelStep = 0.15f;
+    [SerializeField] private float gamepadZoomSpeed = 1.5f;
+    [SerializeField] private float gamepadPanSpeed = 180f;
+
     private readonly Dictionary<string, Node> _nodes = new();
     private readonly List<Link> _links = new();
     private readonly List<RectTransform> _linePool = new();
@@ -72,6 +79,11 @@ public class ConceptMapView : MonoBehaviour
     private bool _built;
     private float _alpha;
     private Material _runesMaterial;
+    private readonly List<InputActionState> _blocked = new();
+    private float _zoom = 1f;
+    private Vector2 _view;
+    private bool _panning;
+    private Vector2 _panScreen;
 
     public bool IsOpen => _open;
 
@@ -81,6 +93,7 @@ public class ConceptMapView : MonoBehaviour
     {
         if (_language) _language.VocabularyChanged -= OnVocabularyChanged;
         ReleaseEscape();
+        BlockWeaponSwitch(false);
         if (_runesMaterial) Destroy(_runesMaterial);
     }
 
@@ -95,6 +108,10 @@ public class ConceptMapView : MonoBehaviour
         if (_open || !Language) return;
         _open = true;
         _bookWasOpen = book && book.IsOpen;
+        _zoom = 1f;
+        _view = Space * 0.5f;
+        _panning = false;
+        BlockWeaponSwitch(true);
         Refresh();
         if (InputManager.Instance) _escape = InputManager.Instance.Escape.Push(Close);
     }
@@ -102,7 +119,28 @@ public class ConceptMapView : MonoBehaviour
     public void Close()
     {
         _open = false;
+        _panning = false;
         ReleaseEscape();
+        BlockWeaponSwitch(false);
+    }
+
+    private void BlockWeaponSwitch(bool block)
+    {
+        if (!block)
+        {
+            foreach (var action in _blocked) action.Enabled = true;
+            _blocked.Clear();
+            return;
+        }
+
+        var state = book && book.InputProvider != null ? book.InputProvider.GetState() : null;
+        if (state == null) return;
+        foreach (var action in new[] { state.WeaponWheel, state.Next, state.Previous })
+        {
+            if (!action.Enabled) continue;
+            action.Enabled = false;
+            _blocked.Add(action);
+        }
     }
 
     private LanguageService Language
@@ -149,6 +187,7 @@ public class ConceptMapView : MonoBehaviour
             group.blocksRaycasts = false;
             group.interactable = false;
             _groups.Add(group);
+            if (!panel.GetComponent<RectMask2D>()) panel.gameObject.AddComponent<RectMask2D>();
         }
 
         _leftLinks = Container(leftPanel, "Links");
@@ -202,7 +241,12 @@ public class ConceptMapView : MonoBehaviour
         if (!_built) return;
 
         bool bookOpen = book && book.IsOpen;
-        if (_open && _bookWasOpen && !bookOpen) ReleaseEscape();
+        if (_open && _bookWasOpen && !bookOpen)
+        {
+            ReleaseEscape();
+            BlockWeaponSwitch(false);
+            _panning = false;
+        }
         if (_open && !_bookWasOpen && bookOpen)
         {
             _open = false;
@@ -225,6 +269,7 @@ public class ConceptMapView : MonoBehaviour
         if (_alpha <= 0f) return;
 
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
+        if (_open && bookOpen) HandleZoom(dt);
         Simulate(dt);
         Layout(dt);
     }
@@ -417,8 +462,7 @@ public class ConceptMapView : MonoBehaviour
 
     private void Layout(float dt)
     {
-        var canvas = leftPanel.GetComponentInParent<Canvas>();
-        var camera = canvas && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+        var camera = CanvasCamera;
         var mouse = Mouse.current != null && !InputDevices.UsingGamepad ? Mouse.current.position.ReadValue() : new Vector2(-9999f, -9999f);
 
         foreach (var node in _nodes.Values)
@@ -430,7 +474,7 @@ public class ConceptMapView : MonoBehaviour
 
             node.Hovered = RectTransformUtility.RectangleContainsScreenPoint(node.Root, mouse, camera);
             node.Appear = Mathf.MoveTowards(node.Appear, 1f, dt * 3f);
-            float scale = Mathf.SmoothStep(0f, 1f, node.Appear) * (node.Hovered ? 1.15f : 1f);
+            float scale = Mathf.SmoothStep(0f, 1f, node.Appear) * (node.Hovered ? 1.15f : 1f) * _zoom;
             node.Root.localScale = Vector3.one * scale;
 
             float alpha = node.Known ? 1f : Mathf.Lerp(0.25f, 0.7f, node.Exposure);
@@ -456,8 +500,80 @@ public class ConceptMapView : MonoBehaviour
         }
     }
 
+    private Vector2 ToDisplay(Vector2 position) => (position - _view) * _zoom + Space * 0.5f;
+    private Vector2 FromDisplay(Vector2 display) => (display - Space * 0.5f) / _zoom + _view;
+
+    private bool ScreenToDisplay(Vector2 screen, Camera camera, out Vector2 display)
+    {
+        display = default;
+        float height = Space.y;
+        foreach (var panel in new[] { leftPanel, rightPanel })
+        {
+            if (!RectTransformUtility.RectangleContainsScreenPoint(panel, screen, camera)) continue;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, screen, camera, out var local)) continue;
+            var rect = panel.rect;
+            float x = local.x - rect.xMin + (panel == rightPanel ? SpineX : 0f);
+            display = new Vector2(x, (local.y - rect.yMin) * height / rect.height);
+            return true;
+        }
+        return false;
+    }
+
+    private Camera CanvasCamera
+    {
+        get
+        {
+            var canvas = leftPanel.GetComponentInParent<Canvas>();
+            return canvas && canvas.rootCanvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.rootCanvas.worldCamera : null;
+        }
+    }
+
+    private void HandleZoom(float dt)
+    {
+        var camera = CanvasCamera;
+        var mouse = Mouse.current;
+        if (mouse != null && !InputDevices.UsingGamepad)
+        {
+            var screen = mouse.position.ReadValue();
+            float wheel = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(wheel) > 0.01f && ScreenToDisplay(screen, camera, out var anchor))
+                ZoomAt(anchor, _zoom * (1f + Mathf.Sign(wheel) * wheelStep));
+
+            if (mouse.leftButton.wasPressedThisFrame && ScreenToDisplay(screen, camera, out _))
+            {
+                _panning = true;
+                _panScreen = screen;
+            }
+            if (!mouse.leftButton.isPressed) _panning = false;
+            if (_panning && ScreenToDisplay(_panScreen, camera, out var from) && ScreenToDisplay(screen, camera, out var to))
+            {
+                _view -= (to - from) / _zoom;
+                _panScreen = screen;
+            }
+        }
+
+        var pad = Gamepad.current;
+        if (pad != null && InputDevices.UsingGamepad)
+        {
+            float zoom = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
+            if (Mathf.Abs(zoom) > 0.05f) ZoomAt(Space * 0.5f, _zoom * Mathf.Exp(zoom * gamepadZoomSpeed * dt));
+            var stick = pad.leftStick.ReadValue();
+            if (stick.sqrMagnitude > 0.04f) _view += stick * gamepadPanSpeed * dt / _zoom;
+        }
+
+        _view = new Vector2(Mathf.Clamp(_view.x, 0f, Space.x), Mathf.Clamp(_view.y, 0f, Space.y));
+    }
+
+    private void ZoomAt(Vector2 display, float zoom)
+    {
+        var anchor = FromDisplay(display);
+        _zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
+        _view = anchor - (display - Space * 0.5f) / _zoom;
+    }
+
     private (RectTransform panel, Vector2 local) ToPanel(Vector2 position)
     {
+        position = ToDisplay(position);
         float height = Space.y;
         if (position.x < SpineX)
         {
