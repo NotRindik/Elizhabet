@@ -47,6 +47,7 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private RectTransform rightPanel;
     [SerializeField] private RectTransform leftArea;
     [SerializeField] private RectTransform rightArea;
+    [SerializeField] private List<Selectable> lockedWhileOpen = new();
     [SerializeField] private List<RectTransform> extraParts = new();
     [SerializeField] private TMP_FontAsset runesFont;
     [SerializeField] private TMP_FontAsset textFont;
@@ -94,6 +95,7 @@ public class ConceptMapView : MonoBehaviour
 
     [Header("Vignette")]
     [SerializeField] private float vignetteBand = 80f;
+    [SerializeField] private float labelInset = 8f;
 
     private static readonly Color RuneInk = new Color32(244, 241, 232, 255);
     private static readonly Color WordInk = new Color32(255, 214, 110, 255);
@@ -117,6 +119,7 @@ public class ConceptMapView : MonoBehaviour
     private float _alpha;
     private Material _runesMaterial;
     private readonly List<InputActionState> _blocked = new();
+    private readonly List<Selectable> _locked = new();
     private float _zoom = 1f;
     private float _fieldScale = 1f;
     private readonly Dictionary<Node, Vector2> _trial = new();
@@ -137,7 +140,7 @@ public class ConceptMapView : MonoBehaviour
     {
         if (_language) _language.VocabularyChanged -= OnVocabularyChanged;
         ReleaseEscape();
-        BlockWeaponSwitch(false);
+        Block(false);
         if (_runesMaterial) Destroy(_runesMaterial);
         if (_vignetteSprite) Destroy(_vignetteSprite);
         if (_vignetteTexture) Destroy(_vignetteTexture);
@@ -156,7 +159,7 @@ public class ConceptMapView : MonoBehaviour
         _bookWasOpen = book && book.IsOpen;
         _zoom = 1f;
         _panning = false;
-        BlockWeaponSwitch(true);
+        Block(true);
         Refresh();
         SetFieldScale(TargetFieldScale());
         _view = Space * 0.5f;
@@ -168,16 +171,26 @@ public class ConceptMapView : MonoBehaviour
         _open = false;
         _panning = false;
         ReleaseEscape();
-        BlockWeaponSwitch(false);
+        Block(false);
     }
 
-    private void BlockWeaponSwitch(bool block)
+    private void Block(bool block)
     {
         if (!block)
         {
             foreach (var action in _blocked) action.Enabled = true;
             _blocked.Clear();
+            foreach (var selectable in _locked)
+                if (selectable) selectable.interactable = true;
+            _locked.Clear();
             return;
+        }
+
+        foreach (var selectable in lockedWhileOpen)
+        {
+            if (!selectable || !selectable.interactable) continue;
+            selectable.interactable = false;
+            _locked.Add(selectable);
         }
 
         var state = book && book.InputProvider != null ? book.InputProvider.GetState() : null;
@@ -244,8 +257,8 @@ public class ConceptMapView : MonoBehaviour
             _nodeLayers[i] = Container(_panels[i], "Nodes");
         }
         BuildVignette();
-        _levelLabel = Label(leftPanel, "Level");
-        _countLabel = Label(rightPanel, "Count");
+        _levelLabel = Label(_panels[0], "Level", TextAlignmentOptions.TopLeft);
+        _countLabel = Label(_panels[1], "Count", TextAlignmentOptions.TopRight);
     }
 
     private const int VignettePixels = 32;
@@ -299,6 +312,8 @@ public class ConceptMapView : MonoBehaviour
             var max = LocalIn(i, space);
             var rect = image.rectTransform;
             rect.SetAsLastSibling();
+            var label = i == 0 ? _levelLabel : _countLabel;
+            if (label) label.rectTransform.SetAsLastSibling();
             rect.localPosition = min;
             rect.sizeDelta = max - min;
             float band = Mathf.Max(0.01f, vignetteBand * _zoom);
@@ -317,15 +332,17 @@ public class ConceptMapView : MonoBehaviour
         return rect;
     }
 
-    private TextMeshProUGUI Label(RectTransform parent, string name)
+    private TextMeshProUGUI Label(RectTransform parent, string name, TextAlignmentOptions alignment)
     {
         var text = Text(parent, name, textFont, headerSize);
+        text.color = WordInk;
+        text.alignment = alignment;
         var rect = text.rectTransform;
-        rect.anchorMin = new Vector2(0f, 1f);
+        rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
-        rect.pivot = new Vector2(0.5f, 1f);
-        rect.sizeDelta = new Vector2(-margin * 2f, headerHeight);
-        rect.anchoredPosition = new Vector2(0f, -margin * 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = Vector2.one * labelInset;
+        rect.offsetMax = -Vector2.one * labelInset;
         return text;
     }
 
@@ -352,7 +369,7 @@ public class ConceptMapView : MonoBehaviour
         if (_open && _bookWasOpen && !bookOpen)
         {
             ReleaseEscape();
-            BlockWeaponSwitch(false);
+            Block(false);
             _panning = false;
         }
         if (_open && !_bookWasOpen && bookOpen)
