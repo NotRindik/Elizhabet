@@ -18,12 +18,20 @@ public class LanguageService : MonoBehaviour
 
     private readonly Dictionary<string, ConceptMatcher> _matchers = new();
     private float _understood = 1f;
+    private int _skill = -1;
 
     public event Action VocabularyChanged;
 
     public string RunesOpen => runesFont ? $"<font=\"{runesFont.name}\"><size={runesSize:0}%>" : string.Empty;
     public string RunesClose => runesFont ? "</size></font>" : string.Empty;
-    public int LanguageSkill => vocabulary.languageSkill;
+    public int LanguageSkill
+    {
+        get
+        {
+            if (_skill < 0) _skill = Mathf.Clamp(Mathf.RoundToInt(VocabularyShare() * 100f) + vocabulary.skillBonus, 0, 100);
+            return _skill;
+        }
+    }
     public float Understood => _understood;
 
     public ConceptMatcher MatcherFor(string locale)
@@ -45,7 +53,7 @@ public class LanguageService : MonoBehaviour
         });
         system.RegisterValueFunction("KnowsConcept", args => args.Length > 0 && KnowsConcept(args[0]?.ToString()));
         system.RegisterValueFunction("Understood", _ => (double)_understood);
-        system.RegisterValueFunction("LanguageSkill", _ => (double)vocabulary.languageSkill);
+        system.RegisterValueFunction("LanguageSkill", _ => (double)LanguageSkill);
         system.RegisterValueFunction("AddLanguageSkill", args =>
         {
             AddLanguageSkill(args.Length > 0 ? Convert.ToInt32(args[0]) : 1);
@@ -76,7 +84,27 @@ public class LanguageService : MonoBehaviour
         word.Plain || word.Ignored || !word.HasLetters || (word.Concept != null && KnowsWord(word.Concept, word.WordKey, word.Locale));
 
     private bool KnownBySkill(LanguageConcept concept) =>
-        concept.category == ConceptCategory.BySkill && vocabulary.languageSkill >= Math.Max(LanguageConcept.MinThreshold, concept.skillThreshold);
+        concept.category == ConceptCategory.BySkill && LanguageSkill >= Math.Max(LanguageConcept.MinThreshold, concept.skillThreshold);
+
+    private float VocabularyShare()
+    {
+        if (!concepts) return 0f;
+
+        float total = 0f, known = 0f;
+        foreach (var concept in concepts.concepts)
+        {
+            if (concept.category != ConceptCategory.Regular) continue;
+            total += concept.importance;
+            if (vocabulary.Concept(concept.id, false)?.known == true) known += concept.importance;
+        }
+        return total > 0f ? known / total : 0f;
+    }
+
+    private void Changed()
+    {
+        _skill = -1;
+        VocabularyChanged?.Invoke();
+    }
 
     public float BeginLineView(string line) => 1f / (1 + vocabulary.CountView(line));
 
@@ -115,7 +143,7 @@ public class LanguageService : MonoBehaviour
             }
         }
 
-        if (changed) VocabularyChanged?.Invoke();
+        if (changed) Changed();
     }
 
     public void ReportUnderstood(float value) => _understood = Mathf.Clamp01(value);
@@ -139,15 +167,14 @@ public class LanguageService : MonoBehaviour
             word.exposure = 1f;
         }
 
-        VocabularyChanged?.Invoke();
+        Changed();
     }
 
     public void AddLanguageSkill(int amount)
     {
-        int skill = Mathf.Clamp(vocabulary.languageSkill + amount, 0, 100);
-        if (skill == vocabulary.languageSkill) return;
-        vocabulary.languageSkill = skill;
-        VocabularyChanged?.Invoke();
+        if (amount == 0) return;
+        vocabulary.skillBonus = Mathf.Clamp(vocabulary.skillBonus + amount, -100, 100);
+        Changed();
     }
 
     public LanguageVocabulary CaptureState() => vocabulary;
@@ -156,6 +183,6 @@ public class LanguageService : MonoBehaviour
     {
         vocabulary = state ?? new LanguageVocabulary();
         _understood = 1f;
-        VocabularyChanged?.Invoke();
+        Changed();
     }
 }

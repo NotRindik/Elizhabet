@@ -277,7 +277,7 @@ MonoBehaviour:
   passiveGain: 0.12
   synonymGain: 0.6
   vocabulary:
-    languageSkill: 0
+    skillBonus: 0
     concepts: []
     words: []
     lines: []

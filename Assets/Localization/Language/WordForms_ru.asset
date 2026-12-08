@@ -184,11 +184,8 @@ MonoBehaviour:
     suggested: 1
     forms:
     - "\u0443\u0432\u0438\u0434\u0438\u0448\u044C"
-  - word: "\u0443\u0432\u0438\u0434\u0435\u0442\u044C\u0441\u044F"
-    concept: SEE
-    suggested: 1
-    forms:
     - "\u0443\u0432\u0438\u0434\u0438\u043C\u0441\u044F"
+    - "\u0443\u0432\u0438\u0434\u0435\u0442\u044C\u0441\u044F"
   - word: "\u043D\u0435\u0442"
     concept: NONE
     suggested: 1

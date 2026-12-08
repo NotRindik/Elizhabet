@@ -29,7 +29,7 @@ public class LineViews
 [Serializable]
 public class LanguageVocabulary
 {
-    public int languageSkill;
+    public int skillBonus;
     public List<ConceptProgress> concepts = new();
     public List<WordProgress> words = new();
     public List<LineViews> lines = new();
