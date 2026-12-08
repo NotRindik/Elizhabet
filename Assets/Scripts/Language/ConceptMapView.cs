@@ -12,6 +12,7 @@ public class ConceptMapView : MonoBehaviour
     private class NodeView
     {
         public RectTransform Root;
+        public Image Frame;
         public TextMeshProUGUI Runes;
         public TextMeshProUGUI Word;
     }
@@ -42,6 +43,8 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private BookController book;
     [SerializeField] private RectTransform leftPanel;
     [SerializeField] private RectTransform rightPanel;
+    [SerializeField] private RectTransform leftArea;
+    [SerializeField] private RectTransform rightArea;
     [SerializeField] private TMP_FontAsset runesFont;
     [SerializeField] private TMP_FontAsset textFont;
     [SerializeField] private Color ink = new(0.16f, 0.12f, 0.1f, 1f);
@@ -51,6 +54,13 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float runesSize = 30f;
     [SerializeField] private float wordSize = 20f;
     [SerializeField] private float headerSize = 26f;
+
+    [Header("Node")]
+    [SerializeField] private Sprite frameSprite;
+    [SerializeField] private float framePixelsPerUnitMultiplier = 1f;
+    [SerializeField] private Vector2 framePadding = new(4f, 2f);
+    [SerializeField] private float knownFrameAlpha = 1f;
+    [SerializeField] private float learningFrameAlpha = 0.4f;
 
     [Header("Motion")]
     [SerializeField] private float minDistance = 110f;
@@ -196,12 +206,12 @@ public class ConceptMapView : MonoBehaviour
             group.blocksRaycasts = false;
             group.interactable = false;
             _groups.Add(group);
-            if (!panel.GetComponent<RectMask2D>()) panel.gameObject.AddComponent<RectMask2D>();
         }
 
-        _panels = new[] { leftPanel, rightPanel };
+        _panels = new[] { leftArea ? leftArea : leftPanel, rightArea ? rightArea : rightPanel };
         for (int i = 0; i < 2; i++)
         {
+            if (!_panels[i].GetComponent<RectMask2D>()) _panels[i].gameObject.AddComponent<RectMask2D>();
             _linkLayers[i] = Container(_panels[i], "Links");
             _nodeLayers[i] = Container(_panels[i], "Nodes");
         }
@@ -285,8 +295,9 @@ public class ConceptMapView : MonoBehaviour
         Layout(dt);
     }
 
-    private float SpineX => leftPanel.rect.width;
-    private Vector2 Space => new(leftPanel.rect.width + rightPanel.rect.width, Mathf.Min(leftPanel.rect.height, rightPanel.rect.height));
+    private bool HasAreas => leftArea && rightArea;
+    private float SpineX => _panels[0].rect.width;
+    private Vector2 Space => new(_panels[0].rect.width + _panels[1].rect.width, Mathf.Min(_panels[0].rect.height, _panels[1].rect.height));
 
     private void Refresh()
     {
@@ -329,13 +340,32 @@ public class ConceptMapView : MonoBehaviour
                 view.Runes.text = runes;
                 view.Word.text = word;
                 view.Word.gameObject.SetActive(word.Length > 0);
-                view.Root.sizeDelta = new Vector2(Mathf.Max(view.Runes.preferredWidth, view.Word.preferredWidth) + 12f, runesSize + wordSize + 8f);
+                view.Runes.rectTransform.anchoredPosition = new Vector2(0f, word.Length > 0 ? wordSize * 0.5f : 0f);
+                view.Word.rectTransform.anchoredPosition = new Vector2(0f, -runesSize * 0.5f);
+                view.Root.sizeDelta = NodeSize(view, word.Length > 0);
             }
         }
 
         RebuildLinks();
         _levelLabel.text = $"Уровень языка {language.Level}";
         _countLabel.text = $"Концептов {_nodes.Values.Count(n => n.Known)}";
+    }
+
+    private Vector2 FrameBorder(NodeView view)
+    {
+        if (!view.Frame || !view.Frame.sprite) return Vector2.zero;
+        var border = view.Frame.sprite.border;
+        float scale = view.Frame.pixelsPerUnit * view.Frame.pixelsPerUnitMultiplier;
+        return new Vector2(Mathf.Max(border.x, border.z), Mathf.Max(border.y, border.w)) / Mathf.Max(0.0001f, scale);
+    }
+
+    private Vector2 NodeSize(NodeView view, bool hasWord)
+    {
+        var border = FrameBorder(view);
+        float width = Mathf.Max(view.Runes.preferredWidth, hasWord ? view.Word.preferredWidth : 0f);
+        float height = runesSize + (hasWord ? wordSize : 0f);
+        var size = new Vector2(width, height) + (border + framePadding) * 2f;
+        return new Vector2(Mathf.Max(size.x, size.y), size.y);
     }
 
     private Node CreateNode(LanguageConcept concept)
@@ -352,23 +382,36 @@ public class ConceptMapView : MonoBehaviour
         root.SetParent(_nodeLayers[panel], false);
         root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
 
+        Image frame = null;
+        if (frameSprite)
+        {
+            frame = new GameObject("Frame", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            frame.gameObject.layer = root.gameObject.layer;
+            frame.rectTransform.SetParent(root, false);
+            frame.rectTransform.anchorMin = Vector2.zero;
+            frame.rectTransform.anchorMax = Vector2.one;
+            frame.rectTransform.offsetMin = frame.rectTransform.offsetMax = Vector2.zero;
+            frame.sprite = frameSprite;
+            frame.type = Image.Type.Sliced;
+            frame.pixelsPerUnitMultiplier = framePixelsPerUnitMultiplier;
+            frame.raycastTarget = false;
+        }
+
         var runes = Text(root, "Runes", runesFont, runesSize);
         if (_runesMaterial) runes.fontSharedMaterial = _runesMaterial;
-        runes.rectTransform.anchorMin = new Vector2(0f, 1f);
-        runes.rectTransform.anchorMax = Vector2.one;
-        runes.rectTransform.pivot = new Vector2(0.5f, 1f);
         runes.rectTransform.sizeDelta = new Vector2(0f, runesSize);
-        runes.rectTransform.anchoredPosition = Vector2.zero;
+        runes.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+        runes.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+        runes.rectTransform.pivot = new Vector2(0.5f, 0.5f);
 
         var word = Text(root, "Word", textFont, wordSize);
-        word.rectTransform.anchorMin = Vector2.zero;
-        word.rectTransform.anchorMax = new Vector2(1f, 0f);
-        word.rectTransform.pivot = new Vector2(0.5f, 0f);
         word.rectTransform.sizeDelta = new Vector2(0f, wordSize);
-        word.rectTransform.anchoredPosition = Vector2.zero;
+        word.rectTransform.anchorMin = new Vector2(0f, 0.5f);
+        word.rectTransform.anchorMax = new Vector2(1f, 0.5f);
+        word.rectTransform.pivot = new Vector2(0.5f, 0.5f);
 
         root.localScale = Vector3.zero;
-        return new NodeView { Root = root, Runes = runes, Word = word };
+        return new NodeView { Root = root, Frame = frame, Runes = runes, Word = word };
     }
 
     private Vector2 SpawnPosition(LanguageConcept concept)
@@ -485,7 +528,7 @@ public class ConceptMapView : MonoBehaviour
         var space = Space;
         return new Vector2(
             Mathf.Clamp(position.x, inset, Mathf.Max(inset, space.x - inset)),
-            Mathf.Clamp(position.y, inset, Mathf.Max(inset, space.y - headerHeight - inset)));
+            Mathf.Clamp(position.y, inset, Mathf.Max(inset, space.y - (HasAreas ? 0f : headerHeight) - inset)));
     }
 
     private void Layout(float dt)
@@ -514,6 +557,7 @@ public class ConceptMapView : MonoBehaviour
                            && RectTransformUtility.RectangleContainsScreenPoint(view.Root, mouse, camera);
                 view.Runes.color = WithAlpha(ink, alpha);
                 view.Word.color = ink;
+                if (view.Frame) view.Frame.color = WithAlpha(ink, node.Known ? knownFrameAlpha : learningFrameAlpha * alpha);
             }
 
             node.Hovered = hovered;
@@ -529,6 +573,21 @@ public class ConceptMapView : MonoBehaviour
             {
                 var a = LocalIn(i, link.A.Position);
                 var b = LocalIn(i, link.B.Position);
+                if (frameSprite)
+                {
+                    var dir = b - a;
+                    if (dir.sqrMagnitude < 1f) continue;
+                    var ta = Edge(link.A, dir);
+                    var tb = Edge(link.B, -dir);
+                    if (ta + tb >= 1f)
+                    {
+                        if (link.Lines[i].gameObject.activeSelf) link.Lines[i].gameObject.SetActive(false);
+                        continue;
+                    }
+                    var start = a + dir * ta;
+                    b -= dir * tb;
+                    a = start;
+                }
                 var rect = _panels[i].rect;
                 bool visible = Mathf.Max(a.x, b.x) > rect.xMin && Mathf.Min(a.x, b.x) < rect.xMax;
                 var line = link.Lines[i];
@@ -551,12 +610,12 @@ public class ConceptMapView : MonoBehaviour
     {
         display = default;
         float height = Space.y;
-        foreach (var panel in new[] { leftPanel, rightPanel })
+        foreach (var panel in _panels)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(panel, screen, camera)) continue;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(panel, screen, camera, out var local)) continue;
             var rect = panel.rect;
-            float x = local.x - rect.xMin + (panel == rightPanel ? SpineX : 0f);
+            float x = local.x - rect.xMin + (panel == _panels[1] ? SpineX : 0f);
             display = new Vector2(x, (local.y - rect.yMin) * height / rect.height);
             return true;
         }
@@ -613,6 +672,16 @@ public class ConceptMapView : MonoBehaviour
         var anchor = FromDisplay(display);
         _zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
         _view = anchor - (display - Space * 0.5f) / _zoom;
+    }
+
+    private static float Edge(Node node, Vector2 direction)
+    {
+        var view = node.Views[0];
+        var half = view.Root.sizeDelta * 0.5f * view.Root.localScale.x;
+        if (half.x <= 0f || half.y <= 0f) return 0f;
+        float tx = Mathf.Abs(direction.x) > 0.0001f ? half.x / Mathf.Abs(direction.x) : float.MaxValue;
+        float ty = Mathf.Abs(direction.y) > 0.0001f ? half.y / Mathf.Abs(direction.y) : float.MaxValue;
+        return Mathf.Min(tx, ty);
     }
 
     private float SpineInSpace => FromDisplay(new Vector2(SpineX, 0f)).x;
