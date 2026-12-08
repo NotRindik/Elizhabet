@@ -30,6 +30,7 @@ public class ConceptMapView : MonoBehaviour
         public float Exposure;
         public bool Linked;
         public bool Hovered;
+        public Vector2 Half;
     }
 
     private class Link
@@ -65,6 +66,7 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float minDistance = 110f;
     [SerializeField] private float repulsion = 6f;
     [SerializeField] private float linkLength = 120f;
+    [SerializeField] private float nodeGap = 12f;
     [SerializeField] private float spring = 2.5f;
     [SerializeField] private float wander = 18f;
     [SerializeField] private float damping = 2.5f;
@@ -348,6 +350,7 @@ public class ConceptMapView : MonoBehaviour
                 view.Word.rectTransform.anchoredPosition = new Vector2(0f, -runesSize * 0.5f);
                 view.Root.sizeDelta = NodeSize(view, word.Length > 0);
             }
+            node.Half = node.Views[0].Root.sizeDelta * 0.5f;
         }
 
         RebuildLinks();
@@ -490,9 +493,10 @@ public class ConceptMapView : MonoBehaviour
         {
             var delta = nodes[i].Position - nodes[j].Position;
             float distance = delta.magnitude;
-            if (distance >= minDistance) continue;
             var direction = distance > 0.01f ? delta / distance : UnityEngine.Random.insideUnitCircle.normalized;
-            var push = direction * (minDistance - distance) * repulsion;
+            float keep = Mathf.Max(minDistance, Separation(nodes[i], nodes[j], direction));
+            if (distance >= keep) continue;
+            var push = direction * (keep - distance) * repulsion;
             forces[i] += push;
             forces[j] -= push;
         }
@@ -503,7 +507,8 @@ public class ConceptMapView : MonoBehaviour
             var delta = link.B.Position - link.A.Position;
             float distance = delta.magnitude;
             if (distance < 0.01f) continue;
-            var pull = delta / distance * (distance - linkLength) * spring;
+            float rest = Mathf.Max(linkLength, Separation(link.A, link.B, delta / distance) + linkLength * 0.5f);
+            var pull = delta / distance * (distance - rest) * spring;
             forces[a] += pull;
             forces[b] -= pull;
         }
@@ -523,6 +528,29 @@ public class ConceptMapView : MonoBehaviour
             node.Velocity = Vector2.ClampMagnitude(node.Velocity, maxSpeed);
             node.Position = Clamp(node.Position + node.Velocity * dt, margin * 0.5f);
         }
+
+        for (int i = 0; i < nodes.Count; i++)
+        for (int j = i + 1; j < nodes.Count; j++)
+        {
+            var delta = nodes[i].Position - nodes[j].Position;
+            float distance = delta.magnitude;
+            var direction = distance > 0.01f ? delta / distance : Vector2.right;
+            float overlap = Separation(nodes[i], nodes[j], direction) - distance;
+            if (overlap <= 0f) continue;
+            nodes[i].Position = Clamp(nodes[i].Position + direction * overlap * 0.5f, margin * 0.5f);
+            nodes[j].Position = Clamp(nodes[j].Position - direction * overlap * 0.5f, margin * 0.5f);
+        }
+    }
+
+    private float Separation(Node a, Node b, Vector2 direction) =>
+        Extent(a.Half, direction) + Extent(b.Half, direction) + nodeGap;
+
+    private static float Extent(Vector2 half, Vector2 direction)
+    {
+        if (half.x <= 0f || half.y <= 0f) return 0f;
+        float tx = Mathf.Abs(direction.x) > 0.0001f ? half.x / Mathf.Abs(direction.x) : float.MaxValue;
+        float ty = Mathf.Abs(direction.y) > 0.0001f ? half.y / Mathf.Abs(direction.y) : float.MaxValue;
+        return Mathf.Min(tx, ty);
     }
 
     private Vector2 Clamp(Vector2 position) => Clamp(position, margin);
@@ -680,12 +708,8 @@ public class ConceptMapView : MonoBehaviour
 
     private static float Edge(Node node, Vector2 direction)
     {
-        var view = node.Views[0];
-        var half = view.Root.sizeDelta * 0.5f * view.Root.localScale.x;
-        if (half.x <= 0f || half.y <= 0f) return 0f;
-        float tx = Mathf.Abs(direction.x) > 0.0001f ? half.x / Mathf.Abs(direction.x) : float.MaxValue;
-        float ty = Mathf.Abs(direction.y) > 0.0001f ? half.y / Mathf.Abs(direction.y) : float.MaxValue;
-        return Mathf.Min(tx, ty);
+        float length = direction.magnitude;
+        return length > 0.0001f ? Extent(node.Half * node.Views[0].Root.localScale.x, direction / length) / length : 0f;
     }
 
     private float SpineInSpace => FromDisplay(new Vector2(SpineX, 0f)).x;
