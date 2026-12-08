@@ -9,8 +9,10 @@ public class DialogueSpeakerRegistry : IDisposable
 
     public void Register(DialogueSpeaker speaker)
     {
-        Add(speaker.CharacterName, speaker);
-        Add(speaker.Character.alias, speaker);
+        var character = speaker.Character;
+        Add(character.name, speaker, true);
+        Add(character.alias, speaker, true);
+        Add(speaker.CharacterName, speaker, false);
 
         if (speaker.IsPlayer)
         {
@@ -21,8 +23,9 @@ public class DialogueSpeakerRegistry : IDisposable
 
     public void Unregister(DialogueSpeaker speaker)
     {
-        Remove(speaker.CharacterName, speaker);
+        Remove(speaker.Character.name, speaker);
         Remove(speaker.Character.alias, speaker);
+        Remove(speaker.CharacterName, speaker);
 
         if (Player == speaker)
         {
@@ -44,10 +47,15 @@ public class DialogueSpeakerRegistry : IDisposable
         Player = null;
     }
 
-    private void Add(string key, DialogueSpeaker speaker)
+    private void Add(string key, DialogueSpeaker speaker, bool unique)
     {
-        if (!string.IsNullOrEmpty(key))
-            _speakers[key] = speaker;
+        if (string.IsNullOrEmpty(key)) return;
+        if (_speakers.TryGetValue(key, out var existing) && existing && existing.Character != speaker.Character)
+        {
+            if (unique) UnityEngine.Debug.LogWarning($"[Dialogue] '{key}' уже занят персонажем {existing.Character.name}, {speaker.Character.name} перекрывает его");
+            else if (!speaker.IsPlayer || existing.IsPlayer) return;
+        }
+        _speakers[key] = speaker;
     }
 
     private void Remove(string key, DialogueSpeaker speaker)

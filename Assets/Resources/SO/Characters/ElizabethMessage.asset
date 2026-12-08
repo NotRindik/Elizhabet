@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c1435d1396da154cb5f3e306016652a, type: 3}
+  m_Name: ElizabethMessage
+  m_EditorClassIdentifier: Assembly-CSharp::CHARACTERS.CharacterSO
+  characterName: Elizabeth
+  alias: beth
+  nameColor: {r: 1, g: 0, b: 0, a: 1}
+  dialogueColor: {r: 1, g: 1, b: 1, a: 1}
+  nameFont: {fileID: 0}
+  dialogueFont: {fileID: 0}
+  nameFontScale: 1
+  dialogueFontScale: 1
+  voice: {fileID: 0}
+  language: 1
+  showName: 1
+  nameConcept: NAME_ELIZABETH
+  portrait: {fileID: 0}
+  showBorder: 1
