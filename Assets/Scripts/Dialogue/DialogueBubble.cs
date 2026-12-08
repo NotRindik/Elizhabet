@@ -1,4 +1,5 @@
 using CHARACTERS;
+using DIALOGUE.Lang;
 using TMPro;
 using UnityEngine;
 
@@ -91,6 +92,7 @@ public class DialogueBubble : MonoBehaviour
     public void Build(string text, bool append)
     {
         HideContinuePrompt();
+        text = DialogueMarkup.Strip(text);
         if (append) _architect.Append(text);
         else _architect.Build(text);
     }
@@ -98,7 +100,7 @@ public class DialogueBubble : MonoBehaviour
     public void ShowInstant(string text, CharacterSO character)
     {
         Setup(character);
-        label.text = text;
+        label.text = DialogueMarkup.Strip(text);
         label.maxVisibleCharacters = int.MaxValue;
     }
 

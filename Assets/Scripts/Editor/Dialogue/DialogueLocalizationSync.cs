@@ -164,6 +164,38 @@ public static class DialogueLocalizationSync
         else Debug.LogWarning($"{summary}\n{report}");
     }
 
+    [MenuItem("Tools/Dialogue/Localization/Remove Unused Keys Without Translations")]
+    public static void RemoveUnused()
+    {
+        var collection = LocalizationEditorSettings.GetStringTableCollection(DialogueLocalization.TableName);
+        if (collection == null) return;
+
+        var used = new HashSet<string>(DlgLineCatalog.CollectProject().Select(l => l.Id));
+        var sourceId = new LocaleIdentifier(DialogueLocalization.SourceLocale);
+        var removed = new List<string>();
+        var kept = new List<string>();
+
+        foreach (string key in collection.SharedData.Entries.Select(e => e.Key).Where(k => !used.Contains(k)).ToList())
+        {
+            bool translated = collection.StringTables.Any(t => t.LocaleIdentifier != sourceId && !string.IsNullOrEmpty(t.GetEntry(key)?.Value));
+            if (translated)
+            {
+                kept.Add(key);
+                continue;
+            }
+
+            collection.RemoveEntry(key);
+            removed.Add(key);
+        }
+
+        foreach (var table in collection.StringTables) EditorUtility.SetDirty(table);
+        EditorUtility.SetDirty(collection.SharedData);
+        AssetDatabase.SaveAssets();
+
+        string keptText = kept.Count == 0 ? string.Empty : $" Kept {kept.Count} with translations: {string.Join(", ", kept)}.";
+        Debug.Log($"Dialogue localization: removed {removed.Count} unused keys.{keptText}");
+    }
+
     private static bool UpdateStale(StringTableEntry entry, string hash)
     {
         var meta = entry.GetMetadata<DialogueSourceHash>();
@@ -194,9 +226,11 @@ public static class DialogueLocalizationSync
     private static IEnumerable<string> Validate(string source, string translation)
     {
         string error = null;
+        int sourcePlain = 0, translationPlain = 0;
         try
         {
-            Parser.ParseText(translation);
+            translationPlain = CountPlain(Parser.ParseText(translation));
+            sourcePlain = CountPlain(Parser.ParseText(source));
         }
         catch (System.Exception e) when (e is ParseError || e is LexError)
         {
@@ -213,7 +247,17 @@ public static class DialogueLocalizationSync
             yield return $"translation lost {name}";
         foreach (string name in Names(Calls, source, 1).Except(Names(Calls, translation, 1)))
             yield return $"translation lost {name}()";
+        if (translationPlain < sourcePlain)
+            yield return $"translation has {translationPlain} readable {{=...}} parts, the source has {sourcePlain}";
     }
+
+    private static int CountPlain(object node) => node switch
+    {
+        MarkExpr mark => (mark.Kind == MarkKind.Plain ? 1 : 0) + CountPlain(mark.Content),
+        InterpolatedStringExpr text => text.Parts.Sum(p => CountPlain(p)),
+        AlternativesExpr alternatives => alternatives.Options.Count == 0 ? 0 : alternatives.Options.Max(o => CountPlain(o)),
+        _ => 0
+    };
 
     private static HashSet<string> Names(Regex regex, string text, int group = 0) =>
         new(regex.Matches(text ?? string.Empty).Select(m => m.Groups[group].Value));
