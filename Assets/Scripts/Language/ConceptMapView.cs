@@ -86,7 +86,6 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float gamepadPanSpeed = 180f;
 
     [Header("Vignette")]
-    [SerializeField] private float vignetteFadeZoom = 1.4f;
     [SerializeField, Range(0f, 0.5f)] private float vignetteWidth = 0.2f;
 
     private static readonly Color RuneInk = new Color32(244, 241, 232, 255);
@@ -237,7 +236,7 @@ public class ConceptMapView : MonoBehaviour
 
     private void BuildVignette()
     {
-        const int width = 128, height = 64;
+        const int width = 384, height = 192;
         _vignetteTexture = new Texture2D(width, height, TextureFormat.RGBA32, false)
         {
             wrapMode = TextureWrapMode.Clamp,
@@ -248,9 +247,9 @@ public class ConceptMapView : MonoBehaviour
         for (int y = 0; y < height; y++)
         for (int x = 0; x < width; x++)
         {
-            float u = (x + 0.5f) / width, v = (y + 0.5f) / height;
-            float edgeX = Mathf.Min(u, 1f - u) * aspect;
-            float edgeY = Mathf.Min(v, 1f - v);
+            float u = (x + 0.5f) / width * 3f - 1f, v = (y + 0.5f) / height * 3f - 1f;
+            float edgeX = Mathf.Max(0f, Mathf.Min(u, 1f - u)) * aspect;
+            float edgeY = Mathf.Max(0f, Mathf.Min(v, 1f - v));
             float clear = Mathf.SmoothStep(0f, 1f, edgeX / Mathf.Max(0.001f, vignetteWidth)) * Mathf.SmoothStep(0f, 1f, edgeY / Mathf.Max(0.001f, vignetteWidth));
             pixels[y * width + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt((1f - clear) * 255f));
         }
@@ -263,28 +262,29 @@ public class ConceptMapView : MonoBehaviour
             image.gameObject.layer = _panels[i].gameObject.layer;
             var rect = image.rectTransform;
             rect.SetParent(_panels[i], false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = Vector2.zero;
             image.texture = _vignetteTexture;
             image.raycastTarget = false;
-            image.color = WithAlpha(VignetteInk, 0f);
+            image.color = VignetteInk;
             _vignettes[i] = image;
         }
     }
 
     private void UpdateVignette()
     {
-        float split = SpineX / Mathf.Max(1f, Space.x);
-        float alpha = Mathf.InverseLerp(vignetteFadeZoom, minZoom, _zoom);
+        var space = Space;
         for (int i = 0; i < 2; i++)
         {
             var image = _vignettes[i];
             if (!image) continue;
-            image.rectTransform.SetAsLastSibling();
-            image.uvRect = i == 0 ? new Rect(0f, 0f, split, 1f) : new Rect(split, 0f, 1f - split, 1f);
-            image.color = WithAlpha(VignetteInk, alpha);
-            image.enabled = alpha > 0.001f;
+            var min = LocalIn(i, -space);
+            var max = LocalIn(i, space * 2f);
+            var rect = image.rectTransform;
+            rect.SetAsLastSibling();
+            rect.localPosition = min;
+            rect.sizeDelta = max - min;
+            image.color = VignetteInk;
         }
     }
 
