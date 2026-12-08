@@ -34,8 +34,13 @@ public class DialogueBubble : MonoBehaviour
     [SerializeField] private float textInRise = 6f;
 
     [Header("Word focus")]
-    [SerializeField] private float focusPulseDuration = 0.25f;
-    [SerializeField] private float focusPulseScale = 1.25f;
+    [SerializeField] private float frameThickness = 2f;
+    [SerializeField] private float framePadding = 3f;
+    [SerializeField] private Color frameIdle = new(1f, 1f, 1f, 0.35f);
+    [SerializeField] private Color frameSelected = Color.white;
+    [SerializeField] private Color frameFill = new(1f, 1f, 1f, 0.3f);
+    [SerializeField] private float learnedPopDuration = 0.3f;
+    [SerializeField] private float learnedPopScale = 1.3f;
 
     private TextArchitect _architect;
     private WorldUIElement _element;
@@ -60,10 +65,8 @@ public class DialogueBubble : MonoBehaviour
     private readonly List<LanguageLine> _lines = new();
     private readonly List<string> _pendingReveal = new();
     private readonly List<string> _animating = new();
-    private readonly HashSet<string> _focused = new();
     private Coroutine _reveal;
-    private Coroutine _pulse;
-    private string _highlight;
+    private WordFocusFrames _frames;
     private LanguageService _language;
     private bool _subscribed;
 
@@ -82,7 +85,7 @@ public class DialogueBubble : MonoBehaviour
 
     public WorldUIElement Element => _element;
     public bool IsBuilding => _architect != null && _architect.isBuilding;
-    public bool CanFocus => _galactic && !IsBuilding && _reveal == null && Language;
+    public bool CanFocus => _galactic && !IsBuilding && Language;
 
     public Rect VisualCanvasRect
     {
@@ -109,6 +112,7 @@ public class DialogueBubble : MonoBehaviour
         _element = GetComponent<WorldUIElement>();
         _rect = (RectTransform)transform;
         _architect = new TextArchitect(label);
+        _frames = new WordFocusFrames(label, this, frameThickness, framePadding, frameIdle, frameSelected, frameFill);
         _defaultFont = label.font;
         _defaultColor = label.color;
         _defaultFontSize = label.fontSize;
@@ -136,8 +140,7 @@ public class DialogueBubble : MonoBehaviour
         _galactic = false;
         _lines.Clear();
         _pendingReveal.Clear();
-        _focused.Clear();
-        _highlight = null;
+        _frames.Hide();
 
         label.text = string.Empty;
         HideContinuePrompt();
@@ -165,8 +168,7 @@ public class DialogueBubble : MonoBehaviour
             StopReveal();
             _lines.Clear();
             _pendingReveal.Clear();
-            _focused.Clear();
-            _highlight = null;
+            _frames.Hide();
             _knownWeight = _totalWeight = 0f;
             if (_galactic) _falloff = Language.BeginLineView(_lineId ?? "#" + StableHash(text));
         }
@@ -232,7 +234,7 @@ public class DialogueBubble : MonoBehaviour
     private string Compose(LanguageLine line)
     {
         var language = Language;
-        return LanguageRenderer.Compose(line, language.IsReadable, label, language.RunesOpen, language.RunesClose, _highlight);
+        return LanguageRenderer.Compose(line, language.IsReadable, label, language.RunesOpen, language.RunesClose);
     }
 
     private string ComposeAll()
@@ -250,7 +252,7 @@ public class DialogueBubble : MonoBehaviour
 
         foreach (var line in _lines)
             foreach (var word in line.Words)
-                if (!word.Revealed && !_focused.Contains(word.LinkId) && Language.CanFocus(word))
+                if (!word.Revealed && Language.CanFocus(word))
                     words.Add(word);
         return words;
     }
@@ -266,40 +268,22 @@ public class DialogueBubble : MonoBehaviour
         return words.Find(w => w.LinkId == id);
     }
 
-    public void SetHighlight(LanguageWord word)
-    {
-        string id = word?.LinkId;
-        if (id == _highlight) return;
+    public void ShowFrames(List<LanguageWord> words) => _frames.Show(words);
 
-        _highlight = id;
-        if (IsBuilding || _reveal != null) return;
-        RefreshText();
-    }
+    public void HideFrames() => _frames.Hide();
 
-    public void Focus(LanguageWord word)
-    {
-        if (word == null || !_focused.Add(word.LinkId)) return;
+    public void SelectFrame(LanguageWord word) => _frames.Select(word?.LinkId);
 
-        if (_pulse != null) StopCoroutine(_pulse);
-        _highlight = null;
-        RefreshText();
-        Language.Focus(word, _falloff);
-        if (!word.Revealed) _pulse = StartCoroutine(Pulse(word.LinkId));
-    }
+    public void SetFrameProgress(LanguageWord word, float progress) => _frames.SetProgress(word?.LinkId, progress);
+
+    public void PlayLearned(LanguageWord word) => _frames.PlayLearned(word.LinkId, learnedPopDuration, learnedPopScale);
 
     private void RefreshText()
     {
         label.text = ComposeAll();
         label.ForceMeshUpdate();
         label.maxVisibleCharacters = label.textInfo.characterCount;
-    }
-
-    private IEnumerator Pulse(string id)
-    {
-        var ids = new List<string> { id };
-        yield return AnimateLinks(ids, focusPulseDuration, 0f, t => (1f + (focusPulseScale - 1f) * Mathf.Sin(t * Mathf.PI), 1f, 0f));
-        label.ForceMeshUpdate();
-        _pulse = null;
+        _frames.Layout();
     }
 
     private void OnVocabularyChanged()
@@ -318,8 +302,6 @@ public class DialogueBubble : MonoBehaviour
 
     private IEnumerator Reveal()
     {
-        if (_pulse != null) StopCoroutine(_pulse);
-        _pulse = null;
         _animating.Clear();
         _animating.AddRange(_pendingReveal);
         _pendingReveal.Clear();
@@ -387,9 +369,7 @@ public class DialogueBubble : MonoBehaviour
     private void StopReveal()
     {
         if (_reveal != null) StopCoroutine(_reveal);
-        if (_pulse != null) StopCoroutine(_pulse);
         _reveal = null;
-        _pulse = null;
         _animating.Clear();
     }
 
@@ -459,6 +439,7 @@ public class DialogueBubble : MonoBehaviour
         _architect?.Stop();
         StopReveal();
         _pendingReveal.Clear();
+        _frames?.Hide();
         if (_subscribed && _language) _language.VocabularyChanged -= OnVocabularyChanged;
         _subscribed = false;
         _bob = 0f;

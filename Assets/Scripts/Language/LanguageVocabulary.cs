@@ -7,6 +7,7 @@ public class ConceptProgress
     public string concept;
     public float exposure;
     public bool known;
+    public bool byPoint;
 }
 
 [Serializable]
@@ -30,6 +31,8 @@ public class LineViews
 public class LanguageVocabulary
 {
     public int skillBonus;
+    public int learningPoints;
+    public int rewardedLevel;
     public List<ConceptProgress> concepts = new();
     public List<WordProgress> words = new();
     public List<LineViews> lines = new();

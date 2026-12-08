@@ -23,6 +23,9 @@ public class DialogueService : MonoBehaviour, IGameService
     [SerializeField] private float fadeIn = 0.2f;
     [SerializeField] private float fadeOut = 0.15f;
 
+    [Header("Word focus")]
+    [SerializeField] private float focusHoldDuration = 1f;
+
     [Header("Ambient")]
     [SerializeField] private float ambientLineDelay = 1.2f;
     [SerializeField] private float ambientDelayPerChar = 0.04f;
@@ -71,7 +74,7 @@ public class DialogueService : MonoBehaviour, IGameService
 
         Choice = new WorldChoiceView(BubbleStack, fadeIn, fadeOut);
         Choice.Opened += View.Hide;
-        WordFocus = new DialogueWordFocus(() => View.Current, () => dialogueSystem.isRunningConversation && !Choice.IsOpen);
+        WordFocus = new DialogueWordFocus(() => View.Current, () => language, () => dialogueSystem.isRunningConversation && !Choice.IsOpen, focusHoldDuration);
         dialogueSystem.SetChoiceView(Choice);
 
         DialogueGameFunctions.Register(dialogueSystem);
@@ -177,11 +180,7 @@ public class DialogueService : MonoBehaviour, IGameService
             return;
         }
 
-        if (WordFocus.IsActive)
-        {
-            WordFocus.Confirm();
-            return;
-        }
+        if (WordFocus.IsActive) return;
 
         dialogueSystem.OnUserPrompt_Next();
     }
@@ -189,7 +188,7 @@ public class DialogueService : MonoBehaviour, IGameService
     private void OnFocus(InputAction.CallbackContext ctx)
     {
         if (!dialogueSystem.isRunningConversation) return;
-        WordFocus.Toggle(false);
+        WordFocus.Toggle();
     }
 
     private void OnNavigate(InputAction.CallbackContext ctx)
@@ -300,17 +299,21 @@ public class DialogueService : MonoBehaviour, IGameService
 
     private void Update()
     {
-        WordFocus.Tick();
-        if (InputDevices.UsingGamepad) return;
+        var mouse = InputDevices.UsingGamepad ? null : Mouse.current;
+        bool moved = mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.delta.ReadValue().sqrMagnitude > 0f);
 
-        var mouse = Mouse.current;
-        if (mouse == null) return;
+        if (Choice.IsOpen)
+        {
+            if (moved) Choice.Point(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame);
+            return;
+        }
 
-        bool click = mouse.leftButton.wasPressedThisFrame;
-        if (!click && mouse.delta.ReadValue().sqrMagnitude <= 0f) return;
+        if (!WordFocus.IsActive) return;
 
-        if (Choice.IsOpen) Choice.Point(mouse.position.ReadValue(), click);
-        else if (WordFocus.IsActive) WordFocus.Point(mouse.position.ReadValue(), click);
+        if (moved) WordFocus.Point(mouse.position.ReadValue());
+        bool holding = (mouse != null && mouse.leftButton.isPressed)
+            || (InputManager.inputActions != null && InputManager.inputActions.Dialogue.Next.IsPressed());
+        WordFocus.Tick(holding, Time.unscaledDeltaTime);
     }
 
     private void LateUpdate()

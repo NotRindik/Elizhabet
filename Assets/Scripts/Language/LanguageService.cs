@@ -13,7 +13,10 @@ public class LanguageService : MonoBehaviour
     [Header("Learning")]
     [SerializeField, Range(0.01f, 1f)] private float passiveGain = 0.12f;
     [SerializeField, Range(0.01f, 1f)] private float synonymGain = 0.6f;
-    [SerializeField, Range(0.01f, 1f)] private float focusGain = 0.35f;
+
+    [Header("Levels")]
+    [SerializeField, Min(1)] private int firstLevelSkill = 3;
+    [SerializeField, Min(0)] private int levelSkillGrowth = 1;
 
     [SerializeField] private LanguageVocabulary vocabulary = new();
 
@@ -34,6 +37,24 @@ public class LanguageService : MonoBehaviour
         }
     }
     public float Understood => _understood;
+    public int LearningPoints => vocabulary.learningPoints;
+    public int Level => LevelFor(LanguageSkill);
+    public int SkillForLevel(int level) => level <= 0 ? 0 : firstLevelSkill * level + levelSkillGrowth * level * (level - 1) / 2;
+    public float LevelProgress
+    {
+        get
+        {
+            int level = Level, from = SkillForLevel(level), to = SkillForLevel(level + 1);
+            return to > from ? Mathf.Clamp01((float)(LanguageSkill - from) / (to - from)) : 1f;
+        }
+    }
+
+    private int LevelFor(int skill)
+    {
+        int level = 0;
+        while (SkillForLevel(level + 1) <= skill && level < 100) level++;
+        return level;
+    }
 
     public ConceptMatcher MatcherFor(string locale)
     {
@@ -55,6 +76,13 @@ public class LanguageService : MonoBehaviour
         system.RegisterValueFunction("KnowsConcept", args => args.Length > 0 && KnowsConcept(args[0]?.ToString()));
         system.RegisterValueFunction("Understood", _ => (double)_understood);
         system.RegisterValueFunction("LanguageSkill", _ => (double)LanguageSkill);
+        system.RegisterValueFunction("AddLearningPoints", args =>
+        {
+            AddLearningPoints(args.Length > 0 ? Convert.ToInt32(args[0]) : 1);
+            return null;
+        });
+        system.RegisterValueFunction("LearningPoints", _ => (double)vocabulary.learningPoints);
+        system.RegisterValueFunction("LanguageLevel", _ => (double)Level);
         system.RegisterValueFunction("AddLanguageSkill", args =>
         {
             AddLanguageSkill(args.Length > 0 ? Convert.ToInt32(args[0]) : 1);
@@ -96,7 +124,8 @@ public class LanguageService : MonoBehaviour
         {
             if (concept.category != ConceptCategory.Regular) continue;
             total += concept.importance;
-            if (vocabulary.Concept(concept.id, false)?.known == true) known += concept.importance;
+            var progress = vocabulary.Concept(concept.id, false);
+            if (progress != null && progress.known && !progress.byPoint) known += concept.importance;
         }
         return total > 0f ? known / total : 0f;
     }
@@ -104,7 +133,16 @@ public class LanguageService : MonoBehaviour
     private void Changed()
     {
         _skill = -1;
+        RewardLevels();
         VocabularyChanged?.Invoke();
+    }
+
+    private void RewardLevels()
+    {
+        int level = Level;
+        if (level <= vocabulary.rewardedLevel) return;
+        vocabulary.learningPoints += level - vocabulary.rewardedLevel;
+        vocabulary.rewardedLevel = level;
     }
 
     public float BeginLineView(string line) => 1f / (1 + vocabulary.CountView(line));
@@ -119,10 +157,25 @@ public class LanguageService : MonoBehaviour
 
     public bool CanFocus(LanguageWord word) => word.Concept != null && FindConcept(word.Concept) != null && !IsReadable(word);
 
-    public void Focus(LanguageWord word, float falloff)
+    public bool LearnWord(LanguageWord word)
     {
-        if (!CanFocus(word)) return;
-        if (Gain(word, focusGain * falloff, 1f)) Changed();
+        if (vocabulary.learningPoints <= 0 || !CanFocus(word)) return false;
+
+        vocabulary.learningPoints--;
+        var concept = vocabulary.Concept(word.Concept, true);
+        if (!concept.known) concept.byPoint = true;
+        concept.known = true;
+        concept.exposure = 1f;
+        var progress = vocabulary.Word(word.Locale, word.WordKey, word.Concept, true);
+        progress.known = true;
+        progress.exposure = 1f;
+        Changed();
+        return true;
+    }
+
+    public void AddLearningPoints(int amount)
+    {
+        vocabulary.learningPoints = Mathf.Max(0, vocabulary.learningPoints + amount);
     }
 
     private bool Gain(LanguageWord word, float conceptGain, float wordGain)
@@ -169,6 +222,7 @@ public class LanguageService : MonoBehaviour
 
         var concept = vocabulary.Concept(id, true);
         concept.known = true;
+        concept.byPoint = false;
         concept.exposure = 1f;
         foreach (var word in vocabulary.words)
         {
