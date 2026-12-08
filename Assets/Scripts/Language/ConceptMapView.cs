@@ -31,6 +31,7 @@ public class ConceptMapView : MonoBehaviour
         public bool Linked;
         public bool Hovered;
         public Vector2 Half;
+        public Vector2 Shown;
     }
 
     private class Link
@@ -67,7 +68,11 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float minDistance = 110f;
     [SerializeField] private float repulsion = 6f;
     [SerializeField] private float linkLength = 120f;
-    [SerializeField] private float nodeGap = 12f;
+    [SerializeField] private float nodeGap = 50f;
+    [SerializeField] private float centerPull = 0.03f;
+    [SerializeField] private float relaxInterval = 0.2f;
+    [SerializeField] private int relaxTries = 24;
+    [SerializeField] private float glide = 6f;
     [SerializeField] private float spring = 2.5f;
     [SerializeField] private float wander = 18f;
     [SerializeField] private float damping = 2.5f;
@@ -84,6 +89,10 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float wheelStep = 0.15f;
     [SerializeField] private float gamepadZoomSpeed = 1.5f;
     [SerializeField] private float gamepadPanSpeed = 180f;
+    [SerializeField, Min(1f)] private float maxFieldScale = 3f;
+    [SerializeField, Min(1f)] private float roomPerNode = 4f;
+    [SerializeField] private float fieldGrowSpeed = 0.3f;
+    [SerializeField, Range(0f, 0.5f)] private float edgeReach = 0.25f;
 
     [Header("Vignette")]
     [SerializeField, Range(0f, 0.5f)] private float vignetteWidth = 0.2f;
@@ -111,6 +120,10 @@ public class ConceptMapView : MonoBehaviour
     private Material _runesMaterial;
     private readonly List<InputActionState> _blocked = new();
     private float _zoom = 1f;
+    private float _fieldScale = 1f;
+    private readonly Dictionary<Node, Vector2> _trial = new();
+    private readonly List<Node> _group = new();
+    private float _relaxTimer;
     private readonly RawImage[] _vignettes = new RawImage[2];
     private Texture2D _vignetteTexture;
     private Vector2 _view;
@@ -142,10 +155,11 @@ public class ConceptMapView : MonoBehaviour
         _open = true;
         _bookWasOpen = book && book.IsOpen;
         _zoom = 1f;
-        _view = Space * 0.5f;
         _panning = false;
         BlockWeaponSwitch(true);
         Refresh();
+        SetFieldScale(TargetFieldScale());
+        _view = Space * 0.5f;
         if (InputManager.Instance) _escape = InputManager.Instance.Escape.Push(Close);
     }
 
@@ -360,6 +374,7 @@ public class ConceptMapView : MonoBehaviour
 
         float dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
         if (_open && bookOpen) HandleZoom(dt);
+        SetFieldScale(Mathf.MoveTowards(_fieldScale, TargetFieldScale(), fieldGrowSpeed * dt));
         Simulate(dt);
         Layout(dt);
         UpdateVignette();
@@ -367,7 +382,35 @@ public class ConceptMapView : MonoBehaviour
 
     private bool HasAreas => leftArea && rightArea;
     private float SpineX => _panels[0].rect.width;
-    private Vector2 Space => new(_panels[0].rect.width + _panels[1].rect.width, Mathf.Min(_panels[0].rect.height, _panels[1].rect.height));
+    private Vector2 View => new(_panels[0].rect.width + _panels[1].rect.width, Mathf.Min(_panels[0].rect.height, _panels[1].rect.height));
+    private Vector2 Space => View * _fieldScale;
+
+    private float TargetFieldScale()
+    {
+        var view = View;
+        if (view.x <= 0f || view.y <= 0f) return 1f;
+        float area = 0f;
+        foreach (var node in _nodes.Values)
+        {
+            var size = node.Half * 2f + Vector2.one * nodeGap;
+            area += size.x * size.y * roomPerNode;
+        }
+        return Mathf.Clamp(Mathf.Sqrt(area / (view.x * view.y)), 1f, maxFieldScale);
+    }
+
+    private void SetFieldScale(float scale)
+    {
+        if (Mathf.Approximately(scale, _fieldScale)) return;
+        var before = Space;
+        _fieldScale = scale;
+        var shift = (Space - before) * 0.5f;
+        foreach (var node in _nodes.Values)
+        {
+            node.Position += shift;
+            node.Shown += shift;
+        }
+        _view += shift;
+    }
 
     private void Refresh()
     {
@@ -442,7 +485,7 @@ public class ConceptMapView : MonoBehaviour
     private Node CreateNode(LanguageConcept concept)
     {
         var node = new Node { Id = concept.id, Concept = concept, Views = new[] { CreateView(concept, 0), CreateView(concept, 1) }, Seed = UnityEngine.Random.value * 100f };
-        node.Position = SpawnPosition(concept);
+        node.Position = node.Shown = SpawnPosition(concept);
         return node;
     }
 
@@ -492,7 +535,9 @@ public class ConceptMapView : MonoBehaviour
             if (Related(concept, other.Concept))
                 return Clamp(other.Position + UnityEngine.Random.insideUnitCircle.normalized * linkLength * 0.6f);
 
-        return Clamp(new Vector2(UnityEngine.Random.Range(0f, space.x), UnityEngine.Random.Range(0f, space.y)));
+        var view = View;
+        var start = (space - view) * 0.5f;
+        return Clamp(start + new Vector2(UnityEngine.Random.Range(0f, view.x), UnityEngine.Random.Range(0f, view.y)));
     }
 
     private static bool Related(LanguageConcept a, LanguageConcept b) =>
@@ -577,12 +622,21 @@ public class ConceptMapView : MonoBehaviour
             forces[b] -= pull;
         }
 
+        Untangle(nodes, forces);
+        _relaxTimer -= dt;
+        if (_relaxTimer <= 0f)
+        {
+            _relaxTimer = relaxInterval;
+            Relax(nodes);
+        }
+
         for (int i = 0; i < nodes.Count; i++)
         {
             var node = nodes[i];
             float angle = Mathf.PerlinNoise(node.Seed, time * 0.15f) * Mathf.PI * 4f;
             forces[i] += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * wander * (node.Linked ? 0.4f : 1f);
             forces[i] += (Clamp(node.Position) - node.Position) * 20f;
+            forces[i] += (Space * 0.5f - node.Position) * centerPull;
             float fromSpine = node.Position.x - SpineInSpace;
             float clear = spineClear / _zoom;
             if (Mathf.Abs(fromSpine) < clear) forces[i].x += Mathf.Sign(fromSpine == 0f ? node.Seed - 50f : fromSpine) * (clear - Mathf.Abs(fromSpine)) * spinePush;
@@ -604,6 +658,186 @@ public class ConceptMapView : MonoBehaviour
             nodes[i].Position = Clamp(nodes[i].Position + direction * overlap * 0.5f, margin * 0.5f);
             nodes[j].Position = Clamp(nodes[j].Position - direction * overlap * 0.5f, margin * 0.5f);
         }
+    }
+
+    private void Untangle(List<Node> nodes, Vector2[] forces)
+    {
+        for (int n = 0; n < nodes.Count; n++)
+        {
+            var node = nodes[n];
+            foreach (var link in _links)
+            {
+                if (link.A == node || link.B == node) continue;
+                var a = link.A.Position;
+                var segment = link.B.Position - a;
+                float length = segment.sqrMagnitude;
+                if (length < 0.01f) continue;
+                float t = Mathf.Clamp01(Vector2.Dot(node.Position - a, segment) / length);
+                var offset = node.Position - (a + segment * t);
+                float distance = offset.magnitude;
+                var direction = distance > 0.01f ? offset / distance : new Vector2(-segment.y, segment.x).normalized;
+                float keep = Extent(node.Half, direction) + nodeGap * 0.5f;
+                if (distance >= keep) continue;
+                forces[n] += direction * (keep - distance) * repulsion * 0.2f;
+            }
+        }
+    }
+
+    private Vector2 At(Node node) => _trial.TryGetValue(node, out var position) ? position : node.Position;
+
+    private int Crossings()
+    {
+        int count = 0;
+        for (int i = 0; i < _links.Count; i++)
+        for (int j = i + 1; j < _links.Count; j++)
+        {
+            var first = _links[i];
+            var second = _links[j];
+            if (first.A == second.A || first.A == second.B || first.B == second.A || first.B == second.B) continue;
+            if (Crosses(At(first.A), At(first.B), At(second.A), At(second.B))) count++;
+        }
+        return count;
+    }
+
+    private (Link first, Link second) FirstCrossing()
+    {
+        int offset = _links.Count > 0 ? UnityEngine.Random.Range(0, _links.Count) : 0;
+        for (int k = 0; k < _links.Count; k++)
+        {
+            var first = _links[(k + offset) % _links.Count];
+            foreach (var second in _links)
+            {
+                if (first == second || first.A == second.A || first.A == second.B || first.B == second.A || first.B == second.B) continue;
+                if (Crosses(first.A.Position, first.B.Position, second.A.Position, second.B.Position)) return (first, second);
+            }
+        }
+        return (null, null);
+    }
+
+    private (Link link, Node node) FirstPass(List<Node> nodes)
+    {
+        foreach (var link in _links)
+        {
+            var a = link.A.Position;
+            var segment = link.B.Position - a;
+            float length = segment.sqrMagnitude;
+            if (length < 0.01f) continue;
+            foreach (var node in nodes)
+            {
+                if (node == link.A || node == link.B) continue;
+                float t = Mathf.Clamp01(Vector2.Dot(node.Position - a, segment) / length);
+                if ((node.Position - (a + segment * t)).magnitude < Mathf.Min(node.Half.x, node.Half.y)) return (link, node);
+            }
+        }
+        return (null, null);
+    }
+
+    private void Relax(List<Node> nodes)
+    {
+        var (first, second) = FirstCrossing();
+        Node[] ends;
+        if (first != null) ends = new[] { first.A, first.B, second.A, second.B };
+        else
+        {
+            var (link, blocker) = FirstPass(nodes);
+            if (link == null) return;
+            ends = new[] { blocker, link.A, link.B };
+        }
+
+        _trial.Clear();
+        Dictionary<Node, Vector2> best = null;
+        float bestGain = 0f;
+
+        for (int attempt = 0; attempt < relaxTries; attempt++)
+        {
+            _trial.Clear();
+            var node = ends[attempt % ends.Length];
+            if (attempt % 5 == 4)
+            {
+                Component(node);
+                var shift = UnityEngine.Random.insideUnitCircle * linkLength * 3f;
+                foreach (var member in _group) _trial[member] = Clamp(member.Position + shift);
+            }
+            else
+            {
+                var center = Vector2.zero;
+                int count = 0;
+                foreach (var link in _links)
+                {
+                    if (link.A == node) { center += link.B.Position; count++; }
+                    else if (link.B == node) { center += link.A.Position; count++; }
+                }
+                center = count > 0 ? center / count : node.Position;
+                float reach = Separation(node, node, Vector2.right) + linkLength * UnityEngine.Random.Range(0.5f, 1.5f);
+                _trial[node] = Clamp(center + UnityEngine.Random.insideUnitCircle.normalized * reach);
+            }
+
+            float after = Cost(nodes);
+            var moved = new Dictionary<Node, Vector2>(_trial);
+            _trial.Clear();
+            float before = Cost(nodes, moved.Keys);
+            float gain = before - after;
+            if (gain <= bestGain) continue;
+            bestGain = gain;
+            best = moved;
+        }
+
+        _trial.Clear();
+        if (best == null) return;
+        foreach (var pair in best)
+        {
+            pair.Key.Position = pair.Value;
+            pair.Key.Velocity = Vector2.zero;
+        }
+    }
+
+    private void Component(Node start)
+    {
+        _group.Clear();
+        _group.Add(start);
+        for (int i = 0; i < _group.Count; i++)
+            foreach (var link in _links)
+            {
+                var other = link.A == _group[i] ? link.B : link.B == _group[i] ? link.A : null;
+                if (other != null && !_group.Contains(other)) _group.Add(other);
+            }
+    }
+
+    private float Cost(List<Node> nodes, IEnumerable<Node> moved = null)
+    {
+        float cost = Crossings() * 1000f;
+
+        foreach (var link in _links)
+        {
+            var a = At(link.A);
+            var segment = At(link.B) - a;
+            float length = segment.sqrMagnitude;
+            if (length < 0.01f) continue;
+            foreach (var node in nodes)
+            {
+                if (node == link.A || node == link.B) continue;
+                float t = Mathf.Clamp01(Vector2.Dot(At(node) - a, segment) / length);
+                if ((At(node) - (a + segment * t)).magnitude < Mathf.Min(node.Half.x, node.Half.y)) cost += 300f;
+            }
+        }
+
+        foreach (var node in moved ?? _trial.Keys)
+        foreach (var other in nodes)
+        {
+            if (other == node) continue;
+            var delta = At(node) - At(other);
+            float distance = delta.magnitude;
+            var direction = distance > 0.01f ? delta / distance : Vector2.right;
+            cost += Mathf.Max(0f, Separation(node, other, direction) - distance);
+        }
+        return cost;
+    }
+
+    private static bool Crosses(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+    {
+        static float Side(Vector2 p, Vector2 q, Vector2 r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+        float d1 = Side(c, d, a), d2 = Side(c, d, b), d3 = Side(a, b, c), d4 = Side(a, b, d);
+        return d1 * d2 < 0f && d3 * d4 < 0f;
     }
 
     private float Separation(Node a, Node b, Vector2 direction) =>
@@ -634,6 +868,7 @@ public class ConceptMapView : MonoBehaviour
 
         foreach (var node in _nodes.Values)
         {
+            node.Shown = Vector2.Lerp(node.Shown, node.Position, 1f - Mathf.Exp(-glide * dt));
             node.Appear = Mathf.MoveTowards(node.Appear, 1f, dt * 3f);
             float alpha = node.Known ? 1f : Mathf.Lerp(0.25f, 0.7f, node.Exposure);
             bool hovered = false;
@@ -641,7 +876,7 @@ public class ConceptMapView : MonoBehaviour
             for (int i = 0; i < 2; i++)
             {
                 var view = node.Views[i];
-                var local = LocalIn(i, node.Position);
+                var local = LocalIn(i, node.Shown);
                 float half = view.Root.sizeDelta.x * 0.6f * _zoom;
                 var rect = _panels[i].rect;
                 bool visible = local.x + half > rect.xMin && local.x - half < rect.xMax;
@@ -667,8 +902,8 @@ public class ConceptMapView : MonoBehaviour
             float appear = Mathf.Min(link.A.Appear, link.B.Appear);
             for (int i = 0; i < 2; i++)
             {
-                var a = LocalIn(i, link.A.Position);
-                var b = LocalIn(i, link.B.Position);
+                var a = LocalIn(i, link.A.Shown);
+                var b = LocalIn(i, link.B.Shown);
                 if (frameSprite)
                 {
                     var dir = b - a;
@@ -699,13 +934,13 @@ public class ConceptMapView : MonoBehaviour
         }
     }
 
-    private Vector2 ToDisplay(Vector2 position) => (position - _view) * _zoom + Space * 0.5f;
-    private Vector2 FromDisplay(Vector2 display) => (display - Space * 0.5f) / _zoom + _view;
+    private Vector2 ToDisplay(Vector2 position) => (position - _view) * _zoom + View * 0.5f;
+    private Vector2 FromDisplay(Vector2 display) => (display - View * 0.5f) / _zoom + _view;
 
     private bool ScreenToDisplay(Vector2 screen, Camera camera, out Vector2 display)
     {
         display = default;
-        float height = Space.y;
+        float height = View.y;
         foreach (var panel in _panels)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(panel, screen, camera)) continue;
@@ -755,19 +990,30 @@ public class ConceptMapView : MonoBehaviour
         if (pad != null && InputDevices.UsingGamepad)
         {
             float zoom = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
-            if (Mathf.Abs(zoom) > 0.05f) ZoomAt(Space * 0.5f, _zoom * Mathf.Exp(zoom * gamepadZoomSpeed * dt));
+            if (Mathf.Abs(zoom) > 0.05f) ZoomAt(View * 0.5f, _zoom * Mathf.Exp(zoom * gamepadZoomSpeed * dt));
             var stick = pad.leftStick.ReadValue();
             if (stick.sqrMagnitude > 0.04f) _view += stick * gamepadPanSpeed * dt / _zoom;
         }
 
-        _view = new Vector2(Mathf.Clamp(_view.x, 0f, Space.x), Mathf.Clamp(_view.y, 0f, Space.y));
+        _view = ClampView(_view);
     }
+
+    private Vector2 ClampView(Vector2 view)
+    {
+        var space = Space;
+        var half = View * 0.5f / _zoom;
+        var reach = half - View * edgeReach / _zoom;
+        return new Vector2(ClampAxis(view.x, reach.x, space.x), ClampAxis(view.y, reach.y, space.y));
+    }
+
+    private static float ClampAxis(float value, float reach, float size) =>
+        reach * 2f >= size ? size * 0.5f : Mathf.Clamp(value, reach, size - reach);
 
     private void ZoomAt(Vector2 display, float zoom)
     {
         var anchor = FromDisplay(display);
         _zoom = Mathf.Clamp(zoom, minZoom, maxZoom);
-        _view = anchor - (display - Space * 0.5f) / _zoom;
+        _view = anchor - (display - View * 0.5f) / _zoom;
     }
 
     private static float Edge(Node node, Vector2 direction)
@@ -783,7 +1029,7 @@ public class ConceptMapView : MonoBehaviour
         position = ToDisplay(position);
         var rect = _panels[panel].rect;
         float x = panel == 0 ? position.x : position.x - SpineX;
-        return new Vector2(rect.xMin + x, rect.yMin + position.y * rect.height / Space.y);
+        return new Vector2(rect.xMin + x, rect.yMin + position.y * rect.height / View.y);
     }
 
     private static Color WithAlpha(Color color, float alpha)
