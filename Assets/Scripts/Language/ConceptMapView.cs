@@ -129,6 +129,8 @@ public class ConceptMapView : MonoBehaviour
     private Texture2D _vignetteTexture;
     private Sprite _vignetteSprite;
     private Vector2 _view;
+    private Node _padFocus;
+    private Node _padTarget;
     private bool _panning;
     private Vector2 _panScreen;
 
@@ -159,6 +161,7 @@ public class ConceptMapView : MonoBehaviour
         _bookWasOpen = book && book.IsOpen;
         _zoom = 1f;
         _panning = false;
+        _padFocus = _padTarget = null;
         Block(true);
         Refresh();
         SetFieldScale(TargetFieldScale());
@@ -932,7 +935,7 @@ public class ConceptMapView : MonoBehaviour
                 if (view.Frame) view.Frame.color = WithAlpha(RuneInk, node.Known ? knownFrameAlpha : learningFrameAlpha * alpha);
             }
 
-            node.Hovered = hovered;
+            node.Hovered = InputDevices.UsingGamepad ? node == _padFocus : hovered;
             float scale = Mathf.SmoothStep(0f, 1f, node.Appear) * (node.Hovered ? 1.15f : 1f) * _zoom;
             foreach (var view in node.Views) view.Root.localScale = Vector3.one * scale;
         }
@@ -1033,11 +1036,70 @@ public class ConceptMapView : MonoBehaviour
             float zoom = pad.rightTrigger.ReadValue() - pad.leftTrigger.ReadValue();
             if (Mathf.Abs(zoom) > 0.05f) ZoomAt(View * 0.5f, _zoom * Mathf.Exp(zoom * gamepadZoomSpeed * dt));
             var stick = pad.leftStick.ReadValue();
-            if (stick.sqrMagnitude > 0.04f) _view += stick * gamepadPanSpeed * dt / _zoom;
+            if (stick.sqrMagnitude > 0.04f)
+            {
+                _view += stick * gamepadPanSpeed * dt / _zoom;
+                _padTarget = null;
+            }
+
+            var step = DpadStep(pad);
+            if (step != Vector2.zero)
+            {
+                var next = NodeToward(_padFocus != null ? _padFocus.Position : _view, step, _padFocus);
+                if (next != null) _padTarget = next;
+            }
+
+            if (_padTarget != null && !_nodes.ContainsValue(_padTarget)) _padTarget = null;
+            if (_padTarget != null) _view = Vector2.Lerp(_view, _padTarget.Position, 1f - Mathf.Exp(-glide * dt));
+            _padFocus = _padTarget ?? FocusedNode();
         }
+        else _padFocus = _padTarget = null;
 
         _zoom = Mathf.Clamp(_zoom, MinZoom, maxZoom);
         _view = ClampView(_view);
+    }
+
+    private static Vector2 DpadStep(Gamepad pad)
+    {
+        if (pad.dpad.up.wasPressedThisFrame) return Vector2.up;
+        if (pad.dpad.down.wasPressedThisFrame) return Vector2.down;
+        if (pad.dpad.left.wasPressedThisFrame) return Vector2.left;
+        if (pad.dpad.right.wasPressedThisFrame) return Vector2.right;
+        return Vector2.zero;
+    }
+
+    private Node NodeToward(Vector2 origin, Vector2 direction, Node skip)
+    {
+        Node best = null;
+        float bestScore = float.MaxValue;
+        foreach (var node in _nodes.Values)
+        {
+            if (node == skip) continue;
+            var offset = node.Position - origin;
+            float distance = offset.magnitude;
+            if (distance < 1f) continue;
+            float alignment = Vector2.Dot(offset / distance, direction);
+            if (alignment < 0.5f) continue;
+            float score = distance * (2f - alignment);
+            if (score >= bestScore) continue;
+            bestScore = score;
+            best = node;
+        }
+        return best;
+    }
+
+    private Node FocusedNode()
+    {
+        Node best = null;
+        float bestDistance = float.MaxValue;
+        foreach (var node in _nodes.Values)
+        {
+            float distance = (node.Shown - _view).magnitude;
+            if (distance > node.Half.magnitude * 1.2f || distance >= bestDistance) continue;
+            bestDistance = distance;
+            best = node;
+        }
+        return best;
     }
 
     private Vector2 ClampView(Vector2 view)

@@ -34,6 +34,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
     private DragableItem _carried;
     private bool _open;
     private Vector2 _heldDir;
+    private bool _mapPaused;
     private float _nextRepeat;
     private RectTransform _frame;
     private Tween _frameMove;
@@ -136,7 +137,28 @@ public class GamepadInventoryNavigator : MonoBehaviour
             return;
 
         ClearUnitySelection();
+
+        if (conceptMap && conceptMap.IsOpen)
+        {
+            if (!_mapPaused)
+            {
+                _mapPaused = true;
+                _heldDir = Vector2.zero;
+                CancelCarry();
+                SetFrameVisible(false);
+            }
+            if (pad.buttonEast.wasPressedThisFrame)
+                conceptMap.Close();
+            return;
+        }
+
         CollectTargets();
+
+        if (_mapPaused)
+        {
+            _mapPaused = false;
+            Select(IsUsable(_selected) && _targets.Contains(_selected) ? _selected : Nearest(_selected), true);
+        }
 
         if (!IsUsable(_selected) || !_targets.Contains(_selected))
             Select(Nearest(_selected), true);
