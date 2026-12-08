@@ -8,7 +8,7 @@ using UnityEditor;
 
 public static class LanguageSuggestions
 {
-    public const string Header = "# form\tword (base form, blank = the form itself)\tconcept\trunes\tcategory (Regular/Name/BySkill)\timportance\tskill threshold\tdescription";
+    public const string Header = "# form\tword (base form, blank = the form itself)\tconcept\trunes\tcategory (Regular/Name/BySkill)\timportance\tskill threshold\tdescription\trelated (concept ids, space separated)";
 
     public static void Export(string path, IEnumerable<(string form, int count, string example)> words)
     {
@@ -65,6 +65,11 @@ public static class LanguageSuggestions
                     suggested = true
                 });
             }
+
+            var concept = concepts.Find(id);
+            foreach (string other in Cell(cells, 8).Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries))
+                if (other != id && !concept.related.Contains(other))
+                    concept.related.Add(other);
 
             if (forms.Add(form, word, id, true))
                 added++;

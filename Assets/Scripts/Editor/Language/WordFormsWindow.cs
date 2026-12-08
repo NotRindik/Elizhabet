@@ -413,6 +413,10 @@ public class WordFormsWindow : EditorWindow
         foreach (var group in concepts.concepts.GroupBy(c => c.id).Where(g => g.Count() > 1))
             problems.Add($"Concept id {group.Key} is used {group.Count()} times.");
 
+        foreach (var concept in concepts.concepts)
+            foreach (string other in concept.related.Where(r => concepts.Find(r) == null))
+                problems.Add($"Concept {concept.id} is related to a missing concept '{other}'.");
+
         var forms = Forms;
         foreach (var entry in forms.words.Where(w => concepts.Find(w.concept) == null))
             problems.Add($"Word '{entry.word}' points to a missing concept '{entry.concept}'.");

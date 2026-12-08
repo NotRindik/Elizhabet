@@ -33,6 +33,9 @@ public class LanguageConcept
     [TextArea(1, 3)]
     public string description;
 
+    [ListDrawerSettings(DefaultExpandedState = false)]
+    public List<string> related = new();
+
     [ToggleLeft]
     public bool suggested;
 

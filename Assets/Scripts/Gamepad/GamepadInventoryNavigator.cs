@@ -10,6 +10,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
 {
     public BookController book;
     public QuickInventoryController quickInventory;
+    public ConceptMapView conceptMap;
     public RectTransform selectionFrame;
 
     [Header("Navigation")]
@@ -392,6 +393,12 @@ public class GamepadInventoryNavigator : MonoBehaviour
         if (_window != book)
         {
             _window?.SetOpen(false);
+            return;
+        }
+
+        if (conceptMap && conceptMap.IsOpen)
+        {
+            conceptMap.Close();
             return;
         }
 

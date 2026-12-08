@@ -91,6 +91,20 @@ public class LanguageService : MonoBehaviour
     }
 
     public LanguageConcept FindConcept(string id) => concepts ? concepts.Find(id) : null;
+    public IReadOnlyList<LanguageConcept> Concepts => concepts ? concepts.concepts : Array.Empty<LanguageConcept>();
+    public ConceptProgress Progress(string id) => vocabulary.Concept(id, false);
+
+    public string KnownWord(string concept, string locale)
+    {
+        string fallback = null;
+        foreach (var word in vocabulary.words)
+        {
+            if (!word.known || word.concept != concept) continue;
+            if (word.locale == locale) return word.word;
+            fallback ??= word.word;
+        }
+        return fallback;
+    }
 
     public bool KnowsConcept(string id)
     {
