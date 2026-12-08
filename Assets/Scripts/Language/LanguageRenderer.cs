@@ -11,12 +11,15 @@ public class LanguageWord
     public string Text;
     public string Concept;
     public string Word;
+    public string Locale;
     public string Runes;
     public bool Plain;
     public bool Ignored;
     public bool StartedHidden;
+    public bool Revealed;
 
     public string LinkId => $"w{Id}";
+    public string WordKey => string.IsNullOrEmpty(Word) ? ConceptMatcher.Normalize(Text) : Word;
     public bool HasLetters
     {
         get

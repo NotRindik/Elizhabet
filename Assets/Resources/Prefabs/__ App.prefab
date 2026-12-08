@@ -274,8 +274,13 @@ MonoBehaviour:
   concepts: {fileID: 11400000, guid: 02d5d5ccffad05745b3bd25484cca43a, type: 2}
   runesFont: {fileID: 11400000, guid: be77e96ab877f9b4ca8fb2f29c6fd7ab, type: 2}
   runesSize: 70
-  languageSkill: 0
-  knownConcepts: []
+  passiveGain: 0.12
+  synonymGain: 0.6
+  vocabulary:
+    languageSkill: 0
+    concepts: []
+    words: []
+    lines: []
 --- !u!1 &3933608337832321611
 GameObject:
   m_ObjectHideFlags: 0
@@ -624,7 +629,7 @@ MonoBehaviour:
       Data: 0|ISaveModule[], Assembly-CSharp
     - Name: 
       Entry: 12
-      Data: 5
+      Data: 6
     - Name: 
       Entry: 7
       Data: 1|SaveManifest, Assembly-CSharp
@@ -687,6 +692,12 @@ MonoBehaviour:
     - Name: 
       Entry: 7
       Data: 7|DialogueSave, Assembly-CSharp
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 8|LanguageSave, Assembly-CSharp
     - Name: 
       Entry: 8
       Data: 

@@ -47,6 +47,11 @@ public class DialogueBubble : MonoBehaviour
 
     private bool _galactic;
     private string _locale;
+    private string _lineId;
+    private bool _reportsUnderstood;
+    private float _falloff;
+    private float _knownWeight;
+    private float _totalWeight;
     private int _nextWordId;
     private readonly List<LanguageLine> _lines = new();
     private readonly List<string> _pendingReveal = new();
@@ -128,13 +133,15 @@ public class DialogueBubble : MonoBehaviour
         HideContinuePrompt();
     }
 
-    public void SetGalactic(bool galactic, string locale)
+    public void SetGalactic(bool galactic, string locale, string lineId, bool reportsUnderstood)
     {
         _galactic = galactic && Language;
         _locale = locale;
+        _lineId = lineId;
+        _reportsUnderstood = reportsUnderstood;
         if (_galactic && !_subscribed)
         {
-            Language.ConceptLearned += OnConceptLearned;
+            Language.VocabularyChanged += OnVocabularyChanged;
             _subscribed = true;
         }
     }
@@ -148,15 +155,28 @@ public class DialogueBubble : MonoBehaviour
             StopReveal();
             _lines.Clear();
             _pendingReveal.Clear();
+            _knownWeight = _totalWeight = 0f;
+            if (_galactic) _falloff = Language.BeginLineView(_lineId ?? "#" + StableHash(text));
         }
         else if (_reveal != null)
         {
             FinishReveal();
         }
 
-        string shown = _galactic ? Compose(AddLine(text)) : DialogueMarkup.Strip(text);
+        if (!_galactic)
+        {
+            if (append) _architect.Append(DialogueMarkup.Strip(text));
+            else _architect.Build(DialogueMarkup.Strip(text));
+            return;
+        }
+
+        var line = AddLine(text);
+        string shown = Compose(line);
         if (append) _architect.Append(shown);
         else _architect.Build(shown);
+
+        CountUnderstood(line);
+        Language.Expose(line.Words, _falloff);
     }
 
     private LanguageLine AddLine(string text)
@@ -164,9 +184,37 @@ public class DialogueBubble : MonoBehaviour
         var language = Language;
         var line = LanguageRenderer.Analyze(text, language.MatcherFor(_locale), language.FindConcept, ref _nextWordId);
         foreach (var word in line.Words)
+        {
+            word.Locale = _locale;
             word.StartedHidden = !language.IsReadable(word);
+        }
         _lines.Add(line);
         return line;
+    }
+
+    private void CountUnderstood(LanguageLine line)
+    {
+        if (!_reportsUnderstood) return;
+
+        var language = Language;
+        foreach (var word in line.Words)
+        {
+            if (word.Ignored || !word.HasLetters) continue;
+            var concept = word.Concept != null ? language.FindConcept(word.Concept) : null;
+            float weight = concept != null ? concept.importance : 1f;
+            _totalWeight += weight;
+            if (!word.StartedHidden) _knownWeight += weight;
+        }
+
+        if (_totalWeight > 0f) language.ReportUnderstood(_knownWeight / _totalWeight);
+    }
+
+    private static uint StableHash(string text)
+    {
+        uint hash = 2166136261;
+        foreach (char c in text)
+            hash = (hash ^ c) * 16777619;
+        return hash;
     }
 
     private string Compose(LanguageLine line)
@@ -183,14 +231,18 @@ public class DialogueBubble : MonoBehaviour
         return sb.ToString();
     }
 
-    private void OnConceptLearned(string concept)
+    private void OnVocabularyChanged()
     {
         if (!_galactic) return;
 
+        var language = Language;
         foreach (var line in _lines)
             foreach (var word in line.Words)
-                if (word.StartedHidden && word.Concept == concept && !_pendingReveal.Contains(word.LinkId) && !_animating.Contains(word.LinkId))
+                if (word.StartedHidden && !word.Revealed && language.IsReadable(word) && !_pendingReveal.Contains(word.LinkId) && !_animating.Contains(word.LinkId))
+                {
+                    word.Revealed = true;
                     _pendingReveal.Add(word.LinkId);
+                }
     }
 
     private IEnumerator Reveal()
@@ -336,7 +388,7 @@ public class DialogueBubble : MonoBehaviour
         _architect?.Stop();
         StopReveal();
         _pendingReveal.Clear();
-        if (_subscribed && _language) _language.ConceptLearned -= OnConceptLearned;
+        if (_subscribed && _language) _language.VocabularyChanged -= OnVocabularyChanged;
         _subscribed = false;
         _bob = 0f;
         SetStackOffset(0f);

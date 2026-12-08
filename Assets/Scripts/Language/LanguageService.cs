@@ -10,16 +10,21 @@ public class LanguageService : MonoBehaviour
     [SerializeField] private TMP_FontAsset runesFont;
     [SerializeField, Range(50f, 200f)] private float runesSize = 100f;
 
-    [Header("Until the vocabulary is done")]
-    [SerializeField, Range(0, 100)] private int languageSkill;
-    [SerializeField] private List<string> knownConcepts = new();
+    [Header("Learning")]
+    [SerializeField, Range(0.01f, 1f)] private float passiveGain = 0.12f;
+    [SerializeField, Range(0.01f, 1f)] private float synonymGain = 0.6f;
+
+    [SerializeField] private LanguageVocabulary vocabulary = new();
 
     private readonly Dictionary<string, ConceptMatcher> _matchers = new();
+    private float _understood = 1f;
 
-    public event Action<string> ConceptLearned;
+    public event Action VocabularyChanged;
 
     public string RunesOpen => runesFont ? $"<font=\"{runesFont.name}\"><size={runesSize:0}%>" : string.Empty;
     public string RunesClose => runesFont ? "</size></font>" : string.Empty;
+    public int LanguageSkill => vocabulary.languageSkill;
+    public float Understood => _understood;
 
     public ConceptMatcher MatcherFor(string locale)
     {
@@ -35,10 +40,17 @@ public class LanguageService : MonoBehaviour
 
         system.RegisterValueFunction("Teach", args =>
         {
-            foreach (object arg in args) Learn(arg?.ToString());
+            foreach (object arg in args) Teach(arg?.ToString());
             return null;
         });
         system.RegisterValueFunction("KnowsConcept", args => args.Length > 0 && KnowsConcept(args[0]?.ToString()));
+        system.RegisterValueFunction("Understood", _ => (double)_understood);
+        system.RegisterValueFunction("LanguageSkill", _ => (double)vocabulary.languageSkill);
+        system.RegisterValueFunction("AddLanguageSkill", args =>
+        {
+            AddLanguageSkill(args.Length > 0 ? Convert.ToInt32(args[0]) : 1);
+            return null;
+        });
     }
 
     public LanguageConcept FindConcept(string id) => concepts ? concepts.Find(id) : null;
@@ -47,25 +59,103 @@ public class LanguageService : MonoBehaviour
     {
         var concept = FindConcept(id);
         if (concept == null) return false;
-        if (knownConcepts.Contains(id)) return true;
-        return concept.category == ConceptCategory.BySkill && languageSkill >= Math.Max(LanguageConcept.MinThreshold, concept.skillThreshold);
+        if (KnownBySkill(concept)) return true;
+        return vocabulary.Concept(id, false)?.known == true;
     }
 
-    public bool KnowsWord(string concept, string word) => KnowsConcept(concept);
+    public bool KnowsWord(string concept, string word, string locale)
+    {
+        var found = FindConcept(concept);
+        if (found == null) return false;
+        if (KnownBySkill(found)) return true;
+        if (vocabulary.Concept(concept, false)?.known != true) return false;
+        return vocabulary.Word(locale, word, concept, false)?.known == true;
+    }
 
     public bool IsReadable(LanguageWord word) =>
-        word.Plain || word.Ignored || !word.HasLetters || (word.Concept != null && KnowsWord(word.Concept, word.Word));
+        word.Plain || word.Ignored || !word.HasLetters || (word.Concept != null && KnowsWord(word.Concept, word.WordKey, word.Locale));
 
-    public void Learn(string id)
+    private bool KnownBySkill(LanguageConcept concept) =>
+        concept.category == ConceptCategory.BySkill && vocabulary.languageSkill >= Math.Max(LanguageConcept.MinThreshold, concept.skillThreshold);
+
+    public float BeginLineView(string line) => 1f / (1 + vocabulary.CountView(line));
+
+    public void Expose(IEnumerable<LanguageWord> words, float falloff)
     {
-        if (string.IsNullOrEmpty(id) || knownConcepts.Contains(id)) return;
+        bool changed = false;
+        foreach (var word in words)
+        {
+            if (!word.StartedHidden || word.Concept == null || FindConcept(word.Concept) == null) continue;
+
+            var concept = vocabulary.Concept(word.Concept, true);
+            var progress = vocabulary.Word(word.Locale, word.WordKey, word.Concept, true);
+            if (progress.known) continue;
+
+            if (concept.known)
+            {
+                if (!vocabulary.HasKnownWord(word.Locale, word.Concept)) progress.exposure = 1f;
+                else progress.exposure += synonymGain * falloff;
+            }
+            else
+            {
+                concept.exposure += passiveGain * falloff;
+                progress.exposure = Mathf.Max(progress.exposure, concept.exposure);
+                if (concept.exposure >= 1f)
+                {
+                    concept.exposure = 1f;
+                    concept.known = true;
+                }
+            }
+
+            if (concept.known && progress.exposure >= 1f)
+            {
+                progress.exposure = 1f;
+                progress.known = true;
+                changed = true;
+            }
+        }
+
+        if (changed) VocabularyChanged?.Invoke();
+    }
+
+    public void ReportUnderstood(float value) => _understood = Mathf.Clamp01(value);
+
+    public void Teach(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
         if (FindConcept(id) == null)
         {
             Debug.LogWarning($"[Language] Teach: no concept '{id}' in the concept table.");
             return;
         }
 
-        knownConcepts.Add(id);
-        ConceptLearned?.Invoke(id);
+        var concept = vocabulary.Concept(id, true);
+        concept.known = true;
+        concept.exposure = 1f;
+        foreach (var word in vocabulary.words)
+        {
+            if (word.concept != id) continue;
+            word.known = true;
+            word.exposure = 1f;
+        }
+
+        VocabularyChanged?.Invoke();
+    }
+
+    public void AddLanguageSkill(int amount)
+    {
+        int skill = Mathf.Clamp(vocabulary.languageSkill + amount, 0, 100);
+        if (skill == vocabulary.languageSkill) return;
+        vocabulary.languageSkill = skill;
+        VocabularyChanged?.Invoke();
+    }
+
+    public LanguageVocabulary CaptureState() => vocabulary;
+
+    public void RestoreState(LanguageVocabulary state)
+    {
+        vocabulary = state ?? new LanguageVocabulary();
+        _understood = 1f;
+        VocabularyChanged?.Invoke();
     }
 }
