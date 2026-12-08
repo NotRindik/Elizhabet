@@ -9,13 +9,18 @@ using UnityEngine.UI;
 
 public class ConceptMapView : MonoBehaviour
 {
+    private class NodeView
+    {
+        public RectTransform Root;
+        public TextMeshProUGUI Runes;
+        public TextMeshProUGUI Word;
+    }
+
     private class Node
     {
         public string Id;
         public LanguageConcept Concept;
-        public RectTransform Root;
-        public TextMeshProUGUI Runes;
-        public TextMeshProUGUI Word;
+        public NodeView[] Views;
         public Vector2 Position;
         public Vector2 Velocity;
         public float Seed;
@@ -30,8 +35,8 @@ public class ConceptMapView : MonoBehaviour
     {
         public Node A;
         public Node B;
-        public RectTransform Line;
-        public Image Image;
+        public RectTransform[] Lines;
+        public Image[] Images;
     }
 
     [SerializeField] private BookController book;
@@ -57,6 +62,8 @@ public class ConceptMapView : MonoBehaviour
     [SerializeField] private float maxSpeed = 90f;
     [SerializeField] private float margin = 40f;
     [SerializeField] private float headerHeight = 50f;
+    [SerializeField] private float spineClear = 20f;
+    [SerializeField] private float spinePush = 15f;
     [SerializeField] private float fadeDuration = 0.2f;
 
     [Header("Zoom")]
@@ -70,7 +77,9 @@ public class ConceptMapView : MonoBehaviour
     private readonly List<Link> _links = new();
     private readonly List<RectTransform> _linePool = new();
     private readonly List<CanvasGroup> _groups = new();
-    private RectTransform _leftNodes, _rightNodes, _leftLinks, _rightLinks;
+    private RectTransform[] _panels;
+    private readonly RectTransform[] _nodeLayers = new RectTransform[2];
+    private readonly RectTransform[] _linkLayers = new RectTransform[2];
     private TextMeshProUGUI _levelLabel, _countLabel;
     private LanguageService _language;
     private IDisposable _escape;
@@ -190,10 +199,12 @@ public class ConceptMapView : MonoBehaviour
             if (!panel.GetComponent<RectMask2D>()) panel.gameObject.AddComponent<RectMask2D>();
         }
 
-        _leftLinks = Container(leftPanel, "Links");
-        _leftNodes = Container(leftPanel, "Nodes");
-        _rightLinks = Container(rightPanel, "Links");
-        _rightNodes = Container(rightPanel, "Nodes");
+        _panels = new[] { leftPanel, rightPanel };
+        for (int i = 0; i < 2; i++)
+        {
+            _linkLayers[i] = Container(_panels[i], "Links");
+            _nodeLayers[i] = Container(_panels[i], "Nodes");
+        }
         _levelLabel = Label(leftPanel, "Level");
         _countLabel = Label(rightPanel, "Count");
     }
@@ -297,7 +308,7 @@ public class ConceptMapView : MonoBehaviour
         var keep = new HashSet<string>(visible.Select(v => v.concept.id));
         foreach (var id in _nodes.Keys.Where(id => !keep.Contains(id)).ToList())
         {
-            Destroy(_nodes[id].Root.gameObject);
+            foreach (var view in _nodes[id].Views) Destroy(view.Root.gameObject);
             _nodes.Remove(id);
         }
 
@@ -311,10 +322,15 @@ public class ConceptMapView : MonoBehaviour
                 _nodes[concept.id] = node = CreateNode(concept);
             node.Known = progress.known;
             node.Exposure = progress.exposure;
-            node.Runes.text = (concept.runes ?? concept.id).ToUpperInvariant();
-            node.Word.text = progress.known ? language.KnownWord(concept.id, locale) ?? string.Empty : string.Empty;
-            node.Word.gameObject.SetActive(node.Word.text.Length > 0);
-            node.Root.sizeDelta = new Vector2(Mathf.Max(node.Runes.preferredWidth, node.Word.preferredWidth) + 12f, runesSize + wordSize + 8f);
+            string runes = (concept.runes ?? concept.id).ToUpperInvariant();
+            string word = progress.known ? language.KnownWord(concept.id, locale) ?? string.Empty : string.Empty;
+            foreach (var view in node.Views)
+            {
+                view.Runes.text = runes;
+                view.Word.text = word;
+                view.Word.gameObject.SetActive(word.Length > 0);
+                view.Root.sizeDelta = new Vector2(Mathf.Max(view.Runes.preferredWidth, view.Word.preferredWidth) + 12f, runesSize + wordSize + 8f);
+            }
         }
 
         RebuildLinks();
@@ -324,9 +340,16 @@ public class ConceptMapView : MonoBehaviour
 
     private Node CreateNode(LanguageConcept concept)
     {
+        var node = new Node { Id = concept.id, Concept = concept, Views = new[] { CreateView(concept, 0), CreateView(concept, 1) }, Seed = UnityEngine.Random.value * 100f };
+        node.Position = SpawnPosition(concept);
+        return node;
+    }
+
+    private NodeView CreateView(LanguageConcept concept, int panel)
+    {
         var root = new GameObject(concept.id, typeof(RectTransform)).GetComponent<RectTransform>();
-        root.gameObject.layer = leftPanel.gameObject.layer;
-        root.SetParent(_leftNodes, false);
+        root.gameObject.layer = _panels[panel].gameObject.layer;
+        root.SetParent(_nodeLayers[panel], false);
         root.anchorMin = root.anchorMax = new Vector2(0.5f, 0.5f);
 
         var runes = Text(root, "Runes", runesFont, runesSize);
@@ -344,10 +367,8 @@ public class ConceptMapView : MonoBehaviour
         word.rectTransform.sizeDelta = new Vector2(0f, wordSize);
         word.rectTransform.anchoredPosition = Vector2.zero;
 
-        var node = new Node { Id = concept.id, Concept = concept, Root = root, Runes = runes, Word = word, Seed = UnityEngine.Random.value * 100f };
-        node.Position = SpawnPosition(concept);
         root.localScale = Vector3.zero;
-        return node;
+        return new NodeView { Root = root, Runes = runes, Word = word };
     }
 
     private Vector2 SpawnPosition(LanguageConcept concept)
@@ -365,7 +386,9 @@ public class ConceptMapView : MonoBehaviour
 
     private void RebuildLinks()
     {
-        foreach (var link in _links) Park(link.Line);
+        foreach (var link in _links)
+        foreach (var line in link.Lines)
+            Park(line);
         _links.Clear();
         foreach (var node in _nodes.Values) node.Linked = false;
 
@@ -374,26 +397,28 @@ public class ConceptMapView : MonoBehaviour
         for (int j = i + 1; j < nodes.Count; j++)
         {
             if (!Related(nodes[i].Concept, nodes[j].Concept)) continue;
-            var line = TakeLine();
-            _links.Add(new Link { A = nodes[i], B = nodes[j], Line = line, Image = line.GetComponent<Image>() });
+            var lines = new[] { TakeLine(0), TakeLine(1) };
+            _links.Add(new Link { A = nodes[i], B = nodes[j], Lines = lines, Images = lines.Select(l => l.GetComponent<Image>()).ToArray() });
             nodes[i].Linked = nodes[j].Linked = true;
         }
     }
 
-    private RectTransform TakeLine()
+    private RectTransform TakeLine(int panel)
     {
         RectTransform line;
-        if (_linePool.Count > 0)
+        int pooled = _linePool.FindLastIndex(l => l.parent == _linkLayers[panel]);
+        if (pooled >= 0)
         {
-            line = _linePool[^1];
-            _linePool.RemoveAt(_linePool.Count - 1);
+            line = _linePool[pooled];
+            _linePool.RemoveAt(pooled);
         }
         else
         {
             var image = new GameObject("Link", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             image.raycastTarget = false;
-            image.gameObject.layer = leftPanel.gameObject.layer;
+            image.gameObject.layer = _panels[panel].gameObject.layer;
             line = image.rectTransform;
+            line.SetParent(_linkLayers[panel], false);
             line.anchorMin = line.anchorMax = new Vector2(0.5f, 0.5f);
             line.pivot = new Vector2(0f, 0.5f);
         }
@@ -442,6 +467,9 @@ public class ConceptMapView : MonoBehaviour
             float angle = Mathf.PerlinNoise(node.Seed, time * 0.15f) * Mathf.PI * 4f;
             forces[i] += new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * wander * (node.Linked ? 0.4f : 1f);
             forces[i] += (Clamp(node.Position) - node.Position) * 20f;
+            float fromSpine = node.Position.x - SpineInSpace;
+            float clear = spineClear / _zoom;
+            if (Mathf.Abs(fromSpine) < clear) forces[i].x += Mathf.Sign(fromSpine == 0f ? node.Seed - 50f : fromSpine) * (clear - Mathf.Abs(fromSpine)) * spinePush;
 
             node.Velocity += forces[i] * dt;
             node.Velocity /= 1f + damping * dt;
@@ -467,36 +495,52 @@ public class ConceptMapView : MonoBehaviour
 
         foreach (var node in _nodes.Values)
         {
-            var (panel, local) = ToPanel(node.Position);
-            var parent = panel == leftPanel ? _leftNodes : _rightNodes;
-            if (node.Root.parent != parent) node.Root.SetParent(parent, false);
-            node.Root.localPosition = local;
-
-            node.Hovered = RectTransformUtility.RectangleContainsScreenPoint(node.Root, mouse, camera);
             node.Appear = Mathf.MoveTowards(node.Appear, 1f, dt * 3f);
-            float scale = Mathf.SmoothStep(0f, 1f, node.Appear) * (node.Hovered ? 1.15f : 1f) * _zoom;
-            node.Root.localScale = Vector3.one * scale;
-
             float alpha = node.Known ? 1f : Mathf.Lerp(0.25f, 0.7f, node.Exposure);
-            node.Runes.color = WithAlpha(ink, alpha);
-            node.Word.color = ink;
+            bool hovered = false;
+
+            for (int i = 0; i < 2; i++)
+            {
+                var view = node.Views[i];
+                var local = LocalIn(i, node.Position);
+                float half = view.Root.sizeDelta.x * 0.6f * _zoom;
+                var rect = _panels[i].rect;
+                bool visible = local.x + half > rect.xMin && local.x - half < rect.xMax;
+                if (view.Root.gameObject.activeSelf != visible) view.Root.gameObject.SetActive(visible);
+                if (!visible) continue;
+
+                view.Root.localPosition = local;
+                hovered |= RectTransformUtility.RectangleContainsScreenPoint(_panels[i], mouse, camera)
+                           && RectTransformUtility.RectangleContainsScreenPoint(view.Root, mouse, camera);
+                view.Runes.color = WithAlpha(ink, alpha);
+                view.Word.color = ink;
+            }
+
+            node.Hovered = hovered;
+            float scale = Mathf.SmoothStep(0f, 1f, node.Appear) * (node.Hovered ? 1.15f : 1f) * _zoom;
+            foreach (var view in node.Views) view.Root.localScale = Vector3.one * scale;
         }
 
         foreach (var link in _links)
         {
-            var (panelA, a) = ToPanel(link.A.Position);
-            var (panelB, b) = ToPanel(link.B.Position);
-            var parent = panelA == leftPanel ? _leftLinks : _rightLinks;
-            if (link.Line.parent != parent) link.Line.SetParent(parent, false);
-            if (panelB != panelA) b = panelA.InverseTransformPoint(panelB.TransformPoint(b));
-
-            var delta = b - a;
-            link.Line.localPosition = a;
-            link.Line.sizeDelta = new Vector2(delta.magnitude, 2f);
-            link.Line.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
             bool lit = link.A.Hovered || link.B.Hovered;
             float appear = Mathf.Min(link.A.Appear, link.B.Appear);
-            link.Image.color = WithAlpha(ink, (lit ? 0.6f : 0.22f) * appear);
+            for (int i = 0; i < 2; i++)
+            {
+                var a = LocalIn(i, link.A.Position);
+                var b = LocalIn(i, link.B.Position);
+                var rect = _panels[i].rect;
+                bool visible = Mathf.Max(a.x, b.x) > rect.xMin && Mathf.Min(a.x, b.x) < rect.xMax;
+                var line = link.Lines[i];
+                if (line.gameObject.activeSelf != visible) line.gameObject.SetActive(visible);
+                if (!visible) continue;
+
+                var delta = b - a;
+                line.localPosition = a;
+                line.sizeDelta = new Vector2(delta.magnitude, 2f);
+                line.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
+                link.Images[i].color = WithAlpha(ink, (lit ? 0.6f : 0.22f) * appear);
+            }
         }
     }
 
@@ -571,18 +615,14 @@ public class ConceptMapView : MonoBehaviour
         _view = anchor - (display - Space * 0.5f) / _zoom;
     }
 
-    private (RectTransform panel, Vector2 local) ToPanel(Vector2 position)
+    private float SpineInSpace => FromDisplay(new Vector2(SpineX, 0f)).x;
+
+    private Vector2 LocalIn(int panel, Vector2 position)
     {
         position = ToDisplay(position);
-        float height = Space.y;
-        if (position.x < SpineX)
-        {
-            var rect = leftPanel.rect;
-            return (leftPanel, new Vector2(rect.xMin + position.x, rect.yMin + position.y * rect.height / height));
-        }
-
-        var right = rightPanel.rect;
-        return (rightPanel, new Vector2(right.xMin + position.x - SpineX, right.yMin + position.y * right.height / height));
+        var rect = _panels[panel].rect;
+        float x = panel == 0 ? position.x : position.x - SpineX;
+        return new Vector2(rect.xMin + x, rect.yMin + position.y * rect.height / Space.y);
     }
 
     private static Color WithAlpha(Color color, float alpha)
