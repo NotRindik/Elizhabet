@@ -60,7 +60,7 @@ public static class LanguageSuggestions
                     runes = Cell(cells, 3),
                     category = ParseCategory(Cell(cells, 4)),
                     importance = ParseFloat(Cell(cells, 5), 1f),
-                    skillThreshold = (int)ParseFloat(Cell(cells, 6), 0f),
+                    skillThreshold = Math.Max(LanguageConcept.MinThreshold, (int)ParseFloat(Cell(cells, 6), 0f)),
                     description = Cell(cells, 7),
                     suggested = true
                 });

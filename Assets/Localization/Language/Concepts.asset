@@ -31,21 +31,21 @@ MonoBehaviour:
     runes: would
     category: 2
     importance: 0.3
-    skillThreshold: 30
+    skillThreshold: 40
     description: conditional particle
     suggested: 0
   - id: THIS
     runes: this
     category: 2
     importance: 0.5
-    skillThreshold: 20
+    skillThreshold: 30
     description: 
     suggested: 0
   - id: EVER
     runes: ever
     category: 2
     importance: 0.3
-    skillThreshold: 40
+    skillThreshold: 50
     description: particle in 'whoever'
     suggested: 0
   - id: READ
@@ -80,14 +80,14 @@ MonoBehaviour:
     runes: but
     category: 2
     importance: 0.3
-    skillThreshold: 10
+    skillThreshold: 20
     description: 
     suggested: 0
   - id: IF
     runes: if
     category: 2
     importance: 0.5
-    skillThreshold: 30
+    skillThreshold: 40
     description: 
     suggested: 0
   - id: EXACT
@@ -115,7 +115,7 @@ MonoBehaviour:
     runes: hmm
     category: 2
     importance: 0.1
-    skillThreshold: 0
+    skillThreshold: 10
     description: interjection
     suggested: 0
   - id: I
@@ -157,7 +157,7 @@ MonoBehaviour:
     runes: from
     category: 2
     importance: 0.3
-    skillThreshold: 20
+    skillThreshold: 30
     description: 
     suggested: 0
   - id: CAPSULE
@@ -171,7 +171,7 @@ MonoBehaviour:
     runes: and
     category: 2
     importance: 0.2
-    skillThreshold: 5
+    skillThreshold: 15
     description: 
     suggested: 0
   - id: WANT
@@ -199,7 +199,7 @@ MonoBehaviour:
     runes: that
     category: 2
     importance: 0.3
-    skillThreshold: 20
+    skillThreshold: 30
     description: conjunction; 'what' would be another concept
     suggested: 0
   - id: ALSO
@@ -227,7 +227,7 @@ MonoBehaviour:
     runes: therefore
     category: 2
     importance: 0.5
-    skillThreshold: 30
+    skillThreshold: 40
     description: 
     suggested: 0
   - id: LEAVE
@@ -241,7 +241,7 @@ MonoBehaviour:
     runes: so that
     category: 2
     importance: 0.5
-    skillThreshold: 30
+    skillThreshold: 40
     description: 
     suggested: 0
   - id: KNOW
@@ -255,7 +255,7 @@ MonoBehaviour:
     runes: not
     category: 2
     importance: 1.5
-    skillThreshold: 10
+    skillThreshold: 20
     description: negation flips the meaning
     suggested: 0
   - id: WORRY
@@ -276,28 +276,28 @@ MonoBehaviour:
     runes: no
     category: 2
     importance: 1
-    skillThreshold: 15
+    skillThreshold: 25
     description: '''is not here'''
     suggested: 0
   - id: IN
     runes: in
     category: 2
     importance: 0.3
-    skillThreshold: 5
+    skillThreshold: 15
     description: 
     suggested: 0
   - id: AFTER_ALL
     runes: after all
     category: 2
     importance: 0.3
-    skillThreshold: 40
+    skillThreshold: 50
     description: 
     suggested: 0
   - id: WHEN
     runes: when
     category: 2
     importance: 0.5
-    skillThreshold: 30
+    skillThreshold: 40
     description: 
     suggested: 0
   - id: RETURN
@@ -318,7 +318,7 @@ MonoBehaviour:
     runes: then
     category: 2
     importance: 0.2
-    skillThreshold: 30
+    skillThreshold: 40
     description: 
     suggested: 0
   - id: SURELY
@@ -339,7 +339,7 @@ MonoBehaviour:
     runes: just
     category: 2
     importance: 0.3
-    skillThreshold: 40
+    skillThreshold: 50
     description: 
     suggested: 0
   - id: SIT
@@ -395,7 +395,7 @@ MonoBehaviour:
     runes: yes
     category: 2
     importance: 1
-    skillThreshold: 10
+    skillThreshold: 20
     description: 
     suggested: 0
   - id: FOOD
@@ -416,7 +416,7 @@ MonoBehaviour:
     runes: so
     category: 2
     importance: 0.3
-    skillThreshold: 30
+    skillThreshold: 40
     description: '''that much'''
     suggested: 0
   - id: MUCH
@@ -430,7 +430,7 @@ MonoBehaviour:
     runes: will
     category: 2
     importance: 0.5
-    skillThreshold: 20
+    skillThreshold: 30
     description: 
     suggested: 0
   - id: ANYWAY
@@ -444,7 +444,7 @@ MonoBehaviour:
     runes: very
     category: 2
     importance: 0.5
-    skillThreshold: 20
+    skillThreshold: 30
     description: 
     suggested: 0
   - id: HOPE
@@ -472,7 +472,7 @@ MonoBehaviour:
     runes: with
     category: 2
     importance: 0.2
-    skillThreshold: 10
+    skillThreshold: 20
     description: 
     suggested: 0
   formTables:

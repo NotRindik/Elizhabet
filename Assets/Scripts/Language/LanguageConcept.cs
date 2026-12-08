@@ -13,6 +13,8 @@ public enum ConceptCategory
 [Serializable]
 public class LanguageConcept
 {
+    public const int MinThreshold = 10;
+
     [HorizontalGroup("Main", 0.3f), HideLabel]
     public string id;
 
@@ -25,8 +27,8 @@ public class LanguageConcept
     [Range(0.1f, 3f)]
     public float importance = 1f;
 
-    [ShowIf(nameof(IsBySkill)), Range(0, 100)]
-    public int skillThreshold;
+    [ShowIf(nameof(IsBySkill)), Range(MinThreshold, 100)]
+    public int skillThreshold = MinThreshold;
 
     [TextArea(1, 3)]
     public string description;

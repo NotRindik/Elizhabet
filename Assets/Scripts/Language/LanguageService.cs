@@ -48,7 +48,7 @@ public class LanguageService : MonoBehaviour
         var concept = FindConcept(id);
         if (concept == null) return false;
         if (knownConcepts.Contains(id)) return true;
-        return concept.category == ConceptCategory.BySkill && languageSkill >= concept.skillThreshold;
+        return concept.category == ConceptCategory.BySkill && languageSkill >= Math.Max(LanguageConcept.MinThreshold, concept.skillThreshold);
     }
 
     public bool KnowsWord(string concept, string word) => KnowsConcept(concept);
