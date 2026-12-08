@@ -82,7 +82,7 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
 
         bubble.Setup(isNarrator ? null : speaker.Character);
         bool plain = _lineTags != null && _lineTags.Has("plain");
-        bubble.SetGalactic(!isNarrator && !plain && speaker.Character && speaker.Character.language == CharacterLanguage.Galactic, DialogueLocalization.TextLocale(_lineTags));
+        bubble.SetGalactic(!plain && SpeaksGalactic(speaker, isNarrator), DialogueLocalization.TextLocale(_lineTags));
         _lineTags = null;
         _stack.SetPriority(bubble, PriorityOf(speaker));
         _current = bubble;
@@ -111,6 +111,13 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
     public void HideContinuePrompt()
     {
         if (_current) _current.HideContinuePrompt();
+    }
+
+    private static bool SpeaksGalactic(DialogueSpeaker speaker, bool isNarrator)
+    {
+        var character = speaker.Character;
+        if (!character || character.language != CharacterLanguage.Galactic) return false;
+        return !isNarrator || character.Matches(ConversationManager.NARRATOR_NAME);
     }
 
     private DialogueSpeaker FindSpeaker(string speakerName, bool isNarrator)
