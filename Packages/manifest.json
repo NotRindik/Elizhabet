@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "com.rin.dialoguesystem": "file:Z:/GitProjects/GitHub/VisualNovelAsset/VisualNovelOrDialogueSystemAsset/Packages/com.rin.dialoguesystem",
+    "com.rin.dialoguesystem": "https://github.com/NotRindik/VisualNovelAsset.git?path=Packages/com.rin.dialoguesystem#v1.3.0",
     "com.starasgames.tmpro-dynamic-data-cleaner": "https://github.com/STARasGAMES/tmpro-dynamic-data-cleaner.git#upm",
     "com.unity.2d.aseprite": "3.0.2",
     "com.unity.2d.pixel-perfect": "5.1.1",

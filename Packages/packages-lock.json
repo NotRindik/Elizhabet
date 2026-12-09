@@ -8,13 +8,14 @@
       "url": "https://packages.unity.com"
     },
     "com.rin.dialoguesystem": {
-      "version": "file:Z:/GitProjects/GitHub/VisualNovelAsset/VisualNovelOrDialogueSystemAsset/Packages/com.rin.dialoguesystem",
+      "version": "https://github.com/NotRindik/VisualNovelAsset.git?path=Packages/com.rin.dialoguesystem#v1.3.0",
       "depth": 0,
-      "source": "local",
+      "source": "git",
       "dependencies": {
         "com.unity.modules.uielements": "1.0.0",
         "com.unity.modules.jsonserialize": "1.0.0"
-      }
+      },
+      "hash": "24b362189061c9307b110bb1c526c3339a7b3fee"
     },
     "com.starasgames.tmpro-dynamic-data-cleaner": {
       "version": "https://github.com/STARasGAMES/tmpro-dynamic-data-cleaner.git#upm",
