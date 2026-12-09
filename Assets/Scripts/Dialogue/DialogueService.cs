@@ -151,6 +151,7 @@ public class DialogueService : MonoBehaviour, IGameService
             return false;
 
         View.Focus = focus;
+        if (focus) StopAmbientShowing(focus);
         _interrupted = false;
         _onCurrentEnd = onEnd;
         dialogueSystem.Say(dialogue);
