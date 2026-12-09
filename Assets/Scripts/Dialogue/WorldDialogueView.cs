@@ -8,6 +8,7 @@ using UnityEngine;
 public class WorldDialogueView : IDialogueView, ILineTagsView
 {
     private const string BubbleKey = "dialogue";
+    private const string AmbientKey = "dialogueAmbient";
 
     private readonly DialogueBubbleStack _stack;
     private readonly float _fadeIn;
@@ -142,7 +143,7 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
     private DialogueBubble Spawn(DialogueSpeaker speaker)
     {
         var element = WorldUIManager.Instance
-            .Spawn(BubbleKey, speaker.HeadAnchor)
+            .Spawn(_priority == DialogueBubblePriority.Ambient ? AmbientKey : BubbleKey, speaker.HeadAnchor)
             .FadeIn(_fadeIn)
             .FromBelow(20f)
             .MoveUp(20f)
