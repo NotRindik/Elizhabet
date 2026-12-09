@@ -11,6 +11,8 @@ public class TutorialManager : MonoBehaviour
 
     [SerializeField] private float fadeIn = 0.3f;
     [SerializeField] private float fadeOut = 0.3f;
+    [SerializeField] private float lookDistance = 1500f;
+    [SerializeField] private float lookMinTime = 2.5f;
 
     private Coroutine _currentRoutine;
     private string _currentTutorial;
@@ -22,9 +24,10 @@ public class TutorialManager : MonoBehaviour
     public GameObject Musorka;
     public ItemContainer container;
 
-    public CinemachineVirtualCamera tipCam, LustraCam;
+    public CinemachineVirtualCamera LustraCam;
+    public Lever throwLever;
 
-    public bool isLustraDeth,isShownTip;
+    public bool isLustraDeth;
 
     public void SetLustraState(bool isLustra)
     {
@@ -84,19 +87,6 @@ public class TutorialManager : MonoBehaviour
 
     private IEnumerator Lustra()
     {
-        if (!isLustraDeth)
-        {
-            if (isShownTip == false)
-            {
-                isShownTip = true;
-                tipCam.Priority = 20;
-
-                yield return new WaitForSeconds(4);
-
-                tipCam.Priority = 0;
-            }
-        }
-
         LustraCam.Priority = 20;
 
         yield return new WaitForSeconds(1);
@@ -170,11 +160,11 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator ThrowTuttorial()
     {
         Transform player = ContextManager.Instance.player.transform;
-        var throwC = ContextManager.Instance.player.GetControllerComponent<ItemThrowComponent>();
+        if (!throwLever) Debug.LogWarning("[TutorialManager] throwLever не назначен, подсказка броска не уберётся сама");
         yield return ShowStage(
             InputDevices.UsingGamepad ? "<color=yellow>LT + X </color>для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
             player,
-            () => throwC.chargingTime >= throwC.timeToMax/1.1f);
+            () => throwLever && throwLever.Used);
 
         _currentRoutine = null;
     }
@@ -188,8 +178,8 @@ public class TutorialManager : MonoBehaviour
             player,
             () => InputAction.Player.Move.ReadValue<Vector2>() != Vector2.zero);
 
-        const float mouseThreshold = 300f;
         float mouseMoved = 0f;
+        float lookStart = Time.unscaledTime;
 
         yield return ShowStage(
             InputDevices.UsingGamepad ? "<color=yellow>Правый стик</color> для осмотра" : "Поворачивайте мышь для осмотра",
@@ -198,7 +188,7 @@ public class TutorialManager : MonoBehaviour
             {
                 mouseMoved += Mouse.current != null ? Mouse.current.delta.ReadValue().magnitude : 0f;
                 mouseMoved += GamepadAim.RightStick.magnitude * 1500f * Time.unscaledDeltaTime;
-                return mouseMoved >= mouseThreshold;
+                return mouseMoved >= lookDistance && Time.unscaledTime - lookStart >= lookMinTime;
             });
 
         _currentRoutine = null;
