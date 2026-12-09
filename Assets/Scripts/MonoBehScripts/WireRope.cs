@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[ExecuteAlways]
 public class WireRope : MonoBehaviour
 {
     [Header("Anchors")]
@@ -52,32 +51,30 @@ public class WireRope : MonoBehaviour
         }
     }
 
-    private void OnEnable()
+    private void Start()
     {
         Build();
     }
 
+    private void OnEnable()
+    {
+        if (_root) _root.gameObject.SetActive(true);
+    }
+
     private void OnDisable()
     {
-        if (_root) DestroyImmediate(_root.gameObject);
+        if (_root) _root.gameObject.SetActive(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (_root) Destroy(_root.gameObject);
         _root = null;
         _links.Clear();
     }
 
-    private void OnValidate()
+    private int InitPoints()
     {
-        if (!isActiveAndEnabled) return;
-#if UNITY_EDITOR
-        UnityEditor.EditorApplication.delayCall += () =>
-        {
-            if (this && isActiveAndEnabled) Build();
-        };
-#endif
-    }
-
-    public void Build()
-    {
-        if (!start) return;
         _segment = SegmentLength;
         Vector2 a = start.position;
         Vector2 b = end ? (Vector2)end.position : a + Vector2.down * _segment * 8f;
@@ -91,14 +88,22 @@ public class WireRope : MonoBehaviour
             _pos.Add(p);
             _prev.Add(p);
         }
+        return count;
+    }
 
-        if (_root) DestroyImmediate(_root.gameObject);
+    public void Build()
+    {
+        if (!start || !Application.isPlaying) return;
+        int count = InitPoints();
+
+        if (_root) Destroy(_root.gameObject);
         _links.Clear();
-        var go = new GameObject("WireLinks") { hideFlags = HideFlags.HideAndDontSave };
+        var go = new GameObject(name + "_Links");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
         _root = go.transform;
         for (int i = 0; i < count; i++)
         {
-            var link = new GameObject("Link") { hideFlags = HideFlags.HideAndDontSave };
+            var link = new GameObject("Link");
             link.transform.SetParent(_root, false);
             var sr = link.AddComponent<SpriteRenderer>();
             if (material) sr.sharedMaterial = material;
@@ -115,10 +120,9 @@ public class WireRope : MonoBehaviour
 
     private void Update()
     {
-        if (_pos.Count == 0) return;
-        float dt = Application.isPlaying ? Mathf.Min(Time.deltaTime, 1f / 30f) : 1f / 60f;
-        float t = Application.isPlaying ? Time.time : 0f;
-        Step(dt, t);
+        if (!_root || _pos.Count == 0) return;
+        float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
+        Step(dt, Time.time);
         Render();
     }
 
@@ -258,6 +262,15 @@ public class WireRope : MonoBehaviour
             if (d > radius) continue;
             _prev[i] -= velocity * (dt * (1f - d / radius));
         }
+    }
+
+    private void OnDrawGizmos()
+    {
+        if (!start || Application.isPlaying) return;
+        InitPoints();
+        for (int i = 0; i < iterations * 4; i++) Step(1f / 60f, 0f);
+        Gizmos.color = new Color(0.9f, 0.6f, 0.2f);
+        for (int i = 0; i < _pos.Count - 1; i++) Gizmos.DrawLine(_pos[i], _pos[i + 1]);
     }
 
     private void OnDrawGizmosSelected()
