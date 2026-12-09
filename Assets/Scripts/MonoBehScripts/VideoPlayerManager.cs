@@ -39,10 +39,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
 
         EndHandle = c =>
         {
-            RenderTexture.active = videoTexture;
-            GL.Clear(true, true, Color.clear);
-            RenderTexture.active = null;
-
+            Fill(Color.clear);
             onEnd.Invoke();
         };
     }
@@ -54,6 +51,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
             name = $"{gameObject.name}_VideoRT"
         };
         videoTexture.Create();
+        Fill(Color.clear);
 
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = videoTexture;
@@ -89,8 +87,17 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         }
     }
 
+    private void Fill(Color color)
+    {
+        var prev = RenderTexture.active;
+        RenderTexture.active = videoTexture;
+        GL.Clear(true, true, color);
+        RenderTexture.active = prev;
+    }
+
     private void Play()
     {
+        Fill(Color.black);
         player.time = 0;
         player.Play();
         onStart.Invoke();
