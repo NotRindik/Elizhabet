@@ -1803,6 +1803,160 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: InventorySet_77
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 510
+        width: 112
+        height: 129
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3e8065897712794681d37e290a2d3da
+      internalID: 2141543933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_78
+      rect:
+        serializedVersion: 2
+        x: 246
+        y: 510
+        width: 110
+        height: 129
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 89b1f0d9c08888d48a16b5cb62de813a
+      internalID: -1001896902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_79
+      rect:
+        serializedVersion: 2
+        x: 496
+        y: 608
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 6, y: 6, z: 6, w: 6}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7feb3aa4abdf74941987001564e04ef7
+      internalID: -2041693766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_80
+      rect:
+        serializedVersion: 2
+        x: 346
+        y: 512
+        width: 20
+        height: 127
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 4, y: 47, z: 7, w: 43}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1916c14f8d2e1646b5e9b636bdde611
+      internalID: -178914780
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_81
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 173
+        width: 16
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0e125c4d44b55744da49c98ca3854ebd
+      internalID: 168244639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_82
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 100
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 3, y: 3, z: 3, w: 3}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04da017ce9204a440af17f83e6cb4222
+      internalID: 1543101888
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: InventorySet_83
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 101
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 2, y: 2, z: 2, w: 2}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: efd016f8589ca4f44a1f60e24dcf29e5
+      internalID: -782125165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -1892,7 +2046,14 @@ TextureImporter:
       InventorySet_74: 1771778206
       InventorySet_75: 1581546023
       InventorySet_76: 128287151
+      InventorySet_77: 2141543933
+      InventorySet_78: -1001896902
+      InventorySet_79: -2041693766
       InventorySet_8: -1491435978
+      InventorySet_80: -178914780
+      InventorySet_81: 168244639
+      InventorySet_82: 1543101888
+      InventorySet_83: -782125165
       InventorySet_9: -1874834270
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0

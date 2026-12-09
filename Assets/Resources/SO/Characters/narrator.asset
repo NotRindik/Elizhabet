@@ -21,3 +21,4 @@ MonoBehaviour:
   nameFontScale: 1
   dialogueFontScale: 1
   voice: {fileID: 0}
+  language: 1
