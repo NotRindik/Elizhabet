@@ -18,6 +18,8 @@ public class Carryable : MonoBehaviour
 
     [Header("Interact")]
     public float handlePadding = 0.1f;
+    public Material outlineMaterial;
+    public SpriteRenderer outlineRenderer;
 
     [Header("Impact")]
     public LayerMask damageMask;
@@ -31,6 +33,8 @@ public class Carryable : MonoBehaviour
     private Collider2D _collider;
     private AbstractEntity _entity;
     private RigidbodyType2D _bodyType;
+    private RigidbodyInterpolation2D _interpolation;
+    private OutLine _outline;
     private CollisionDetectionMode2D _detection;
     private Collider2D[] _carrierColliders = { };
     private AbstractEntity _thrower;
@@ -73,6 +77,14 @@ public class Carryable : MonoBehaviour
         box.size = new Vector2(Mathf.Abs(local.x), Mathf.Abs(local.y)) + Vector2.one * handlePadding;
         box.offset = transform.InverseTransformPoint(_collider.bounds.center);
         go.AddComponent<CarryHandle>().target = this;
+
+        if (!outlineRenderer) outlineRenderer = GetComponentInChildren<SpriteRenderer>();
+        if (!outlineMaterial) outlineMaterial = Resources.Load<Material>("Shaders/Material/OutLineMaterial");
+        if (!outlineRenderer || !outlineMaterial) return;
+        go.SetActive(false);
+        _outline = go.AddComponent<OutLine>();
+        _outline.Setup(outlineRenderer, outlineMaterial);
+        go.SetActive(true);
     }
 
     public bool CanBeTaken(AbstractEntity by)
@@ -89,7 +101,10 @@ public class Carryable : MonoBehaviour
         _thrower = null;
         _bodyType = _body.bodyType;
         _detection = _body.collisionDetectionMode;
+        _interpolation = _body.interpolation;
+        _body.interpolation = RigidbodyInterpolation2D.None;
         _body.bodyType = RigidbodyType2D.Kinematic;
+        if (_outline) _outline.Disable();
         _body.linearVelocity = Vector2.zero;
         _body.angularVelocity = 0f;
         _body.rotation = 0f;
@@ -108,6 +123,7 @@ public class Carryable : MonoBehaviour
     {
         IsHeld = false;
         _body.bodyType = _bodyType;
+        _body.interpolation = _interpolation;
         _body.collisionDetectionMode = thrower ? CollisionDetectionMode2D.Continuous : _detection;
         _body.linearVelocity = velocity;
         _body.angularVelocity = angularVelocity;
