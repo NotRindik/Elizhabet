@@ -31,6 +31,7 @@ public class WireRope : MonoBehaviour
     [Min(1)] public int iterations = 16;
     public float wind = 0.15f;
     public float windSpeed = 0.7f;
+    public float windDirection = 0f;
 
     [Header("Break")]
     [Range(0f, 1f)] public float defaultBreak = 0.6f;
@@ -148,7 +149,7 @@ public class WireRope : MonoBehaviour
     private void Step(float dt, float time)
     {
         int last = _pos.Count - 1;
-        var g = new Vector2(Mathf.Sin(time * windSpeed) * wind, -gravity) * (dt * dt);
+        var g = new Vector2(windDirection + Mathf.Sin(time * windSpeed) * wind, -gravity) * (dt * dt);
         for (int i = 0; i <= last; i++)
         {
             var p = _pos[i];
