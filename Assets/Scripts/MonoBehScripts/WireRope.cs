@@ -90,7 +90,9 @@ public class WireRope : MonoBehaviour
         _segment = SegmentLength;
         Vector2 a = start.position;
         Vector2 b = end ? (Vector2)end.position : a + Vector2.down * _segment * 8f;
-        int count = Mathf.Max(2, Mathf.CeilToInt(Vector2.Distance(a, b) * slack / _segment));
+        float length = Vector2.Distance(a, b) * slack;
+        int count = Mathf.Max(2, Mathf.RoundToInt(length / _segment));
+        if (end) _segment = length / count;
 
         _pos.Clear();
         _prev.Clear();
@@ -271,7 +273,9 @@ public class WireRope : MonoBehaviour
         return body;
     }
 
-    public void Break() => BreakLink(Mathf.Clamp(Mathf.RoundToInt(defaultBreak * (LinkCount - 1)), 1, LinkCount - 2));
+    public void Break() => BreakFraction(defaultBreak);
+
+    public void BreakFraction(float t) => BreakLink(Mathf.Clamp(Mathf.RoundToInt(t * (LinkCount - 1)), 1, LinkCount - 2));
 
     public void BreakAt(Vector2 worldPoint)
     {
