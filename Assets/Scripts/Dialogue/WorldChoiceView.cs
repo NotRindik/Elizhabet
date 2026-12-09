@@ -5,14 +5,14 @@ using UnityEngine;
 
 public class WorldChoiceView : IChoiceView
 {
-    private const string BubbleKey = "dialogueBubble";
+    private const string ChoiceKey = "dialogueChoice";
 
     private readonly DialogueBubbleStack _stack;
     private readonly float _fadeIn;
     private readonly float _fadeOut;
-    private readonly List<DialogueBubble> _options = new();
 
-    private DialogueBubble _title;
+    private DialogueBubble _panel;
+    private DialogueChoiceList _list;
     private Action<int> _onSelected;
     private int _selected;
     private int _openFrame;
@@ -41,21 +41,20 @@ public class WorldChoiceView : IChoiceView
             return;
         }
 
+        _panel = Spawn(player);
+        _list = _panel.GetComponent<DialogueChoiceList>();
+        if (!_list)
+        {
+            Debug.LogWarning("[Dialogue] Choice: на префабе выбора нет DialogueChoiceList, выбран первый");
+            Close();
+            onSelected(0);
+            return;
+        }
+
         Opened?.Invoke(player);
 
-        for (int i = 0; i < options.Count; i++)
-        {
-            var bubble = Spawn(player, DialogueBubblePriority.Choice, options.Count - 1 - i);
-            bubble.ShowInstant(options[i], player.Character);
-            _options.Add(bubble);
-        }
-
-        if (!string.IsNullOrEmpty(title))
-        {
-            _title = Spawn(player, DialogueBubblePriority.Choice, options.Count);
-            _title.ShowInstant(title, null);
-            _title.SetSelected(false);
-        }
+        _panel.ShowInstant(title ?? string.Empty, null);
+        _list.SetOptions(options);
 
         _onSelected = onSelected;
         _openFrame = Time.frameCount;
@@ -65,7 +64,7 @@ public class WorldChoiceView : IChoiceView
     public void Move(int direction)
     {
         if (!IsOpen) return;
-        Select((_selected + direction + _options.Count) % _options.Count);
+        Select((_selected + direction + _list.Count) % _list.Count);
     }
 
     public void Confirm()
@@ -91,48 +90,40 @@ public class WorldChoiceView : IChoiceView
 
     public void Close()
     {
-        foreach (var bubble in _options)
-            HideBubble(bubble);
-        HideBubble(_title);
+        if (_panel && _panel.isActiveAndEnabled)
+        {
+            _stack.Remove(_panel);
+            _panel.Element.Hide(_fadeOut);
+        }
 
-        _options.Clear();
-        _title = null;
+        _panel = null;
+        _list = null;
         _onSelected = null;
     }
 
     private void Select(int index)
     {
         _selected = index;
-        for (int i = 0; i < _options.Count; i++)
-            if (_options[i]) _options[i].SetSelected(i == index);
+        _list.Select(index);
     }
 
     private int IndexAt(Vector2 screenPosition)
     {
         var camera = ContextManager.Instance ? ContextManager.Instance.mainCamera : null;
-        if (!camera) return -1;
+        if (!camera || !_panel) return -1;
 
-        for (int i = 0; i < _options.Count; i++)
-        {
-            var bubble = _options[i];
-            if (!bubble) continue;
+        var canvas = _panel.GetComponent<WorldUITracker>()._canvasRect;
+        if (!canvas) return -1;
 
-            var canvas = bubble.GetComponent<WorldUITracker>()._canvasRect;
-            if (!canvas) continue;
-
-            Vector2 viewport = camera.ScreenToViewportPoint(screenPosition);
-            var point = new Vector2((viewport.x - 0.5f) * canvas.sizeDelta.x, (viewport.y - 0.5f) * canvas.sizeDelta.y);
-            if (bubble.VisualCanvasRect.Contains(point))
-                return i;
-        }
-
-        return -1;
+        Vector2 viewport = camera.ScreenToViewportPoint(screenPosition);
+        var point = new Vector2((viewport.x - 0.5f) * canvas.sizeDelta.x, (viewport.y - 0.5f) * canvas.sizeDelta.y);
+        return _list.IndexAt(point, canvas);
     }
 
-    private DialogueBubble Spawn(DialogueSpeaker anchor, DialogueBubblePriority priority, int order)
+    private DialogueBubble Spawn(DialogueSpeaker anchor)
     {
         var element = WorldUIManager.Instance
-            .Spawn(BubbleKey, anchor.HeadAnchor)
+            .Spawn(ChoiceKey, anchor.HeadAnchor)
             .FadeIn(_fadeIn)
             .FromBelow(20f)
             .MoveUp(20f)
@@ -142,15 +133,7 @@ public class WorldChoiceView : IChoiceView
         element.SetTarget(anchor.HeadAnchor, anchor.AnchorOffset);
 
         var bubble = element.GetComponent<DialogueBubble>();
-        _stack.Add(bubble, priority, order);
+        _stack.Add(bubble, DialogueBubblePriority.Choice);
         return bubble;
-    }
-
-    private void HideBubble(DialogueBubble bubble)
-    {
-        if (!bubble || !bubble.isActiveAndEnabled) return;
-
-        _stack.Remove(bubble);
-        bubble.Element.Hide(_fadeOut);
     }
 }

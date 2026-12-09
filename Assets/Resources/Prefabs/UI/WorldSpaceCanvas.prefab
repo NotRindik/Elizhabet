@@ -127,7 +127,7 @@ MonoBehaviour:
   - key: image
     prefab: {fileID: 5098854548759264516, guid: 203d9e5e76154924ca659b12fccfac5a, type: 3}
     prewarmCount: 3
-  - key: dialogueBubble
+  - key: dialogueChoice
     prefab: {fileID: 5914292867259063815, guid: d0c1b6ece39cfe2449e20b24fb9140f6, type: 3}
     prewarmCount: 3
 --- !u!114 &3743717962138092047

@@ -94,6 +94,7 @@ public class DialogueBubble : MonoBehaviour
     }
 
     public WorldUIElement Element => _element;
+    public float ExtraHeight { get; set; }
     public bool IsBuilding => _architect != null && _architect.isBuilding;
     public bool CanFocus => _galactic && !IsBuilding && Language;
 
@@ -113,7 +114,7 @@ public class DialogueBubble : MonoBehaviour
         {
             var size = Vector2.Scale(_rect.rect.size, _rect.localScale);
             var min = _rect.anchoredPosition - Vector2.Scale(size, _rect.pivot);
-            return new Rect(min, size);
+            return new Rect(min.x, min.y, size.x, size.y + ExtraHeight);
         }
     }
 
