@@ -34,6 +34,7 @@ public class WireRope : MonoBehaviour
 
     [Header("Break")]
     [Range(0f, 1f)] public float defaultBreak = 0.6f;
+    [Min(0)] public int minInsulation = 2;
 
     private static readonly int MainTex = Shader.PropertyToID("_MainTex");
 
@@ -256,7 +257,24 @@ public class WireRope : MonoBehaviour
             _sprites[tip] = tornWires;
             _flip[tip] = hangsDown;
         }
-        if (next >= 0 && next < LinkCount && sleeve && _sprites[next] == body)
+        if (next < 0 || next >= LinkCount) return;
+
+        int dir = next > tip ? 1 : -1;
+        int bodies = 0;
+        for (int i = next; i >= 0 && i < LinkCount && (_sprites[i] == body || _sprites[i] == sleeve); i += dir)
+            if (_sprites[i] == body) bodies++;
+
+        if (bodies < minInsulation && bareWires)
+        {
+            for (int i = next; i >= 0 && i < LinkCount && (_sprites[i] == body || _sprites[i] == sleeve); i += dir)
+            {
+                _sprites[i] = bareWires;
+                _flip[i] = false;
+            }
+            return;
+        }
+
+        if (sleeve && _sprites[next] == body)
         {
             _sprites[next] = sleeve;
             _flip[next] = hangsDown;
