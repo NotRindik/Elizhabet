@@ -30,6 +30,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
 
     private VideoPlayer.EventHandler EndHandle;
     private VideoPlayer.EventHandler StartHandle;
+    private bool _holding;
 
     private void Awake()
     {
@@ -42,6 +43,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
             Fill(Color.clear);
             onEnd.Invoke();
         };
+        StartHandle = c => ReleaseTransition();
     }
 
     private void CreateVideoTexture()
@@ -95,8 +97,20 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         RenderTexture.active = prev;
     }
 
+    private void ReleaseTransition()
+    {
+        if (!_holding) return;
+        _holding = false;
+        if (TransitionEffect.Instance) TransitionEffect.Instance.Release();
+    }
+
     private void Play()
     {
+        if (!_holding && TransitionEffect.Instance)
+        {
+            _holding = true;
+            TransitionEffect.Instance.Hold();
+        }
         Fill(Color.black);
         player.time = 0;
         player.Play();
@@ -107,6 +121,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
     {
         player.loopPointReached -= EndHandle;
         player.started -= StartHandle;
+        ReleaseTransition();
     }
 
     private void OnDestroy()
