@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+[ExecuteAlways]
+[RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
 public class WireRope : MonoBehaviour
 {
     [Header("Anchors")]
@@ -33,14 +35,25 @@ public class WireRope : MonoBehaviour
     [Header("Break")]
     [Range(0f, 1f)] public float defaultBreak = 0.6f;
 
+    private static readonly int MainTex = Shader.PropertyToID("_MainTex");
+
     private readonly List<Vector2> _pos = new();
     private readonly List<Vector2> _prev = new();
-    private readonly List<SpriteRenderer> _links = new();
+    private readonly List<Sprite> _sprites = new();
+    private readonly List<bool> _flip = new();
+    private readonly List<Vector3> _verts = new();
+    private readonly List<Vector2> _uvs = new();
+    private readonly List<Color32> _colors = new();
+    private readonly List<int> _tris = new();
     private float _segment;
     private int _broken = -1;
-    private Transform _root;
+    private Mesh _mesh;
+    private MeshRenderer _renderer;
+    private MaterialPropertyBlock _block;
 
     public bool IsBroken => _broken >= 0;
+
+    private int LinkCount => _sprites.Count;
 
     private float SegmentLength
     {
@@ -51,30 +64,29 @@ public class WireRope : MonoBehaviour
         }
     }
 
-    private void Start()
-    {
-        Build();
-    }
-
     private void OnEnable()
     {
-        if (_root) _root.gameObject.SetActive(true);
+        _renderer = GetComponent<MeshRenderer>();
+        if (!_mesh)
+        {
+            _mesh = new Mesh { name = "Wire", hideFlags = HideFlags.DontSave };
+            _mesh.MarkDynamic();
+        }
+        GetComponent<MeshFilter>().sharedMesh = _mesh;
+        Build();
     }
 
     private void OnDisable()
     {
-        if (_root) _root.gameObject.SetActive(false);
+        if (!_mesh) return;
+        if (Application.isPlaying) Destroy(_mesh);
+        else DestroyImmediate(_mesh);
+        _mesh = null;
     }
 
-    private void OnDestroy()
+    public void Build()
     {
-        if (_root) Destroy(_root.gameObject);
-        _root = null;
-        _links.Clear();
-    }
-
-    private int InitPoints()
-    {
+        if (!start || !_mesh) return;
         _segment = SegmentLength;
         Vector2 a = start.position;
         Vector2 b = end ? (Vector2)end.position : a + Vector2.down * _segment * 8f;
@@ -88,41 +100,45 @@ public class WireRope : MonoBehaviour
             _pos.Add(p);
             _prev.Add(p);
         }
-        return count;
-    }
 
-    public void Build()
-    {
-        if (!start || !Application.isPlaying) return;
-        int count = InitPoints();
-
-        if (_root) Destroy(_root.gameObject);
-        _links.Clear();
-        var go = new GameObject(name + "_Links");
-        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
-        _root = go.transform;
+        _sprites.Clear();
+        _flip.Clear();
         for (int i = 0; i < count; i++)
         {
-            var link = new GameObject("Link");
-            link.transform.SetParent(_root, false);
-            var sr = link.AddComponent<SpriteRenderer>();
-            if (material) sr.sharedMaterial = material;
-            sr.sortingLayerName = sortingLayer;
-            sr.sortingOrder = sortingOrder;
-            _links.Add(sr);
+            _sprites.Add(null);
+            _flip.Add(false);
         }
 
         if (_broken >= count - 1) _broken = -1;
-        for (int i = 0; i < iterations * 4; i++) Step(1f / 60f, 0f);
+        ApplyRenderer();
         AssignSprites();
+        for (int i = 0; i < iterations * 4; i++) Step(1f / 60f, 0f);
         Render();
+    }
+
+    private void ApplyRenderer()
+    {
+        if (material) _renderer.sharedMaterial = material;
+        _renderer.sortingLayerName = sortingLayer;
+        _renderer.sortingOrder = sortingOrder;
+        var tex = body ? body.texture : mount ? mount.texture : null;
+        if (!tex) return;
+        _block ??= new MaterialPropertyBlock();
+        _renderer.GetPropertyBlock(_block);
+        _block.SetTexture(MainTex, tex);
+        _renderer.SetPropertyBlock(_block);
     }
 
     private void Update()
     {
-        if (!_root || _pos.Count == 0) return;
-        float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
-        Step(dt, Time.time);
+        if (!start || !_mesh) return;
+        if (!Application.isPlaying)
+        {
+            Build();
+            return;
+        }
+        if (_pos.Count == 0) return;
+        Step(Mathf.Min(Time.deltaTime, 1f / 30f), Time.time);
         Render();
     }
 
@@ -168,52 +184,80 @@ public class WireRope : MonoBehaviour
 
     private void Render()
     {
-        if (!_root) return;
-        for (int i = 0; i < _links.Count; i++)
+        _verts.Clear();
+        _uvs.Clear();
+        _colors.Clear();
+        _tris.Clear();
+        var white = new Color32(255, 255, 255, 255);
+        for (int i = 0; i < LinkCount; i++)
         {
-            var sr = _links[i];
-            if (!sr.enabled) continue;
+            var sprite = _sprites[i];
+            if (!sprite || i == _broken) continue;
             var a = _pos[i];
             var b = _pos[i + 1];
             var up = a - b;
             float len = up.magnitude;
-            if (len < 1e-5f) up = Vector2.up;
-            var t = sr.transform;
-            t.position = new Vector3((a.x + b.x) * 0.5f, (a.y + b.y) * 0.5f, transform.position.z);
-            t.rotation = Quaternion.FromToRotation(Vector3.up, up);
-            float h = sr.sprite ? sr.sprite.rect.height / sr.sprite.pixelsPerUnit : _segment;
-            t.localScale = new Vector3(1f, (len + overlap) / h, 1f);
+            up = len < 1e-5f ? Vector2.up : up / len;
+            var right = new Vector2(up.y, -up.x);
+            var mid = (a + b) * 0.5f;
+            float half = (len + overlap) * 0.5f;
+            float w = sprite.rect.width / sprite.pixelsPerUnit * 0.5f;
+
+            var tex = sprite.texture;
+            var r = sprite.textureRect;
+            float u0 = r.xMin / tex.width, u1 = r.xMax / tex.width;
+            float v0 = r.yMin / tex.height, v1 = r.yMax / tex.height;
+            if (_flip[i]) (v0, v1) = (v1, v0);
+
+            int s = _verts.Count;
+            _verts.Add(Local(mid - right * w - up * half));
+            _verts.Add(Local(mid + right * w - up * half));
+            _verts.Add(Local(mid + right * w + up * half));
+            _verts.Add(Local(mid - right * w + up * half));
+            _uvs.Add(new Vector2(u0, v0));
+            _uvs.Add(new Vector2(u1, v0));
+            _uvs.Add(new Vector2(u1, v1));
+            _uvs.Add(new Vector2(u0, v1));
+            for (int c = 0; c < 4; c++) _colors.Add(white);
+            _tris.Add(s); _tris.Add(s + 2); _tris.Add(s + 1);
+            _tris.Add(s); _tris.Add(s + 3); _tris.Add(s + 2);
         }
+
+        _mesh.Clear();
+        _mesh.SetVertices(_verts);
+        _mesh.SetUVs(0, _uvs);
+        _mesh.SetColors(_colors);
+        _mesh.SetTriangles(_tris, 0);
+        _mesh.RecalculateBounds();
     }
+
+    private Vector3 Local(Vector2 world) => transform.InverseTransformPoint(new Vector3(world.x, world.y, transform.position.z));
 
     private void AssignSprites()
     {
-        int n = _links.Count;
+        int n = LinkCount;
         for (int i = 0; i < n; i++)
         {
-            var sr = _links[i];
-            sr.enabled = true;
-            sr.flipY = false;
-            sr.sprite = SpriteFor(i, n);
+            _flip[i] = false;
+            _sprites[i] = SpriteFor(i, n);
         }
 
         if (!IsBroken) return;
-        _links[_broken].enabled = false;
         SetTorn(_broken - 1, _broken - 2, true);
         SetTorn(_broken + 1, _broken + 2, false);
     }
 
     private void SetTorn(int tip, int next, bool hangsDown)
     {
-        if (tip >= 0 && tip < _links.Count && tornWires)
+        if (tip >= 0 && tip < LinkCount && tornWires)
         {
-            _links[tip].sprite = tornWires;
-            _links[tip].flipY = hangsDown;
+            _sprites[tip] = tornWires;
+            _flip[tip] = hangsDown;
         }
-        if (next >= 0 && next < _links.Count && sleeve && _links[next].sprite == body)
+        if (next >= 0 && next < LinkCount && sleeve && _sprites[next] == body)
         {
-            _links[next].sprite = sleeve;
-            _links[next].flipY = hangsDown;
+            _sprites[next] = sleeve;
+            _flip[next] = hangsDown;
         }
     }
 
@@ -227,13 +271,13 @@ public class WireRope : MonoBehaviour
         return body;
     }
 
-    public void Break() => BreakLink(Mathf.Clamp(Mathf.RoundToInt(defaultBreak * (_links.Count - 1)), 1, _links.Count - 2));
+    public void Break() => BreakLink(Mathf.Clamp(Mathf.RoundToInt(defaultBreak * (LinkCount - 1)), 1, LinkCount - 2));
 
     public void BreakAt(Vector2 worldPoint)
     {
         int best = 1;
         float bestD = float.MaxValue;
-        for (int i = 1; i < _links.Count - 1; i++)
+        for (int i = 1; i < LinkCount - 1; i++)
         {
             float d = ((_pos[i] + _pos[i + 1]) * 0.5f - worldPoint).sqrMagnitude;
             if (d < bestD)
@@ -247,7 +291,7 @@ public class WireRope : MonoBehaviour
 
     public void BreakLink(int index)
     {
-        if (IsBroken || index < 1 || index >= _links.Count - 1) return;
+        if (IsBroken || index < 1 || index >= LinkCount - 1) return;
         _broken = index;
         AssignSprites();
         Kick(_pos[index], Vector2.down * 2f, 1f);
@@ -262,15 +306,6 @@ public class WireRope : MonoBehaviour
             if (d > radius) continue;
             _prev[i] -= velocity * (dt * (1f - d / radius));
         }
-    }
-
-    private void OnDrawGizmos()
-    {
-        if (!start || Application.isPlaying) return;
-        InitPoints();
-        for (int i = 0; i < iterations * 4; i++) Step(1f / 60f, 0f);
-        Gizmos.color = new Color(0.9f, 0.6f, 0.2f);
-        for (int i = 0; i < _pos.Count - 1; i++) Gizmos.DrawLine(_pos[i], _pos[i + 1]);
     }
 
     private void OnDrawGizmosSelected()
