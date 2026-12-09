@@ -77,6 +77,7 @@ public class AddItems : Interaction,IProvidesItems
 
         foreach (var item in items)
         {
+            if (!item) continue;
             var inst = Object.Instantiate(item,interactor.transform.position,Quaternion.identity);
             inv.SetItem(inst);
         }
@@ -250,7 +251,7 @@ public class InventoryHasFreeSpace : InteractionCondition
             return true;
 
         foreach (var item in provider.GetItems())
-            if (!inv.CanAcceptItem(item))
+            if (item && !inv.CanAcceptItem(item))
                 return false;
 
         return true;
