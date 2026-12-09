@@ -519,5 +519,22 @@ public class DialogueBubble : MonoBehaviour
         SetStackOffset(0f);
         if (visual) visual.localScale = Vector3.one;
         if (_prompt) _prompt.anchoredPosition = _promptBase;
+        ResetLabel();
+    }
+
+    private void ResetLabel()
+    {
+        if (!label || !_defaultFont) return;
+        label.font = _defaultFont;
+        label.color = _defaultColor;
+        label.fontSize = _defaultFontSize;
+        label.alpha = 1f;
+        label.maxVisibleCharacters = int.MaxValue;
+        _galactic = false;
+        _character = null;
+        _nameConcept = null;
+        if (nameLabel) nameLabel.gameObject.SetActive(false);
+        SetPortrait(null);
+        HideContinuePrompt();
     }
 }

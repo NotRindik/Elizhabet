@@ -17,7 +17,7 @@ public class WorldMessage : MonoBehaviour
         
         if (_tip) _tip.Kill();
         _tip = WorldUIManager.Instance
-            .Spawn("dialogue", target,text) 
+            .Spawn("dialogueAmbient", target, text) 
             .FadeIn(fadeIn)
             .Delay(0.2f)
             .MoveUp(-40)
