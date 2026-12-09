@@ -43,6 +43,7 @@ public class Carryable : MonoBehaviour
     private Vector2 _lastVelocity;
     private readonly HashSet<AbstractEntity> _hitThisFlight = new();
     private readonly List<Collider2D> _overlaps = new();
+    private readonly List<RaycastHit2D> _hits = new();
     private ContactFilter2D _damageFilter;
 
     public Vector2 GrabbedFrom { get; private set; }
@@ -78,12 +79,14 @@ public class Carryable : MonoBehaviour
         box.offset = transform.InverseTransformPoint(_collider.bounds.center);
         go.AddComponent<CarryHandle>().target = this;
 
+        var source = GetComponent<OutLine>();
         if (!outlineRenderer) outlineRenderer = GetComponentInChildren<SpriteRenderer>();
         if (!outlineMaterial) outlineMaterial = Resources.Load<Material>("Shaders/Material/OutLineMaterial");
-        if (!outlineRenderer || !outlineMaterial) return;
+        if (!source && (!outlineRenderer || !outlineMaterial)) return;
         go.SetActive(false);
         _outline = go.AddComponent<OutLine>();
-        _outline.Setup(outlineRenderer, outlineMaterial);
+        if (source) _outline.CopyFrom(source);
+        else _outline.Setup(outlineRenderer, outlineMaterial);
         go.SetActive(true);
     }
 
@@ -164,7 +167,13 @@ public class Carryable : MonoBehaviour
     {
         if (blockMask.value == 0) return false;
         var size = HalfSize * 1.9f;
-        return Physics2D.OverlapBox(pos, size, 0f, blockMask);
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = blockMask, useTriggers = false };
+        _overlaps.Clear();
+        Physics2D.OverlapBox(pos, size, 0f, filter, _overlaps);
+        foreach (var col in _overlaps)
+            if (col && !col.transform.IsChildOf(transform))
+                return true;
+        return false;
     }
 
     public Vector2 FindPlace(Vector2 carrierPos, float facing, float gap)
@@ -172,8 +181,14 @@ public class Carryable : MonoBehaviour
         var half = HalfSize;
         var x = carrierPos.x + facing * (gap + half.x);
         var from = new Vector2(x, carrierPos.y + half.y * 2f);
-        var hit = Physics2D.Raycast(from, Vector2.down, half.y * 2f + 3f, blockMask);
-        var pos = hit ? new Vector2(x, hit.point.y + half.y + 0.01f) : new Vector2(x, carrierPos.y + half.y);
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = blockMask, useTriggers = false };
+        _hits.Clear();
+        Physics2D.Raycast(from, Vector2.down, filter, _hits, half.y * 2f + 3f);
+        float? floor = null;
+        foreach (var h in _hits)
+            if (h.collider && !h.collider.transform.IsChildOf(transform) && (floor == null || h.point.y > floor))
+                floor = h.point.y;
+        var pos = floor.HasValue ? new Vector2(x, floor.Value + half.y + 0.01f) : new Vector2(x, carrierPos.y + half.y);
         return Blocked(pos) ? (Vector2)transform.position : pos;
     }
 

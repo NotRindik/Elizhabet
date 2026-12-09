@@ -27,6 +27,14 @@ public class OutLine : MonoBehaviour
         outlineMat = material;
     }
 
+    public void CopyFrom(OutLine other)
+    {
+        sr = other.sr ? other.sr : other.GetComponent<SpriteRenderer>();
+        outlineMat = other.outlineMat;
+        color = other.color;
+        thickness = other.thickness;
+    }
+
     public void Enable()  { isOutlineEnable = true;  Apply(thickness); }
     public void Disable() { isOutlineEnable = false; Apply(0f); }
 
