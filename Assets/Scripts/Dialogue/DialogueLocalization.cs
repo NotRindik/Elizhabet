@@ -16,6 +16,21 @@ public static class DialogueLocalization
         system.FileResolver = file => overrides ? overrides.Find(file, SelectedLocale()) : null;
     }
 
+    public static string CurrentLocale =>
+        LocalizationSettings.HasSettings && LocalizationSettings.SelectedLocale != null ? LocalizationSettings.SelectedLocale.Identifier.Code : SourceLocale;
+
+    public static string Translation(string id, string locale)
+    {
+        if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(locale) || locale == SourceLocale || !LocalizationSettings.HasSettings) return null;
+
+        var found = LocalizationSettings.AvailableLocales.GetLocale(new LocaleIdentifier(locale));
+        if (found == null) return null;
+
+        var table = LocalizationSettings.StringDatabase.GetTable(TableName, found);
+        var entry = table != null ? table.GetEntry(id) : null;
+        return entry == null || string.IsNullOrEmpty(entry.Value) ? null : entry.Value;
+    }
+
     public static string TextLocale(LineTags tags)
     {
         string overrideLocale = OverrideLocale(tags?.Source);
@@ -45,12 +60,7 @@ public static class DialogueLocalization
     {
         if (!LocalizationSettings.HasSettings || OverrideLocale(tags.Source) != null) return null;
 
-        var locale = LocalizationSettings.SelectedLocale;
-        if (locale == null || locale.Identifier.Code == SourceLocale) return null;
-
-        var table = LocalizationSettings.StringDatabase.GetTable(TableName, locale);
-        var entry = table != null ? table.GetEntry(tags.Id) : null;
-        return entry == null || string.IsNullOrEmpty(entry.Value) ? null : entry.Value;
+        return Translation(tags.Id, CurrentLocale);
     }
 }
 

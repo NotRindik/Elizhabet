@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using DIALOGUE;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using UnityEngine.Localization.Settings;
 
 public class LanguageService : MonoBehaviour
 {
@@ -23,6 +25,8 @@ public class LanguageService : MonoBehaviour
     private readonly Dictionary<string, ConceptMatcher> _matchers = new();
     private float _understood = 1f;
     private int _skill = -1;
+    private HashSet<string> _used;
+    private string _usedLocale;
 
     public event Action VocabularyChanged;
 
@@ -136,12 +140,47 @@ public class LanguageService : MonoBehaviour
         float total = 0f, known = 0f;
         foreach (var concept in concepts.concepts)
         {
-            if (concept.category != ConceptCategory.Regular) continue;
+            if (concept.category != ConceptCategory.Regular || !Counts(concept)) continue;
             total += concept.importance;
             var progress = vocabulary.Concept(concept.id, false);
             if (progress != null && progress.known && !progress.byPoint) known += concept.importance;
         }
         return total > 0f ? known / total : 0f;
+    }
+
+    public int UsedConceptCount => UsedConcepts().Count;
+
+    private bool Counts(LanguageConcept concept)
+    {
+        var used = UsedConcepts();
+        return used.Count == 0 || used.Contains(concept.id);
+    }
+
+    private HashSet<string> UsedConcepts()
+    {
+        string locale = DialogueLocalization.CurrentLocale;
+        if (_used == null || _usedLocale != locale)
+        {
+            _used = ConceptUsage.Collect(this, locale);
+            _usedLocale = locale;
+        }
+        return _used;
+    }
+
+    private void OnEnable()
+    {
+        if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged += OnLocaleChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (LocalizationSettings.HasSettings) LocalizationSettings.SelectedLocaleChanged -= OnLocaleChanged;
+    }
+
+    private void OnLocaleChanged(Locale locale)
+    {
+        _skill = -1;
+        VocabularyChanged?.Invoke();
     }
 
     private void Changed()
