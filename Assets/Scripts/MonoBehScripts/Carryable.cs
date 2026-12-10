@@ -35,6 +35,9 @@ public class Carryable : MonoBehaviour
     private RigidbodyType2D _bodyType;
     private RigidbodyInterpolation2D _interpolation;
     private OutLine _outline;
+    private SpriteRenderer _renderer;
+    private SpriteRenderer _visual;
+    private MaterialPropertyBlock _block;
     private CollisionDetectionMode2D _detection;
     private Collider2D[] _carrierColliders = { };
     private AbstractEntity _thrower;
@@ -63,6 +66,7 @@ public class Carryable : MonoBehaviour
         _entity = GetComponent<AbstractEntity>();
         if (blockMask.value == 0) blockMask = LayerMask.GetMask("Ground", "Platform");
         if (damageMask.value == 0) damageMask = LayerMask.GetMask("Enemy", "Prop", "PropEnemy", "PlayerNoInteract");
+        _renderer = outlineRenderer ? outlineRenderer : GetComponentInChildren<SpriteRenderer>();
         _damageFilter = new ContactFilter2D { useLayerMask = true, layerMask = damageMask, useTriggers = false };
         CreateHandle();
     }
@@ -120,7 +124,50 @@ public class Carryable : MonoBehaviour
     {
         _body.position = pos;
         transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+        SyncVisual();
     }
+
+    public void ShowBetween(Transform parent, int sortingLayerId, int sortingOrder)
+    {
+        HideVisual();
+        if (!_renderer || !parent) return;
+        var go = new GameObject(name + "_Carried");
+        go.transform.SetParent(parent, false);
+        _visual = go.AddComponent<SpriteRenderer>();
+        _visual.sprite = _renderer.sprite;
+        _visual.sharedMaterial = _renderer.sharedMaterial;
+        _visual.color = _renderer.color;
+        _visual.flipX = _renderer.flipX;
+        _visual.flipY = _renderer.flipY;
+        _visual.sortingLayerID = sortingLayerId;
+        _visual.sortingOrder = sortingOrder;
+        _block ??= new MaterialPropertyBlock();
+        _renderer.GetPropertyBlock(_block);
+        _visual.SetPropertyBlock(_block);
+        _renderer.enabled = false;
+        SyncVisual();
+    }
+
+    public void HideVisual()
+    {
+        if (_visual) Destroy(_visual.gameObject);
+        _visual = null;
+        if (_renderer) _renderer.enabled = true;
+    }
+
+    private void SyncVisual()
+    {
+        if (!_visual) return;
+        var t = _visual.transform;
+        var src = _renderer.transform;
+        t.SetPositionAndRotation(src.position, src.rotation);
+        var parentScale = t.parent ? t.parent.lossyScale : Vector3.one;
+        var s = src.lossyScale;
+        t.localScale = new Vector3(s.x / Safe(parentScale.x), s.y / Safe(parentScale.y), 1f);
+        _visual.sprite = _renderer.sprite;
+    }
+
+    private static float Safe(float v) => Mathf.Abs(v) < 0.0001f ? 1f : Mathf.Abs(v);
 
     public void Release(Vector2 velocity, float angularVelocity, AbstractEntity thrower)
     {
@@ -134,6 +181,7 @@ public class Carryable : MonoBehaviour
         _thrownUntil = thrower ? Time.time + thrownTime : 0f;
         _hitThisFlight.Clear();
         _lastVelocity = velocity;
+        HideVisual();
         SetIgnore(false);
     }
 
@@ -148,12 +196,21 @@ public class Carryable : MonoBehaviour
 
     public (Vector2 left, Vector2 right) Grips(Vector2 from)
     {
+        var offsets = GripOffsets(from, transform.position);
         var center = (Vector2)transform.position;
+        return (center + offsets.left, center + offsets.right);
+    }
+
+    public (Vector2 left, Vector2 right) GripOffsets(Vector2 from, Vector2 center)
+    {
         var half = HalfSize;
         float side = from.x < center.x ? -1f : 1f;
-        float x = center.x + side * (half.x - gripInset);
-        Vector2 upper = gripUpper ? (Vector2)gripUpper.position : new Vector2(x, center.y + half.y * gripSpread);
-        Vector2 lower = gripLower ? (Vector2)gripLower.position : new Vector2(x, center.y - half.y * gripSpread);
+        Vector2 upper = gripUpper ? (Vector2)(gripUpper.position - transform.position) : new Vector2(half.x - gripInset, half.y * gripSpread);
+        Vector2 lower = gripLower ? (Vector2)(gripLower.position - transform.position) : new Vector2(half.x - gripInset, -half.y * gripSpread);
+        if (!gripUpper) upper.x *= side;
+        else if (side > 0f) upper.x = -upper.x;
+        if (!gripLower) lower.x *= side;
+        else if (side > 0f) lower.x = -lower.x;
         return (lower, upper);
     }
 
@@ -260,6 +317,7 @@ public class Carryable : MonoBehaviour
     private void OnDisable()
     {
         if (IsHeld) SetIgnore(false);
+        HideVisual();
     }
 }
 

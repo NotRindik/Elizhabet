@@ -75,6 +75,7 @@ namespace Systems
             _boxPos = target.transform.position;
 
             target.Grab(owner);
+            ShowBetweenArms(target);
             TakeHands();
             _speedScale = target.speedMultiplier;
             _move.speedMultiplierDynamic *= _speedScale;
@@ -141,12 +142,9 @@ namespace Systems
         private void Lift(Carryable target)
         {
             float t = Smooth(_phaseTime / _carry.liftTime);
-            var grips = target.Grips(ShoulderCenter());
-            var aim = AimTargets(target, _validDir);
-            RotateHand(Side.Left, Vector2.Lerp(grips.left, aim.left, t));
-            RotateHand(Side.Right, Vector2.Lerp(grips.right, aim.right, t));
-            _boxPos = Vector2.Lerp(target.GrabbedFrom, Attach(target, _validDir), t);
+            _boxPos = Vector2.Lerp(target.GrabbedFrom, HoldCenter(target, _validDir), t);
             target.MoveTo(_boxPos);
+            GripHands(target, _boxPos);
 
             if (_phaseTime >= _carry.liftTime)
                 NextPhase(CarryPhase.Hold);
@@ -154,14 +152,15 @@ namespace Systems
 
         private void Hold(Carryable target)
         {
-            var pos = Pose(target, _aimDir);
+            var pos = HoldCenter(target, _aimDir);
             if (target.Blocked(pos))
-                pos = Pose(target, _validDir);
+                pos = HoldCenter(target, _validDir);
             else
                 _validDir = _aimDir;
 
             _boxPos = pos;
             target.MoveTo(_boxPos);
+            GripHands(target, _boxPos);
         }
 
         private void Place(Carryable target)
@@ -169,45 +168,31 @@ namespace Systems
             float t = Smooth(_phaseTime / _carry.placeTime);
             _boxPos = Vector2.Lerp(_placeFrom, _placeTo, t);
             target.MoveTo(_boxPos);
-            var grips = target.Grips(ShoulderCenter());
-            RotateHand(Side.Left, grips.left);
-            RotateHand(Side.Right, grips.right);
+            GripHands(target, _boxPos);
 
             if (_phaseTime >= _carry.placeTime)
                 Drop(Vector2.zero);
         }
 
-        private Vector2 Pose(Carryable target, Vector2 dir)
-        {
-            var aim = AimTargets(target, dir);
-            RotateHand(Side.Left, aim.left);
-            RotateHand(Side.Right, aim.right);
-            return Attach(target, dir);
-        }
-
-        private (Vector2 left, Vector2 right) AimTargets(Carryable target, Vector2 dir)
+        private Vector2 HoldCenter(Carryable target, Vector2 dir)
         {
             float reach = _carry.holdReach;
             if (_carry.isCharging)
                 reach = Mathf.Lerp(reach, _carry.chargeReach, Mathf.Clamp01((Time.time - _carry.chargeStart) / _carry.chargeTime));
 
-            var up = Perp(dir);
-            float spread = target.ExtentAlong(up) * target.gripSpread;
-            var left = Shoulder(Side.Left) + dir * (ArmLength(Side.Left) * reach) - up * spread;
-            var right = Shoulder(Side.Right) + dir * (ArmLength(Side.Right) * reach) + up * spread;
-            return (left, right);
+            var shoulder = ShoulderCenter();
+            float arm = (ArmLength(Side.Left) + ArmLength(Side.Right)) * 0.5f;
+            var anchor = shoulder + dir * (arm * reach);
+            var guess = anchor + dir * target.HalfSize.x;
+            var offsets = target.GripOffsets(shoulder, guess);
+            return anchor - (offsets.left + offsets.right) * 0.5f;
         }
 
-        private Vector2 Attach(Carryable target, Vector2 dir)
+        private void GripHands(Carryable target, Vector2 center)
         {
-            var mid = (Tip(Side.Left) + Tip(Side.Right)) * 0.5f;
-            return mid + dir * (target.ExtentAlong(dir) - target.gripInset);
-        }
-
-        private static Vector2 Perp(Vector2 dir)
-        {
-            var p = new Vector2(-dir.y, dir.x);
-            return p.y < 0f ? -p : p;
+            var offsets = target.GripOffsets(ShoulderCenter(), center);
+            RotateHand(Side.Left, center + offsets.left);
+            RotateHand(Side.Right, center + offsets.right);
         }
 
         private static float Smooth(float t)
@@ -311,9 +296,33 @@ namespace Systems
 
         private void RotateHand(Side side, Vector2 pos) => _hands?.RotateHand(side, pos);
 
-        private HandRotatoning Arm(Side side) => _handsComponent?.handRotatoning[side];
+        private void ShowBetweenArms(Carryable target)
+        {
+            if (_handsComponent == null) return;
+            SpriteRenderer back = null;
+            int backMax = int.MinValue, backMin = int.MaxValue;
+            foreach (var arm in _handsComponent.handRotatoning.Values)
+            {
+                if (!arm) continue;
+                int min = int.MaxValue, max = int.MinValue;
+                SpriteRenderer any = null;
+                foreach (var sr in arm.shoulderPivot.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    any ??= sr;
+                    min = Mathf.Min(min, sr.sortingOrder);
+                    max = Mathf.Max(max, sr.sortingOrder);
+                }
+                if (any == null || min >= backMin) continue;
+                backMin = min;
+                backMax = max;
+                back = any;
+            }
+            if (back == null) return;
+            var group = mono.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
+            target.ShowBetween(group ? group.transform : transform, back.sortingLayerID, backMax + _carry.sortingOffset);
+        }
 
-        private Vector2 Tip(Side side) => Arm(side) ? (Vector2)Arm(side).handTip.position : Shoulder(side);
+        private HandRotatoning Arm(Side side) => _handsComponent?.handRotatoning[side];
 
         private float ArmLength(Side side)
         {
@@ -378,6 +387,9 @@ namespace Systems
 
         [Header("Hit")]
         public float knockOut = 3f;
+
+        [Header("Render")]
+        public int sortingOffset = 1;
 
         [NonSerialized] public Carryable held;
         [NonSerialized] public CarryPhase phase;
