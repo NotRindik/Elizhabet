@@ -128,7 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   serializationData:
-    SerializedFormat: 2
+    SerializedFormat: 0
     SerializedBytes: 
     ReferencedUnityObjects: []
     SerializedBytesString: 
@@ -143,6 +143,46 @@ MonoBehaviour:
   padding: {x: 20, y: 10}
   minSize: {x: 300, y: 30}
   maxSize: {x: 500, y: 300}
+--- !u!114 &342222257198086993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4369625820420563306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eeb332b039217c4cbc92c5e5b70a52a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
+  label: {fileID: 5055084378296659882}
+  nameLabel: {fileID: 0}
+  hiddenName: ???
+  portraitRoot: {fileID: 0}
+  portrait: {fileID: 0}
+  border: []
+  visual: {fileID: 6259393627349359495}
+  continuePrompt: {fileID: 0}
+  buildMethod: 1
+  textSpeed: 1
+  bobAmplitude: 2
+  bobFrequency: 0.35
+  promptBobAmplitude: 3
+  promptBobFrequency: 1.2
+  selectedScale: 1.08
+  unselectedAlpha: 0.5
+  runeOutDuration: 0.2
+  runeOutScale: 1.3
+  textInDuration: 0.3
+  textInStagger: 0.035
+  textInRise: 6
+  frameThickness: 2
+  framePadding: 3
+  frameIdle: {r: 1, g: 1, b: 1, a: 0.35}
+  frameSelected: {r: 1, g: 1, b: 1, a: 1}
+  frameFill: {r: 1, g: 0.8392157, b: 0.43137255, a: 1}
+  learnedPopDuration: 0.3
+  learnedPopScale: 1.3
 --- !u!1 &5805859147930245006
 GameObject:
   m_ObjectHideFlags: 0
@@ -242,7 +282,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -405,26 +445,3 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!114 &342222257198086993
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4369625820420563306}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0eeb332b039217c4cbc92c5e5b70a52a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
-  label: {fileID: 5055084378296659882}
-  nameLabel: {fileID: 0}
-  hiddenName: '???'
-  frameFill: {r: 1, g: 0.8392157, b: 0.43137255, a: 1}
-  portraitRoot: {fileID: 0}
-  portrait: {fileID: 0}
-  border: []
-  visual: {fileID: 6259393627349359495}
-  continuePrompt: {fileID: 0}
-  buildMethod: 1
-  textSpeed: 1

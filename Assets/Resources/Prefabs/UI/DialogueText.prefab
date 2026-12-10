@@ -34,8 +34,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.75, y: 5.75}
-  m_SizeDelta: {x: 12.5, y: 24.5}
+  m_AnchoredPosition: {x: -0.75, y: 12.125}
+  m_SizeDelta: {x: 12.5, y: 37.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2801639181247687055
 CanvasRenderer:
@@ -416,7 +416,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   serializationData:
-    SerializedFormat: 2
+    SerializedFormat: 0
     SerializedBytes: 
     ReferencedUnityObjects: []
     SerializedBytesString: 
@@ -431,6 +431,48 @@ MonoBehaviour:
   padding: {x: 20, y: 10}
   minSize: {x: 300, y: 30}
   maxSize: {x: 500, y: 300}
+--- !u!114 &342222257198086993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4369625820420563306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0eeb332b039217c4cbc92c5e5b70a52a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
+  label: {fileID: 5055084378296659882}
+  nameLabel: {fileID: 7849686750505782657}
+  hiddenName: ???
+  portraitRoot: {fileID: 6830452246921142933}
+  portrait: {fileID: 1544984982221139526}
+  border:
+  - {fileID: 1461136422830790641}
+  - {fileID: 5925585214599982717}
+  visual: {fileID: 6259393627349359495}
+  continuePrompt: {fileID: 0}
+  buildMethod: 1
+  textSpeed: 1
+  bobAmplitude: 2
+  bobFrequency: 0.35
+  promptBobAmplitude: 3
+  promptBobFrequency: 1.2
+  selectedScale: 1.08
+  unselectedAlpha: 0.5
+  runeOutDuration: 0.2
+  runeOutScale: 1.3
+  textInDuration: 0.3
+  textInStagger: 0.035
+  textInRise: 6
+  frameThickness: 2
+  framePadding: 3
+  frameIdle: {r: 1, g: 1, b: 1, a: 0.35}
+  frameSelected: {r: 1, g: 1, b: 1, a: 1}
+  frameFill: {r: 1, g: 0.8392157, b: 0.43137255, a: 1}
+  learnedPopDuration: 0.3
+  learnedPopScale: 1.3
 --- !u!1 &5805859147930245006
 GameObject:
   m_ObjectHideFlags: 0
@@ -752,8 +794,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -290.86096, y: 5.75}
-  m_SizeDelta: {x: -432.278, y: 24.5}
+  m_AnchoredPosition: {x: -296.23596, y: 12.125}
+  m_SizeDelta: {x: -421.528, y: 37.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &6754904861675125574
 CanvasGroup:
@@ -820,28 +862,3 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!114 &342222257198086993
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4369625820420563306}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0eeb332b039217c4cbc92c5e5b70a52a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DialogueBubble
-  label: {fileID: 5055084378296659882}
-  nameLabel: {fileID: 7849686750505782657}
-  hiddenName: '???'
-  frameFill: {r: 1, g: 0.8392157, b: 0.43137255, a: 1}
-  portraitRoot: {fileID: 6830452246921142933}
-  portrait: {fileID: 1544984982221139526}
-  border:
-  - {fileID: 1461136422830790641}
-  - {fileID: 5925585214599982717}
-  visual: {fileID: 6259393627349359495}
-  continuePrompt: {fileID: 0}
-  buildMethod: 1
-  textSpeed: 1
