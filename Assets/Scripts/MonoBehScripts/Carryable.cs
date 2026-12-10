@@ -201,16 +201,16 @@ public class Carryable : MonoBehaviour
         return (center + offsets.left, center + offsets.right);
     }
 
-    public (Vector2 left, Vector2 right) GripOffsets(Vector2 from, Vector2 center)
+    public (Vector2 left, Vector2 right) GripOffsets(Vector2 from, Vector2 center) =>
+        GripOffsets(from.x < center.x ? 1f : -1f);
+
+    public (Vector2 left, Vector2 right) GripOffsets(float boxSide)
     {
         var half = HalfSize;
-        float side = from.x < center.x ? -1f : 1f;
-        Vector2 upper = gripUpper ? (Vector2)(gripUpper.position - transform.position) : new Vector2(half.x - gripInset, half.y * gripSpread);
-        Vector2 lower = gripLower ? (Vector2)(gripLower.position - transform.position) : new Vector2(half.x - gripInset, -half.y * gripSpread);
-        if (!gripUpper) upper.x *= side;
-        else if (side > 0f) upper.x = -upper.x;
-        if (!gripLower) lower.x *= side;
-        else if (side > 0f) lower.x = -lower.x;
+        Vector2 upper = gripUpper ? (Vector2)(gripUpper.position - transform.position) : new Vector2(gripInset - half.x, half.y * gripSpread);
+        Vector2 lower = gripLower ? (Vector2)(gripLower.position - transform.position) : new Vector2(gripInset - half.x, -half.y * gripSpread);
+        upper.x *= boxSide;
+        lower.x *= boxSide;
         return (lower, upper);
     }
 

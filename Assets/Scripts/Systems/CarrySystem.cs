@@ -27,6 +27,8 @@ namespace Systems
         private Vector2 _aimDir = Vector2.right;
         private Vector2 _validDir = Vector2.right;
         private Vector2 _boxPos;
+        private Vector2 _boxLocal;
+        private float _side = 1f;
         private Vector2 _placeFrom;
         private Vector2 _placeTo;
         private float _phaseTime;
@@ -73,6 +75,8 @@ namespace Systems
             _aimDir = new Vector2(transform.FacingSign(), 0f);
             _validDir = _aimDir;
             _boxPos = target.transform.position;
+            _boxLocal = _boxPos - (Vector2)transform.position;
+            _side = _boxPos.x >= ShoulderCenter().x ? 1f : -1f;
 
             target.Grab(owner);
             ShowBetweenArms(target);
@@ -142,7 +146,9 @@ namespace Systems
         private void Lift(Carryable target)
         {
             float t = Smooth(_phaseTime / _carry.liftTime);
+            UpdateSide(_validDir);
             _boxPos = Vector2.Lerp(target.GrabbedFrom, HoldCenter(target, _validDir), t);
+            _boxLocal = _boxPos - (Vector2)transform.position;
             target.MoveTo(_boxPos);
             GripHands(target, _boxPos);
 
@@ -157,8 +163,13 @@ namespace Systems
                 pos = HoldCenter(target, _validDir);
             else
                 _validDir = _aimDir;
+            UpdateSide(_validDir);
+            pos = HoldCenter(target, _validDir);
 
-            _boxPos = pos;
+            var body = (Vector2)transform.position;
+            var k = 1f - Mathf.Exp(-_carry.followSharpness * Time.deltaTime);
+            _boxLocal = Vector2.Lerp(_boxLocal, pos - body, k);
+            _boxPos = body + _boxLocal;
             target.MoveTo(_boxPos);
             GripHands(target, _boxPos);
         }
@@ -183,14 +194,19 @@ namespace Systems
             var shoulder = ShoulderCenter();
             float arm = (ArmLength(Side.Left) + ArmLength(Side.Right)) * 0.5f;
             var anchor = shoulder + dir * (arm * reach);
-            var guess = anchor + dir * target.HalfSize.x;
-            var offsets = target.GripOffsets(shoulder, guess);
+            var offsets = target.GripOffsets(_side);
             return anchor - (offsets.left + offsets.right) * 0.5f;
+        }
+
+        private void UpdateSide(Vector2 dir)
+        {
+            float goal = dir.x > _carry.sideDeadzone ? 1f : dir.x < -_carry.sideDeadzone ? -1f : Mathf.Sign(_side);
+            _side = _carry.sideSwapTime > 0f ? Mathf.MoveTowards(_side, goal, Time.deltaTime / _carry.sideSwapTime) : goal;
         }
 
         private void GripHands(Carryable target, Vector2 center)
         {
-            var offsets = target.GripOffsets(ShoulderCenter(), center);
+            var offsets = target.GripOffsets(_side);
             RotateHand(Side.Left, center + offsets.left);
             RotateHand(Side.Right, center + offsets.right);
         }
@@ -372,6 +388,9 @@ namespace Systems
         [Range(0.2f, 1f)] public float holdReach = 0.85f;
         public Vector2 restOffset = new(0f, -0.4f);
         public float aimSharpness = 12f;
+        public float followSharpness = 25f;
+        [Range(0f, 0.9f)] public float sideDeadzone = 0.25f;
+        public float sideSwapTime = 0.2f;
 
         [Header("Throw")]
         public float tapTime = 0.2f;
