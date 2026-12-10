@@ -34,6 +34,7 @@ namespace Systems
         private float _phaseTime;
         private bool _handsTaken;
         private float _speedScale = 1f;
+        private readonly WorldProgressBar _bar = new();
 
         public override void Initialize(AbstractEntity owner)
         {
@@ -93,6 +94,7 @@ namespace Systems
             _carry.held = null;
             _carry.phase = CarryPhase.None;
             _carry.isCharging = false;
+            _bar.Hide();
 
             if (target) target.Release(velocity, angularVelocity, thrown ? owner : null);
             _move.speedMultiplierDynamic /= _speedScale;
@@ -172,6 +174,16 @@ namespace Systems
             _boxPos = body + _boxLocal;
             target.MoveTo(_boxPos);
             GripHands(target, _boxPos);
+            UpdateBar(target);
+        }
+
+        private void UpdateBar(Carryable target)
+        {
+            if (!_carry.isCharging) return;
+            float held = Time.time - _carry.chargeStart;
+            if (held < _carry.tapTime) return;
+            if (!_bar.IsShown) _bar.Show(target.transform, new Vector3(0f, target.HalfSize.y + _carry.barHeight, 0f));
+            _bar.Set(held / _carry.chargeTime);
         }
 
         private void Place(Carryable target)
@@ -245,6 +257,7 @@ namespace Systems
         {
             if (!_carry.isCharging) return;
             _carry.isCharging = false;
+            _bar.Hide();
 
             var target = _carry.held;
             if (target == null || _carry.phase != CarryPhase.Hold) return;
@@ -357,6 +370,7 @@ namespace Systems
 
         public void Dispose()
         {
+            _bar.Hide();
             owner.OnLateUpdate -= Update;
             var state = _input?.GetState();
             if (state != null)
@@ -397,6 +411,7 @@ namespace Systems
         public float minThrow = 4f;
         public float maxThrow = 14f;
         public float throwSpin = 90f;
+        public float barHeight = 0.15f;
 
         [Header("Place")]
         public float placeTime = 0.2f;

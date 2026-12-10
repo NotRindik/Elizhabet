@@ -66,6 +66,12 @@ public class WorldUIElement : MonoBehaviour
         return this;
     }
 
+    public WorldUIElement SetProgress(float value)
+    {
+        GetModule<IProgressModule>()?.SetProgress(value);
+        return this;
+    }
+
     public WorldUIElement SetTarget(Transform target, Vector3 offset = default)
     {
         if (_tracker) _tracker.SetTarget(target, offset);
@@ -358,6 +364,36 @@ public interface ITextModule : IWorldElementModule
     void SetBold(bool bold);
     void TweenFontSize(float to, float duration, Ease ease);
     void TweenColor(Color to, float duration, Ease ease);
+}
+
+public interface IProgressModule : IWorldElementModule
+{
+    void SetProgress(float value);
+}
+
+[Serializable]
+public class ProgressModule : IProgressModule
+{
+    [SerializeField] private Slider slider;
+    [SerializeField] private Image fill;
+    [SerializeField] private Color fullColor = Color.white;
+
+    private Color _baseColor;
+    private bool _hasBase;
+
+    public void SetProgress(float value)
+    {
+        if (!_hasBase && fill)
+        {
+            _baseColor = fill.color;
+            _hasBase = true;
+        }
+        value = Mathf.Clamp01(value);
+        if (slider) slider.normalizedValue = value;
+        if (fill) fill.color = value >= 1f ? fullColor : _baseColor;
+    }
+
+    public void ResetState() => SetProgress(0f);
 }
 
 public interface ISpriteModule : IWorldElementModule

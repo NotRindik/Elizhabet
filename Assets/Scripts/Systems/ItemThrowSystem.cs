@@ -23,6 +23,7 @@ namespace Systems
         private float time { get => throwComponent.chargingTime; set => throwComponent.chargingTime = value; }
 
         private EventSoundInstance _charge,_charged,_throw;
+        private readonly WorldProgressBar _bar = new();
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -74,6 +75,7 @@ namespace Systems
                 mono.StopCoroutine(chargingProcess);
             
             throwComponent.isCharging = false;
+            _bar.Hide();
 
             float power = throwComponent.timeToMax - time;
             time = throwComponent.throwTime;
@@ -118,12 +120,14 @@ namespace Systems
             composer.TakeControl("RightPivot");
             startPos = handsRotatoningComponent.handRotatoning[Side.Right].transform.position;
             AudioManager.instance.PlayEvent(_charge);
+            _bar.Show(handsRotatoningComponent.handRotatoning[Side.Right].handTip, throwComponent.barOffset);
             bool isCharged = false;
             while (throwComponent.isCharging)
             {
                 time -= Time.fixedDeltaTime;
                 var t = time/ throwComponent.timeToMax;
                 CalculateChargeHandPos(t);
+                _bar.Set(1f - t);
                 if (!isCharged && time <= 0)
                 {
                     AudioManager.instance.PlayEvent(_charged);
@@ -133,6 +137,7 @@ namespace Systems
                 yield return new WaitForFixedUpdate();
             }
 
+            _bar.Hide();
             yield return null;
             
             if (!attackComponent.isAttackAnim)
@@ -179,6 +184,7 @@ namespace Systems
         }
         public void Dispose()
         {
+            _bar.Hide();
             inputProvider.GetState().Point.performed -= pointHandler;
             owner.OnGizmosUpdate -= OnDrawGizmos;
         }
@@ -193,6 +199,7 @@ namespace Systems
         public bool isCharging;
         public bool isThrowing;
         public Vector2 offset = new Vector2(0.1f, 0.7f);
+        public Vector3 barOffset = new Vector3(0f, 0.25f, 0f);
         
         public EventSound charge,charged,@throw;
     }

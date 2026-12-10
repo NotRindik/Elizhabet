@@ -133,6 +133,9 @@ MonoBehaviour:
   - key: dialogueChoice
     prefab: {fileID: 5914292867259063815, guid: d0c1b6ece39cfe2449e20b24fb9140f6, type: 3}
     prewarmCount: 3
+  - key: progress
+    prefab: {fileID: 8254360401788193923, guid: 1e34a7357d88f514db1303b0f3089d36, type: 3}
+    prewarmCount: 2
 --- !u!114 &3743717962138092047
 MonoBehaviour:
   m_ObjectHideFlags: 0
