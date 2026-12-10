@@ -315,27 +315,25 @@ namespace Systems
         private void ShowBetweenArms(Carryable target)
         {
             if (_handsComponent == null) return;
-            SpriteRenderer back = null;
-            int backMax = int.MinValue, backMin = int.MaxValue;
+            SpriteRenderer front = null;
+            int frontMin = int.MinValue;
             foreach (var arm in _handsComponent.handRotatoning.Values)
             {
                 if (!arm) continue;
-                int min = int.MaxValue, max = int.MinValue;
+                int min = int.MaxValue;
                 SpriteRenderer any = null;
                 foreach (var sr in arm.shoulderPivot.GetComponentsInChildren<SpriteRenderer>(true))
                 {
                     any ??= sr;
                     min = Mathf.Min(min, sr.sortingOrder);
-                    max = Mathf.Max(max, sr.sortingOrder);
                 }
-                if (any == null || min >= backMin) continue;
-                backMin = min;
-                backMax = max;
-                back = any;
+                if (any == null || min <= frontMin) continue;
+                frontMin = min;
+                front = any;
             }
-            if (back == null) return;
+            if (front == null) return;
             var group = mono.GetComponentInParent<UnityEngine.Rendering.SortingGroup>();
-            target.ShowBetween(group ? group.transform : transform, back.sortingLayerID, backMax + _carry.sortingOffset);
+            target.ShowBetween(group ? group.transform : transform, front.sortingLayerID, frontMin - _carry.sortingOffset);
         }
 
         private HandRotatoning Arm(Side side) => _handsComponent?.handRotatoning[side];
