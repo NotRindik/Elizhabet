@@ -35,7 +35,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!96 &9059749483598642931
 TrailRenderer:
-  serializedVersion: 3
+  serializedVersion: 4
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -54,6 +54,8 @@ TrailRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -75,9 +77,11 @@ TrailRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -2
+  m_MaskInteraction: 0
   m_Time: 0.27
   m_PreviewTimeScale: 1
   m_Parameters:
@@ -154,7 +158,6 @@ TrailRenderer:
     shadowBias: 0.5
     generateLightingData: 0
   m_MinVertexDistance: 0.1
-  m_MaskInteraction: 0
   m_Autodestruct: 0
   m_Emitting: 1
   m_ApplyActiveColorSpace: 1
@@ -249,6 +252,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 2.456}
 --- !u!212 &6700439381666501185
 SpriteRenderer:
+  serializedVersion: 2
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -267,6 +271,8 @@ SpriteRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -288,9 +294,11 @@ SpriteRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 20
+  m_MaskInteraction: 0
   m_Sprite: {fileID: 2106070849917820431, guid: dbb48fa9fcedd7d48aed57ba57bab60a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -300,7 +308,6 @@ SpriteRenderer:
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
-  m_MaskInteraction: 0
   m_SpriteSortPoint: 0
 --- !u!114 &5332793039551596167
 MonoBehaviour:
@@ -314,57 +321,211 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 638e1e2e2f9df91409c14a54300a6ae5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  baseFields:
-    rb: {fileID: 3492269638028682844}
-    collider:
-    - {fileID: 7442217035271319718}
-  healthComponent:
-    _maxHealth: 5
-    _currHealth: 0
-    OnDieSerialized:
-      m_PersistentCalls:
-        m_Calls: []
-    OnTakeHitSer:
-      m_PersistentCalls:
-        m_Calls: []
-  itemComponent:
-    itemPrefab: {fileID: 5608452891098832366}
-    currentOwner: {fileID: 0}
-    itemIcon: {fileID: -1863791631, guid: 6e65f86219be6314f958731b3cb341fc, type: 3}
-  itemPositioning: 
+  components:
+  - rid: 47898290838569313
+  - rid: 47898290838569314
+  - rid: 47898290838569315
+  - rid: 47898290838569316
+  - rid: 47898290838569317
+  - rid: 47898290838569318
+  - rid: 47898290838569319
+  - rid: 47898290838569320
+  - rid: 47898290838569321
+  - rid: 47898290838569679
+  systems:
+  - rid: 47898290838569322
+  - rid: 47898290838569323
+  - rid: 47898290838569324
+  - rid: 47898290838569325
+  - rid: 47898290838569326
+  - rid: 47898290838569327
+  - rid: 47898290838569328
+  - rid: 47898290838569329
+  - rid: 47898290838569330
   EquipeOnStart: 0
-  weaponComponent:
-    attackLayer:
-      serializedVersion: 2
-      m_Bits: 1536
-    damage:
-      BaseDamage: 0
-      CritChance: 0
-      CritMultiplier: 0
-      Penetration: 0
-    modifiedDamage:
-      BaseDamage: 0
-      CritChance: 0
-      CritMultiplier: 0
-      Penetration: 0
-  meleeComponent:
-    attackSpeed: 2.77
-    pushbackForce: 3.5
-    liftForce: 1
-    velocityToDmg: 0
-    trail: {fileID: 9059749483598642931}
-    polygonCollider: {fileID: 1858120745670020253}
-    points: []
-    OnFirstHit:
-      m_PersistentCalls:
-        m_Calls: []
-  contactDmgHits: []
-  comboComponent:
-    timeToResetCombo: 0
-    animationCombo: []
-  PointPos: {x: 0, y: 0, z: 0}
-  angleOffset: 0
-  currRot: {x: 0, y: 0, z: 0}
+  indexName: LightStick
+  references:
+    version: 2
+    RefIds:
+    - rid: 47898290838569313
+      type: {class: ItemComponent, ns: , asm: Assembly-CSharp}
+      data:
+        itemPrefab: {fileID: 5608452891098832366}
+        _currentOwner: {fileID: 0}
+        itemIcon: {fileID: -1863791631, guid: 6e65f86219be6314f958731b3cb341fc, type: 3}
+        previewName: "\u0421\u0432\u0435\u0442\u043E\u0432\u0430\u044F \u043F\u0430\u043B\u043A\u0430"
+        simplePreviewName: "\u0421\u0432\u0435\u0442\u044F\u0449\u0430\u044F\u0441\u044F
+          \u043F\u0430\u043B\u043A\u0430"
+        description: "\u0421\u0432\u0435\u0442\u044F\u0449\u0430\u044F\u0441\u044F
+          \u043F\u0430\u043B\u043A\u0430. \u041E\u0441\u0432\u0435\u0449\u0430\u0435\u0442
+          \u0442\u0451\u043C\u043D\u044B\u0435 \u0443\u0433\u043B\u044B \u0438 \u0431\u044C\u0451\u0442
+          \u0442\u043E\u0433\u043E, \u043A\u0442\u043E \u0432 \u043D\u0438\u0445
+          \u043F\u0440\u044F\u0447\u0435\u0442\u0441\u044F."
+        simpleDescription: "\u041F\u0430\u043B\u043A\u0430. \u0421\u0432\u0435\u0442\u0438\u0442\u0441\u044F.
+          \u042F\u0440\u043A\u043E."
+        stackSize: 1
+        breakSound: {fileID: 11400000, guid: 3807ab4652f3477489891ed1d0edea8b, type: 2}
+    - rid: 47898290838569314
+      type: {class: ControllersBaseFields, ns: Controllers, asm: Assembly-CSharp}
+      data:
+        rb: {fileID: 3492269638028682844}
+        collider:
+        - {fileID: 7442217035271319718}
+    - rid: 47898290838569315
+      type: {class: HealthComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        _maxHealth: 5
+        _currHealth: 0
+        OnDieSerialized:
+          m_PersistentCalls:
+            m_Calls: []
+        OnTakeHitSer:
+          m_PersistentCalls:
+            m_Calls: []
+    - rid: 47898290838569316
+      type: {class: WeaponComponent, ns: Controllers, asm: Assembly-CSharp}
+      data:
+        attackLayer:
+          serializedVersion: 2
+          m_Bits: 50688
+        damage:
+          BaseDamage: 2
+          CritChance: 0.1
+          CritMultiplier: 2
+          Penetration: 1
+        weaponType: {fileID: 11400000, guid: 10b0955ddc5d01c4fbf8f06c267ea5ca, type: 2}
+    - rid: 47898290838569317
+      type: {class: MeleeComponent, ns: Controllers, asm: Assembly-CSharp}
+      data:
+        attackSpeed: 2.77
+        liftForce: 1
+        IsDamageState: 0
+        trail: {fileID: 9059749483598642931}
+        polygonCollider: {fileID: 1858120745670020253}
+        points: []
+        OnFirstHit:
+          m_PersistentCalls:
+            m_Calls: []
+    - rid: 47898290838569318
+      type: {class: AttackAnimationComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        combo:
+        - AttackForward
+        - AttackForward2
+        pogoAnim: AttackDown
+        comboResetTime: 0.6
+        partsToLock:
+        - LeftPivot
+        - RightPivot
+        - '& Eizhabethth'
+        isAttackAnim: 0
+    - rid: 47898290838569319
+      type: {class: VelocityImpactComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        VelocityToDmg: 3
+        bounceForce: 6
+    - rid: 47898290838569320
+      type: {class: LungeAttackComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        searchRadius: 1.6
+        stopDistance: 0.8
+        duration: 0.12
+        wallBuffer: 0.15
+        enemyLayer:
+          serializedVersion: 2
+          m_Bits: 49664
+        wallLayer:
+          serializedVersion: 2
+          m_Bits: 64
+        groundProbeHeight: 2
+    - rid: 47898290838569321
+      type: {class: MeleeEffectComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        hitSound: {fileID: 11400000, guid: 8c00a321f437c5c46873486825687cf9, type: 2}
+        duration: 0.01
+        slowdownFactor: 0.2
+        shake:
+          frequency: 1
+          amplitude: 2
+        shakeDuration: 1
+    - rid: 47898290838569322
+      type: {class: HealthSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569323
+      type: {class: MeleeWeaponSystem, ns: Controllers, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569324
+      type: {class: AttackAnimationSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569325
+      type: {class: MeleeAttackTriggerSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+        policy:
+          rid: 47898290838569331
+        MeleeComponent:
+          attackSpeed: 0
+          liftForce: 3
+          IsDamageState: 0
+          trail: {fileID: 0}
+          polygonCollider: {fileID: 0}
+          points: []
+          OnFirstHit:
+            m_PersistentCalls:
+              m_Calls: []
+    - rid: 47898290838569326
+      type: {class: OnDemandAimSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569327
+      type: {class: MeleeImpactSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569328
+      type: {class: VelocityImpactSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569329
+      type: {class: LungeAttackSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569330
+      type: {class: MeleeEffectSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
+    - rid: 47898290838569331
+      type: {class: ComboAttackPolicy, ns: Systems, asm: Assembly-CSharp}
+      data: 
+    - rid: 47898290838569679
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569680
+    - rid: 47898290838569680
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
 --- !u!50 &3492269638028682844
 Rigidbody2D:
   serializedVersion: 5

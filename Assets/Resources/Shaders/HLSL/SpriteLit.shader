@@ -32,6 +32,20 @@ Shader "Eliza/Sprite Lit"
         [Header(Damage Flash)]
         _FlashAmount ("Flash Amount", Range(0, 1)) = 0
 
+        [Header(Dissolve)]
+        _Dissolve ("Dissolve", Range(0, 1)) = 0
+        _DissolveEdge ("Edge Width", Range(0, 0.5)) = 0.15
+        [HDR] _DissolveColor ("Edge Color", Color) = (0.6, 0.9, 1, 1)
+        _DissolvePixel ("Noise Cell (texels)", Float) = 1
+        _SplitPlane ("Split Plane (normal xy, offset, side)", Vector) = (0, 0, 0, 0)
+
+        [HideInInspector] _RevealRadius ("Radius", Float) = 2.5
+        [HideInInspector] _RevealSoftness ("Softness", Float) = 0.75
+        [HideInInspector] _RevealInsideAlpha ("Inside Alpha", Range(0, 1)) = 0.15
+        [HideInInspector] _RevealPixels ("Pixels Per Unit", Float) = 32
+        [HideInInspector] _RevealCenter ("Center", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RevealAmount ("Amount", Range(0, 1)) = 0
+
         [Header(Render)]
         _Cutoff ("Alpha Clip", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
@@ -65,6 +79,17 @@ Shader "Eliza/Sprite Lit"
         float _CorrectionOn;
         float _EmissionIntensity;
         float4 _EmissionColor;
+        float _Dissolve;
+        float _DissolveEdge;
+        float4 _DissolveColor;
+        float _DissolvePixel;
+        float4 _SplitPlane;
+        float _RevealRadius;
+        float _RevealSoftness;
+        float _RevealInsideAlpha;
+        float _RevealPixels;
+        float4 _RevealCenter;
+        float _RevealAmount;
     CBUFFER_END
 
     half3 ApplyCorrection(half3 rgb)
@@ -181,6 +206,52 @@ Shader "Eliza/Sprite Lit"
         return color;
     }
 
+    float DissolveNoise(float2 uv)
+    {
+        float width;
+        float height;
+        _MainTex.GetDimensions(width, height);
+        float2 cell = floor(uv * float2(width, height) / max(_DissolvePixel, 1.0));
+        return frac(sin(dot(cell, float2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    float4 ApplyDeath(float4 color, float2 uv, float2 spritePos, out half3 glow)
+    {
+        glow = half3(0, 0, 0);
+
+        if (_SplitPlane.w != 0)
+        {
+            float side = dot(spritePos, _SplitPlane.xy) - _SplitPlane.z;
+            if (side * _SplitPlane.w < 0)
+                color.a = 0;
+        }
+
+        if (_Dissolve > 0)
+        {
+            float noise = DissolveNoise(uv);
+            float front = _Dissolve * (1.0 + _DissolveEdge);
+            if (noise < front - _DissolveEdge)
+            {
+                color.a = 0;
+            }
+            else if (noise < front)
+            {
+                color.rgb = _DissolveColor.rgb;
+                glow = (half3)(_DissolveColor.rgb * color.a);
+            }
+        }
+
+        return color;
+    }
+
+    #include "Assets/Resources/Shaders/HLSL/ForegroundReveal.hlsl"
+
+    float4 ApplyReveal(float4 color, float2 worldPos)
+    {
+        color.a *= RevealAlpha(worldPos, _RevealCenter, _RevealAmount, _RevealRadius, _RevealSoftness, _RevealInsideAlpha, _RevealPixels);
+        return color;
+    }
+
     ENDHLSL
 
     SubShader
@@ -226,6 +297,8 @@ Shader "Eliza/Sprite Lit"
             {
                 COMMON_2D_OUTPUTS
                 float4 screenPosition : TEXCOORD1;
+                float2 spritePos : TEXCOORD6;
+                float2 worldPos : TEXCOORD7;
                 half4 color : COLOR;
             };
 
@@ -240,7 +313,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
+                o.spritePos = input.positionOS.xy;
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+                o.worldPos = TransformObjectToWorld(input.positionOS).xy;
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
 #if defined(DEBUG_DISPLAY)
@@ -258,7 +333,8 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 half3 normalTS;
-                half4 color = (half4)SpriteSurface(input.uv, normalTS);
+                half3 glow;
+                half4 color = (half4)ApplyReveal(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos);
                 clip(color.a - _Cutoff);
                 color *= input.color;
 
@@ -272,6 +348,7 @@ Shader "Eliza/Sprite Lit"
 #endif
                 half4 lit = CombinedShapeLightShared(surfaceData, inputData);
                 lit.rgb += EmissionColor(input.uv, color.rgb);
+                lit.rgb += glow * input.color.a;
                 return lit;
             }
             ENDHLSL
@@ -303,6 +380,8 @@ Shader "Eliza/Sprite Lit"
             struct Varyings
             {
                 COMMON_2D_NORMALS_OUTPUTS
+                float2 spritePos : TEXCOORD6;
+                float2 worldPos : TEXCOORD7;
                 half4 color : COLOR;
             };
 
@@ -315,7 +394,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
+                o.spritePos = input.positionOS.xy;
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+                o.worldPos = TransformObjectToWorld(input.positionOS).xy;
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
                 o.uv = input.uv;
@@ -331,7 +412,8 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 half3 normalTS;
-                half4 color = half4(1, 1, 1, SpriteSurface(input.uv, normalTS).a);
+                half3 glow;
+                half4 color = half4(1, 1, 1, ApplyReveal(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos).a);
                 clip(color.a - _Cutoff);
 
                 return NormalsRenderingShared(color, normalTS, input.tangentWS.xyz, input.bitangentWS.xyz, input.normalWS.xyz);
@@ -365,6 +447,8 @@ Shader "Eliza/Sprite Lit"
             struct Varyings
             {
                 COMMON_2D_OUTPUTS
+                float2 spritePos : TEXCOORD6;
+                float2 worldPos : TEXCOORD7;
                 half4 color : COLOR;
             };
 
@@ -377,7 +461,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
+                o.spritePos = input.positionOS.xy;
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+                o.worldPos = TransformObjectToWorld(input.positionOS).xy;
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
 #if defined(DEBUG_DISPLAY)
@@ -393,8 +479,10 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
 
                 half3 normalTS;
-                half4 color = (half4)SpriteSurface(input.uv, normalTS);
+                half3 glow;
+                half4 color = (half4)ApplyReveal(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos);
                 color *= input.color;
+                color.rgb += glow * input.color.a;
                 return color;
             }
             ENDHLSL

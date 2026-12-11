@@ -66,7 +66,7 @@ public class OptimizedController : AbstractEntity
         }
     }
     
-    private void OnValidate()
+    protected virtual void OnValidate()
     {
         if (components == null || components.Length == 0)
         {

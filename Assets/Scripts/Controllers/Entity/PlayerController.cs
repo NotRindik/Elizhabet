@@ -466,7 +466,7 @@ namespace Controllers
             _fsmSystem.AddAnyTransition(pogoState,() => !groundingComponent.IsReallyGrounded && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
                                                         && !hookComponent.isHooked && slideComponent.SlideProcess == null && attackComponent.IsPogo);
             
-            _fsmSystem.AddAnyTransition(wallRun, () => _wallRunSystem.CanStartWallRun() && ((cachedVelocity.y >= 2 && Mathf.Abs(LateVelocity.x) >= 4.2f) || !dashComponent.allowDash)  && wallRunComponent.canWallRun && wallRunComponent.wallRunProcess == null 
+            _fsmSystem.AddAnyTransition(wallRun, () => _wallRunSystem.IsActive && _wallRunSystem.CanStartWallRun() && ((cachedVelocity.y >= 2 && Mathf.Abs(LateVelocity.x) >= 4.2f) || !dashComponent.allowDash)  && wallRunComponent.canWallRun && wallRunComponent.wallRunProcess == null 
                                                                && Mathf.Approximately(moveComponent.direction.x, transform.FacingSign()) && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null  
                                                                && dashComponent.isDash == false && !hookComponent.isHooked&& attackComponent.isAttackAnim == false 
                                                                && wallEdgeClimbComponent.EdgeStuckProcess == null && !carryComponent.IsCarrying);
@@ -478,8 +478,8 @@ namespace Controllers
 
             _fsmSystem.AddAnyTransition(walk, () => Mathf.Abs(cachedVelocity.x) > 0.8f && groundingComponent.isGround
                                                    && !dashComponent.isDash && slideComponent.SlideProcess == null && wallRunComponent.wallRunProcess == null && !hookComponent.isHooked );
-            _fsmSystem.AddTransition(fallUp,wallEdge, () => !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
-            _fsmSystem.AddTransition(fall,wallEdge, () => !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+            _fsmSystem.AddTransition(fallUp,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+            _fsmSystem.AddTransition(fall,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
 
             _fsmSystem.AddAnyTransition(idle, () => Mathf.Abs(cachedVelocity.x) <= 1.5f  && Mathf.Abs(cachedVelocity.y) < 1.5f
                                                                                          && !dashComponent.isDash && wallEdgeClimbComponent.EdgeStuckProcess == null && groundingComponent.isGround 

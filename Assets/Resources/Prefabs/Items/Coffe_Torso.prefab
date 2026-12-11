@@ -110,14 +110,12 @@ MonoBehaviour:
   - rid: 1000
   - rid: 1001
   - rid: 1002
+  - rid: 47898290838569498
+  - rid: 47898290838569645
   systems:
   - rid: 1003
   EquipeOnStart: 0
-  armourItemComponent:
-    armourSprite: {fileID: 21300000, guid: 44061dff04561a443bf9c402b785ca0f, type: 3}
-    armourPart: 1
-    isEquiped: 0
-    protection: 11
+  indexName: Coffe_Torso
   references:
     version: 2
     RefIds:
@@ -127,6 +125,18 @@ MonoBehaviour:
         itemPrefab: {fileID: 4080164622419406224}
         _currentOwner: {fileID: 0}
         itemIcon: {fileID: -1655883509, guid: 9b330a280a9e95c419f6754f3c714e48, type: 3}
+        previewName: "\u041A\u043E\u0444\u0435\u0439\u043D\u0430\u044F \u043A\u0443\u0440\u0442\u043A\u0430"
+        simplePreviewName: "\u041A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u0430\u044F
+          \u043E\u0434\u0435\u0436\u0434\u0430"
+        description: "\u041A\u0443\u0440\u0442\u043A\u0430 \u0432 \u043A\u043E\u0444\u0435\u0439\u043D\u044B\u0445
+          \u043F\u044F\u0442\u043D\u0430\u0445, \u0432\u0441\u0451 \u0435\u0449\u0451
+          \u043F\u0430\u0445\u043D\u0435\u0442 \u043B\u0443\u0447\u0448\u0438\u043C
+          \u0443\u0442\u0440\u043E\u043C. \u0417\u0430\u0449\u0438\u0449\u0430\u0435\u0442
+          \u0441\u043B\u0430\u0431\u043E, \u0437\u0430\u0442\u043E \u043F\u043E\u0434\u043D\u0438\u043C\u0430\u0435\u0442
+          \u043D\u0430\u0441\u0442\u0440\u043E\u0435\u043D\u0438\u0435."
+        simpleDescription: "\u041A\u043E\u0440\u0438\u0447\u043D\u0435\u0432\u043E\u0435.
+          \u041F\u0430\u0445\u043D\u0435\u0442 \u0445\u043E\u0440\u043E\u0448\u043E.
+          \u0422\u0451\u043F\u043B\u043E\u0435."
         stackSize: 1
         breakSound: {fileID: 0}
     - rid: 1001
@@ -151,6 +161,32 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 47898290838569498
+      type: {class: ArmourItemComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        armourSprite: {fileID: 21300000, guid: 44061dff04561a443bf9c402b785ca0f, type: 3}
+        prefabViewData: []
+        armourPart: 1
+        isEquiped: 0
+        protection: 11
+    - rid: 47898290838569645
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569646
+    - rid: 47898290838569646
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
 --- !u!50 &3319933717203510464
 Rigidbody2D:
   serializedVersion: 5

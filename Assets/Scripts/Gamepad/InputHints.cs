@@ -14,29 +14,6 @@ public static class InputHints
 
     private static readonly Regex Token = new Regex(@"\{([A-Za-z0-9_]+/[A-Za-z0-9_]+)\}");
 
-    private static readonly Dictionary<string, string> GamepadNames = new Dictionary<string, string>
-    {
-        { "buttonSouth", "A" },
-        { "buttonEast", "B" },
-        { "buttonWest", "X" },
-        { "buttonNorth", "Y" },
-        { "leftShoulder", "LB" },
-        { "rightShoulder", "RB" },
-        { "leftTrigger", "LT" },
-        { "rightTrigger", "RT" },
-        { "start", "Start" },
-        { "select", "Select" },
-        { "leftStickPress", "LS" },
-        { "rightStickPress", "RS" },
-        { "leftStick", "Левый стик" },
-        { "rightStick", "Правый стик" },
-        { "dpad", "D-pad" },
-        { "dpad/up", "D-pad ↑" },
-        { "dpad/down", "D-pad ↓" },
-        { "dpad/left", "D-pad ←" },
-        { "dpad/right", "D-pad →" },
-    };
-
     private static readonly Dictionary<string, string> KeyboardNames = new Dictionary<string, string>
     {
         { "LMB", "ЛКМ" },
@@ -53,6 +30,8 @@ public static class InputHints
         OnChanged = null;
         InputDevices.OnSchemeChanged -= OnScheme;
         InputDevices.OnSchemeChanged += OnScheme;
+        InputDevices.OnPadChanged -= Raise;
+        InputDevices.OnPadChanged += Raise;
         InputManager.OnRebindComplete -= Raise;
         InputManager.OnRebindComplete += Raise;
     }
@@ -137,8 +116,74 @@ public static class InputHints
             return string.Empty;
         int slash = path.IndexOf('/');
         var control = slash >= 0 ? path.Substring(slash + 1) : path;
-        return GamepadNames.TryGetValue(control, out var name) ? name : InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+        return PadButton(control) ?? InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
     }
+
+    public static string PadButton(string control) => PadButton(control, InputDevices.Pad);
+
+    public static string PadButton(string control, PadFamily pad) => pad switch
+    {
+        PadFamily.PlayStation => control switch
+        {
+            "buttonSouth" => "Cross",
+            "buttonEast" => "Circle",
+            "buttonWest" => "Square",
+            "buttonNorth" => "Triangle",
+            "leftShoulder" => "L1",
+            "rightShoulder" => "R1",
+            "leftTrigger" => "L2",
+            "rightTrigger" => "R2",
+            "start" => "Options",
+            "select" => "Share",
+            "leftStickPress" => "L3",
+            "rightStickPress" => "R3",
+            _ => CommonPadControl(control)
+        },
+        PadFamily.Switch => control switch
+        {
+            "buttonSouth" => "B",
+            "buttonEast" => "A",
+            "buttonWest" => "Y",
+            "buttonNorth" => "X",
+            "leftShoulder" => "L",
+            "rightShoulder" => "R",
+            "leftTrigger" => "ZL",
+            "rightTrigger" => "ZR",
+            "start" => "+",
+            "select" => "-",
+            "leftStickPress" => "LS",
+            "rightStickPress" => "RS",
+            _ => CommonPadControl(control)
+        },
+        _ => control switch
+        {
+            "buttonSouth" => "A",
+            "buttonEast" => "B",
+            "buttonWest" => "X",
+            "buttonNorth" => "Y",
+            "leftShoulder" => "LB",
+            "rightShoulder" => "RB",
+            "leftTrigger" => "LT",
+            "rightTrigger" => "RT",
+            "start" => "Start",
+            "select" => "Select",
+            "leftStickPress" => "LS",
+            "rightStickPress" => "RS",
+            _ => CommonPadControl(control)
+        }
+    };
+
+    private static string CommonPadControl(string control) => control switch
+    {
+        "leftStick" => "Левый стик",
+        "rightStick" => "Правый стик",
+        "dpad" => "D-pad",
+        "dpad/up" => "D-pad ↑",
+        "dpad/down" => "D-pad ↓",
+        "dpad/left" => "D-pad ←",
+        "dpad/right" => "D-pad →",
+        _ => null
+    };
 
     private static bool InGroup(InputBinding b, string group)
     {

@@ -11,6 +11,7 @@ public class ProjectileController : EntityController
     public CustomGravityComponent gravityComponent;
     public ProjectileComponent projectileComponent;
     public WeaponComponent weaponComponent;
+    public AbstractEntity shooter;
     public ParticleSystem groundParticlePrefab;
     public float curr;
     public bool isHit;
@@ -36,6 +37,7 @@ public class ProjectileController : EntityController
         base.OnCollisionEnter2D(collision);
         var contact = collision.GetContact(0);
         Vector2 velocity = baseFields.rb.linearVelocity;
+        Vector2 impact = collision.relativeVelocity;
         Vector2 reflected = Vector2.Reflect(transform.right, contact.normal);
 
         baseFields.rb.linearVelocity = reflected * velocity.magnitude/1.2f;
@@ -44,17 +46,25 @@ public class ProjectileController : EntityController
         transform.localScale *= 0.5f;
 
         isHit = true;
-        if (((1 << collision.gameObject.layer) & weaponComponent.attackLayer.value) != 0)
+        if (((1 << collision.collider.gameObject.layer) & weaponComponent.attackLayer.value) != 0)
         {
-            if (collision.gameObject.TryGetComponent(out Controller controller))
+            var controller = collision.collider.GetComponentInParent<AbstractEntity>();
+            if (controller != null && controller != shooter)
             {
                 baseFields.rb.linearVelocity /= 2.3f;
                 var hpSys = controller.GetControllerSystem<HealthSystem>();
 
-                if (baseFields.rb.linearVelocity.magnitude > 0.5f)
+                if (hpSys is { IsActive: true } && impact.magnitude / 2.3f > 0.5f)
                 {
                     DamageComponent dmg = weaponComponent.GetFullDamage();
-                    var hit = new HitInfo() { hitPosition = collision.contacts[0].point };
+                    var hit = new HitInfo()
+                    {
+                        Attacker = shooter,
+                        Target = controller,
+                        hitPosition = contact.point,
+                        AttackVelocity = -impact.normalized,
+                        WeaponType = weaponComponent.weaponType,
+                    };
                     new Damage(dmg).ApplyDamage(hpSys, ref hit);
                 }
             }

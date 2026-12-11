@@ -13,6 +13,12 @@ Shader "PixelDrawer/SpriteEmissive"
         [PerRendererData] _LiveBlendOn ("Live Blend On", Float) = 0
         [PerRendererData] _LiveBlendMode ("Live Blend Mode", Float) = 0
         [PerRendererData] _BackdropPremul ("Backdrop Premultiplied", Float) = 0
+        [PerRendererData] _RevealCenter ("Reveal Center", Vector) = (0,0,0,0)
+        [PerRendererData] _RevealAmount ("Reveal Amount", Float) = 0
+        [PerRendererData] _RevealRadius ("Reveal Radius", Float) = 2.5
+        [PerRendererData] _RevealSoftness ("Reveal Softness", Float) = 0.75
+        [PerRendererData] _RevealInsideAlpha ("Reveal Inside Alpha", Float) = 0.15
+        [PerRendererData] _RevealPixels ("Reveal Pixels", Float) = 32
 
         _Color ("Tint", Color) = (1,1,1,1)
         [HideInInspector] _NeutralWhite ("Neutral White", Float) = 0
@@ -124,6 +130,15 @@ Shader "PixelDrawer/SpriteEmissive"
                 return lerp(rgb, (half3)mixed, (half)saturate(back.a));
             }
 
+            #include "Assets/Resources/Shaders/HLSL/ForegroundReveal.hlsl"
+
+            float4 _RevealCenter;
+            float _RevealAmount;
+            float _RevealRadius;
+            float _RevealSoftness;
+            float _RevealInsideAlpha;
+            float _RevealPixels;
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float _NeutralWhite;
@@ -194,6 +209,7 @@ Shader "PixelDrawer/SpriteEmissive"
                 sprite.rgb = ApplyCorrection(sprite.rgb);
                 sprite.rgb = ApplyLiveBlend(sprite.rgb, input.uv);
                 sprite *= input.color;
+                sprite.a *= RevealAlpha(input.positionWS.xy, _RevealCenter, _RevealAmount, _RevealRadius, _RevealSoftness, _RevealInsideAlpha, _RevealPixels);
 
                 // Base color and alpha for URP 2D lighting.
                 SurfaceData2D surfaceData;

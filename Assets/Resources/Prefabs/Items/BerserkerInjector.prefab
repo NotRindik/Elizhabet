@@ -198,9 +198,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a26096d4b6d15c9488e21ee9f89be0dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  isOutlineEnable: 0
   sr: {fileID: 8898536269802696449}
   outlineMat: {fileID: 2100000, guid: 309501f84c75cf04f963bdf1ceda692d, type: 2}
+  color: {r: 1, g: 1, b: 1, a: 1}
+  thickness: 1
+  isOutlineEnable: 0
 --- !u!114 &7664437842204180553
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -218,18 +220,47 @@ MonoBehaviour:
   - rid: 1552449022191468671
   - rid: 1552449022191468672
   - rid: 5028198156588548197
+  - rid: 47898290838569637
   systems:
   - rid: 1552449022191468677
   EquipeOnStart: 0
+  indexName: BerserkerInjector
   references:
     version: 2
     RefIds:
+    - rid: 47898290838569637
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569638
+    - rid: 47898290838569638
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
     - rid: 1552449022191468670
       type: {class: ItemComponent, ns: , asm: Assembly-CSharp}
       data:
         itemPrefab: {fileID: 315041296391448366}
         _currentOwner: {fileID: 0}
         itemIcon: {fileID: -748680840, guid: 6e65f86219be6314f958731b3cb341fc, type: 3}
+        previewName: "\u0418\u043D\u044A\u0435\u043A\u0442\u043E\u0440 \u0431\u0435\u0440\u0441\u0435\u0440\u043A\u0430"
+        simplePreviewName: 
+        description: "\u0418\u043D\u044A\u0435\u043A\u0442\u043E\u0440 \u0441 \u0447\u0435\u043C-\u0442\u043E
+          \u043A\u0440\u0430\u0441\u043D\u044B\u043C \u0438 \u0431\u0435\u0437 \u043C\u0430\u0440\u043A\u0438\u0440\u043E\u0432\u043A\u0438.
+          \u0411\u044C\u0451\u0448\u044C \u0441\u0438\u043B\u044C\u043D\u0435\u0435,
+          \u0430 \u043D\u0430 \u0447\u0443\u0436\u0438\u0435 \u0443\u0434\u0430\u0440\u044B
+          \u0441\u0442\u0430\u043D\u043E\u0432\u0438\u0442\u0441\u044F \u0432\u0441\u0451
+          \u0440\u0430\u0432\u043D\u043E."
+        simpleDescription: 
         stackSize: 1
         breakSound: {fileID: 11400000, guid: 3807ab4652f3477489891ed1d0edea8b, type: 2}
     - rid: 1552449022191468671
@@ -265,12 +296,7 @@ MonoBehaviour:
             rid: 5028198156588548223
     - rid: 5028198156588548222
       type: {class: BerserkerModificatorComponent, ns: Systems, asm: Assembly-CSharp}
-      data:
-        damageConfig:
-          BaseDamage: 0
-          CritChance: 0
-          CritMultiplier: 0
-          Penetration: 0
+      data: 
     - rid: 5028198156588548223
       type: {class: BerserkerModificator, ns: Systems, asm: Assembly-CSharp}
       data:

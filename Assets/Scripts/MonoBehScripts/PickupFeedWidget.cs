@@ -81,7 +81,7 @@ public class PickupFeedWidget : MonoBehaviour
 
         var row = GetRow();
         var itemComponent = stack.GetItemComponentFromConfig<ItemComponent>();
-        row.Setup(itemComponent?.itemIcon, stack.itemName);
+        row.Setup(itemComponent?.itemIcon, ItemText.Name(stack));
         row.SetCount(1);
         row.TimeLeft = lifetime;
         row.SetRank(RankScale(0), RankAlpha(0), true);

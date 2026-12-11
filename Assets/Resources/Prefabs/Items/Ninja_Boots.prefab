@@ -110,14 +110,12 @@ MonoBehaviour:
   - rid: 1000
   - rid: 1001
   - rid: 1002
+  - rid: 47898290838569506
+  - rid: 47898290838569687
   systems:
   - rid: 1003
   EquipeOnStart: 0
-  armourItemComponent:
-    armourSprite: {fileID: 21300000, guid: 8c67ec3361ace534f86a3662368e97e1, type: 3}
-    armourPart: 2
-    isEquiped: 0
-    protection: 3
+  indexName: Ninja_Boots
   references:
     version: 2
     RefIds:
@@ -127,6 +125,14 @@ MonoBehaviour:
         itemPrefab: {fileID: 4322546648065253772}
         _currentOwner: {fileID: 0}
         itemIcon: {fileID: -1648998625, guid: d0c2981d37df2a7469c476bfb2ccd1b1, type: 3}
+        previewName: "\u0411\u043E\u0442\u0438\u043D\u043A\u0438 \u043D\u0438\u043D\u0434\u0437\u044F"
+        simplePreviewName: "\u0422\u0438\u0445\u0430\u044F \u043E\u0431\u0443\u0432\u044C"
+        description: "\u0411\u043E\u0442\u0438\u043D\u043A\u0438 \u043D\u0438\u043D\u0434\u0437\u044F
+          \u043D\u0430 \u043C\u044F\u0433\u043A\u043E\u0439 \u043F\u043E\u0434\u043E\u0448\u0432\u0435.
+          \u0422\u0438\u0445\u0438\u0435 \u0448\u0430\u0433\u0438, \u0438 \u0431\u043E\u043B\u044C\u0448\u0435
+          \u043D\u0438\u0447\u0435\u0433\u043E."
+        simpleDescription: "\u0427\u0451\u0440\u043D\u043E\u0435. \u0422\u0438\u0445\u043E\u0435.
+          \u041D\u043E\u0433\u0438."
         stackSize: 1
         breakSound: {fileID: 0}
     - rid: 1001
@@ -151,6 +157,32 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 47898290838569506
+      type: {class: ArmourItemComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        armourSprite: {fileID: 21300000, guid: 8c67ec3361ace534f86a3662368e97e1, type: 3}
+        prefabViewData: []
+        armourPart: 2
+        isEquiped: 0
+        protection: 3
+    - rid: 47898290838569687
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569688
+    - rid: 47898290838569688
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
 --- !u!50 &2703296871075398378
 Rigidbody2D:
   serializedVersion: 5

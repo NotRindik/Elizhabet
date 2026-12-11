@@ -63,7 +63,7 @@ namespace Systems
         }
 
         public bool CanPickUp(Carryable target) =>
-            IsActive && target && _carry.held == null && _carry.phase == CarryPhase.None;
+            IsActive && target && _carry.held == null && _carry.phase == CarryPhase.None && !target.IsStoodOnBy(owner);
 
         public void PickUp(Carryable target)
         {

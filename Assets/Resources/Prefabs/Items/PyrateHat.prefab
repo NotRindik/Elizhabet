@@ -57,6 +57,14 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 21300000, guid: 7d8d96d5aecb7364e8d132880a4c522d, type: 3}
     - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: indexName
+      value: PyrateHat
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: 'components.Array.data[4]'
+      value: 47898290838569703
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
       propertyPath: managedReferences[1000].itemIcon
       value: 
       objectReference: {fileID: 21300000, guid: 7d8d96d5aecb7364e8d132880a4c522d, type: 3}
@@ -65,16 +73,104 @@ PrefabInstance:
       value: 20
       objectReference: {fileID: 0}
     - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[1000].description
+      value: "\u041F\u0438\u0440\u0430\u0442\u0441\u043A\u0430\u044F \u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430.
+        \u041C\u043E\u0440\u044F \u043F\u043E\u0431\u043B\u0438\u0437\u043E\u0441\u0442\u0438
+        \u043D\u0435\u0442, \u0438 \u043E\u0442 \u044D\u0442\u043E\u0433\u043E \u043E\u043D\u0430
+        \u0435\u0449\u0451 \u0437\u0430\u0433\u0430\u0434\u043E\u0447\u043D\u0435\u0435."
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[1000].previewName
+      value: "\u041F\u0438\u0440\u0430\u0442\u0441\u043A\u0430\u044F \u0442\u0440\u0435\u0443\u0433\u043E\u043B\u043A\u0430"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
       propertyPath: managedReferences[1002]._currHealth
       value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: 'managedReferences[47898290838569703]'
+      value: Assembly-CSharp Systems.ItemDeathComponent
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: 'managedReferences[47898290838569704]'
+      value: Assembly-CSharp Systems.ShatterDeath
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[1000].simpleDescription
+      value: "\u0428\u0430\u043F\u043A\u0430. \u0411\u043E\u043B\u044C\u0448\u043E\u0435.
+        \u0412\u043E\u0434\u0430?"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[1000].simplePreviewName
+      value: "\u0411\u043E\u043B\u044C\u0448\u0430\u044F \u0448\u0430\u043F\u043A\u0430"
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].spin
+      value: 420
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].delay
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].gravity
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569703].strategy
+      value: 47898290838569704
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].cutAngle
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].duration
+      value: 0.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].launch.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].launch.y
+      value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].cutOffset
+      value: 0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].noiseCell
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
       propertyPath: managedReferences[191871496046247936].isEquiped
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].separation
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
       propertyPath: managedReferences[191871496046247936].armourView
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].edgeColor.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].edgeColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].edgeColor.g
+      value: 0.9
+      objectReference: {fileID: 0}
+    - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
+      propertyPath: managedReferences[47898290838569704].edgeColor.r
+      value: 0.6
       objectReference: {fileID: 0}
     - target: {fileID: 6706158416905345106, guid: bc0d6cf0c4b58f44f9e5af1630eb3985, type: 3}
       propertyPath: managedReferences[191871496046247936].prefabViewData.Array.size

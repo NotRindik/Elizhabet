@@ -111,9 +111,11 @@ MonoBehaviour:
   - rid: 1001
   - rid: 1002
   - rid: 191871496046247936
+  - rid: 47898290838569635
   systems:
   - rid: 1003
   EquipeOnStart: 0
+  indexName: HeadBase
   references:
     version: 2
     RefIds:
@@ -123,6 +125,17 @@ MonoBehaviour:
         itemPrefab: {fileID: 2490980398793566906}
         _currentOwner: {fileID: 0}
         itemIcon: {fileID: -6975542716587393877, guid: 342042fece436c04abb5e54cab9f393d, type: 3}
+        previewName: "\u041F\u0440\u043E\u0441\u0442\u043E\u0439 \u0433\u043E\u043B\u043E\u0432\u043D\u043E\u0439
+          \u0443\u0431\u043E\u0440"
+        simplePreviewName: "\u0428\u0430\u043F\u043A\u0430"
+        description: "\u0421\u0430\u043C\u043E\u0435 \u043F\u0440\u043E\u0441\u0442\u043E\u0435
+          \u043F\u0440\u0438\u043A\u0440\u044B\u0442\u0438\u0435 \u0434\u043B\u044F
+          \u0433\u043E\u043B\u043E\u0432\u044B. \u0421\u043F\u0430\u0441\u0430\u0435\u0442
+          \u043E\u0442 \u043A\u0430\u043F\u0430\u044E\u0449\u0435\u0439 \u0432\u043E\u0434\u044B
+          \u0438 \u043F\u043E\u0447\u0442\u0438 \u043D\u0438 \u043E\u0442 \u0447\u0435\u0433\u043E
+          \u0431\u043E\u043B\u044C\u0448\u0435."
+        simpleDescription: "\u0413\u043E\u043B\u043E\u0432\u0430. \u0417\u0430\u043A\u0440\u044B\u0442\u044C.
+          \u0422\u043E\u043D\u043A\u043E\u0435."
         stackSize: 1
         breakSound: {fileID: 0}
     - rid: 1001
@@ -147,10 +160,29 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 47898290838569635
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569636
+    - rid: 47898290838569636
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
     - rid: 191871496046247936
       type: {class: ArmourItemComponent, ns: Systems, asm: Assembly-CSharp}
       data:
         armourSprite: {fileID: 0}
+        prefabViewData: []
         armourPart: 0
         isEquiped: 0
         protection: 1

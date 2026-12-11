@@ -22,7 +22,8 @@ namespace Systems
             _healthComponent.OnTakeHit?.Invoke(who);
             _healthComponent.OnTakeHitSer?.Invoke();
 
-            EventBus.OnDamageApplied?.Invoke(who);
+            if (who.Target != null)
+                EventBus.OnDamageApplied?.Invoke(who);
             if (wasAlive && _healthComponent.currHealth <= 0)
             {
                 _healthComponent.OnDie?.Invoke(owner);

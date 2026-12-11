@@ -133,7 +133,7 @@ public class QuickItemTooltip : MonoBehaviour
         _builder.Clear();
 
         _builder.Append("<size=").Append(nameSizePercent).Append("%><color=#").Append(Hex(nameInk)).Append('>')
-            .Append(FitName(stack.itemName)).Append("</color></size>");
+            .Append(FitName(ItemText.Name(stack))).Append("</color></size>");
 
         var weapon = stack.GetItemComponentFromConfig<WeaponComponent>();
         var armour = stack.GetItemComponentFromConfig<ArmourItemComponent>();

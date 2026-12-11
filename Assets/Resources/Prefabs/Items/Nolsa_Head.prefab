@@ -110,14 +110,12 @@ MonoBehaviour:
   - rid: 1000
   - rid: 1001
   - rid: 1002
+  - rid: 47898290838569508
+  - rid: 47898290838569691
   systems:
   - rid: 1003
   EquipeOnStart: 0
-  armourItemComponent:
-    armourSprite: {fileID: 21300000, guid: 03e90053029fc96488524a64adab4618, type: 3}
-    armourPart: 0
-    isEquiped: 0
-    protection: 5
+  indexName: Nolsa_Head
   references:
     version: 2
     RefIds:
@@ -127,6 +125,15 @@ MonoBehaviour:
         itemPrefab: {fileID: 8066753248423573881}
         _currentOwner: {fileID: 0}
         itemIcon: {fileID: -6975542716587393877, guid: 342042fece436c04abb5e54cab9f393d, type: 3}
+        previewName: "\u0428\u0430\u043F\u043A\u0430 \u041D\u043E\u043B\u0441\u044B"
+        simplePreviewName: "\u0421\u0442\u0440\u0430\u043D\u043D\u0430\u044F \u0448\u0430\u043F\u043A\u0430"
+        description: "\u0413\u043E\u043B\u043E\u0432\u043D\u043E\u0439 \u0443\u0431\u043E\u0440
+          \u0438\u0437 \u043D\u0430\u0440\u044F\u0434\u0430, \u043A\u043E\u0442\u043E\u0440\u044B\u0439
+          \u0437\u0434\u0435\u0441\u044C \u043D\u0438\u043A\u0442\u043E \u043D\u0435
+          \u0443\u0437\u043D\u0430\u0451\u0442. \u041B\u0443\u0447\u0448\u0435, \u0447\u0435\u043C
+          \u043D\u0438\u0447\u0435\u0433\u043E."
+        simpleDescription: "\u0413\u043E\u043B\u043E\u0432\u0430. \u041C\u044F\u0433\u043A\u043E\u0435.
+          \u0421\u0442\u0440\u0430\u043D\u043D\u043E\u0435."
         stackSize: 1
         breakSound: {fileID: 0}
     - rid: 1001
@@ -151,6 +158,32 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 47898290838569508
+      type: {class: ArmourItemComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        armourSprite: {fileID: 21300000, guid: 03e90053029fc96488524a64adab4618, type: 3}
+        prefabViewData: []
+        armourPart: 0
+        isEquiped: 0
+        protection: 5
+    - rid: 47898290838569691
+      type: {class: ItemDeathComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        strategy:
+          rid: 47898290838569692
+    - rid: 47898290838569692
+      type: {class: ShatterDeath, ns: Systems, asm: Assembly-CSharp}
+      data:
+        delay: 0.15
+        duration: 0.8
+        launch: {x: 2, y: 4.5}
+        separation: 2.5
+        gravity: 9
+        spin: 420
+        cutOffset: 0.15
+        cutAngle: 30
+        noiseCell: 1
+        edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
 --- !u!50 &5535998007184757608
 Rigidbody2D:
   serializedVersion: 5

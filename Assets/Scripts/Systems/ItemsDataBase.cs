@@ -26,7 +26,8 @@ public class ItemsDataBase : SerializedScriptableObject
 
     private void BuildLookup()
     {
-        _lookup = new Dictionary<string, Item>(items.Length);
+        _lookup = new Dictionary<string, Item>(items?.Length ?? 0);
+        if (items == null) return;
 
         for (int i = 0; i < items.Length; i++)
         {
@@ -75,31 +76,52 @@ public class ItemsDataBase : SerializedScriptableObject
 }
 
 #if UNITY_EDITOR
-public class ItemsDataBasePostprocessor : AssetPostprocessor
+public class ItemsDataBasePostprocessor : AssetPostprocessor, UnityEditor.Build.IPreprocessBuildWithReport
 {
+    private static bool _pending;
+
+    public int callbackOrder => 0;
+
+    public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report) => RefreshAll();
+
     static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
     {
-        if (!HasRelevant(imported) && !HasRelevant(deleted) &&
-            !HasRelevant(moved) && !HasRelevant(movedFrom))
+        if (!HasRelevant(imported) && !HasRelevant(deleted) && !HasRelevant(moved) && !HasRelevant(movedFrom))
             return;
-        
-        EditorApplication.delayCall += RefreshAll;
+        Schedule();
     }
-    
+
+    [UnityEditor.Callbacks.DidReloadScripts]
+    private static void Schedule()
+    {
+        if (_pending)
+            return;
+        _pending = true;
+        EditorApplication.update += RefreshOnUpdate;
+    }
+
+    private static void RefreshOnUpdate()
+    {
+        if (EditorApplication.isCompiling || EditorApplication.isUpdating)
+            return;
+        EditorApplication.update -= RefreshOnUpdate;
+        _pending = false;
+        RefreshAll();
+    }
+
     private static bool HasRelevant(string[] paths)
     {
         foreach (var p in paths)
             if (p.EndsWith(".prefab") && p.Contains("/Resources/"))
                 return true;
         return false;
-    }[UnityEditor.Callbacks.DidReloadScripts]
+    }
 
     private static void RefreshAll()
     {
         foreach (var guid in AssetDatabase.FindAssets("t:ItemsDataBase"))
         {
-            var db = AssetDatabase.LoadAssetAtPath<ItemsDataBase>(
-                AssetDatabase.GUIDToAssetPath(guid));
+            var db = AssetDatabase.LoadAssetAtPath<ItemsDataBase>(AssetDatabase.GUIDToAssetPath(guid));
             if (db != null) db.LoadItems();
         }
     }

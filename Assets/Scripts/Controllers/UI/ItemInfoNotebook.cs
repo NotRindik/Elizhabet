@@ -320,7 +320,7 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         var health = stack.GetItemComponentFromConfig<HealthComponent>();
         var rarity = stack.GetItemComponentFromConfig<RarityComponent>();
 
-        AppendName(stack.itemName);
+        AppendName(ItemText.Name(stack));
         AppendCategory(prefab, weapon, armour, modificator, rarity);
 
         bool hasStats = false;
@@ -359,12 +359,13 @@ public class ItemInfoNotebook : MonoBehaviour, IPointerEnterHandler, IPointerExi
         }
 
         var itemConfig = stack.GetItemComponentFromConfig<ItemComponent>();
-        if (itemConfig != null && !string.IsNullOrWhiteSpace(itemConfig.description))
+        var description = ItemText.Description(itemConfig);
+        if (!string.IsNullOrWhiteSpace(description))
         {
             if (hasStats)
                 _builder.Append('\n');
             _builder.Append("<align=left><color=#").Append(Hex(DescriptionInk)).Append('>')
-                .Append(itemConfig.description.Trim()).Append("</color>");
+                .Append(description.Trim()).Append("</color>");
         }
 
         while (_builder.Length > 0 && _builder[_builder.Length - 1] == '\n')

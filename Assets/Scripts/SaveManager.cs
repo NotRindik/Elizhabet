@@ -191,6 +191,7 @@ public class PlayerSaveData
     public string lastSaveCapsuleId;
     public string lastSaveScene;
     public Dictionary<string, string> pickedUpItems = new();
+    public bool inventoryOpenedOnce;
 }
 
 public class PlayerSave : JsonSaveModule

@@ -4,7 +4,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using Systems;
 using UnityEngine;
 
@@ -24,6 +23,7 @@ public class Item : OptimizedController, IInteractable
 
     public bool isSelected { get; set; }
     public bool EquipeOnStart;
+    [SerializeField, HideInInspector] private string indexName;
     protected bool InitAfterInventory;
     protected Coroutine DestroyProcess;
     
@@ -35,7 +35,8 @@ public class Item : OptimizedController, IInteractable
     protected override IComponent[] DefaultComponents => new IComponent[]{
         new ItemComponent(),
         new ControllersBaseFields{ rb = GetComponent<Rigidbody2D>(), collider =  GetComponents<Collider2D>() }
-        ,new HealthComponent()};
+        ,new HealthComponent()
+        ,new ItemDeathComponent()};
 
     protected override ISystem[] DefaultSystems => new ISystem[]{new HealthSystem()};
 
@@ -61,11 +62,20 @@ public class Item : OptimizedController, IInteractable
     {
 
         if (!PrefabCheacker.IsPrefab(itemComponent.itemPrefab))
-        {
-            string cleanedName = Regex.Replace(gameObject.name, @"\s*\([^)]*\)$", "");
-            itemComponent.itemPrefab = Resources.Load<GameObject>($"{FileManager.Items}{cleanedName}");
-        }
+            itemComponent.itemPrefab = Resources.Load<GameObject>($"{FileManager.Items}{IndexName}");
     }
+
+    public string IndexName => string.IsNullOrEmpty(indexName) ? gameObject.name.Replace("(Clone)", string.Empty).Trim() : indexName;
+
+#if UNITY_EDITOR
+    protected override void OnValidate()
+    {
+        base.OnValidate();
+        var source = PrefabCheacker.IsPrefab(gameObject) ? gameObject : UnityEditor.PrefabUtility.GetCorrespondingObjectFromSource(gameObject);
+        if (source && indexName != source.name)
+            indexName = source.name;
+    }
+#endif
 
     protected override void Awake()
     {
@@ -96,7 +106,15 @@ public class Item : OptimizedController, IInteractable
 
         InitAfterInventory = true;
 
+        float? savedHealth = invComponents.TryGetValue(typeof(HealthComponent), out var saved) && saved is HealthComponent health
+            ? health.currHealth
+            : null;
+
         EnsureInitialized();
+
+        if (savedHealth.HasValue && GetControllerComponent<HealthComponent>() is { } restored)
+            restored.currHealth = savedHealth.Value;
+
         TryGetPrefabReference();
     }
 
@@ -141,8 +159,15 @@ public class Item : OptimizedController, IInteractable
     public IEnumerator DestroyRoutine()
     {
         yield return new WaitUntil(itemComponent.DestroyCondition);
+        PlayDeath();
         OnBreak();
         Destroy(gameObject);
+    }
+
+    private void PlayDeath()
+    {
+        var death = GetControllerComponent<ItemDeathComponent>() ?? GetControllerComponentDirect<ItemDeathComponent>();
+        death?.strategy?.Play(this, itemComponent.currentOwner);
     }
 
     protected virtual void OnBreak()
@@ -220,7 +245,10 @@ public class ItemComponent : IComponent,ISaveSerialize
     }
 
     public Sprite itemIcon;
+    public string previewName;
+    public string simplePreviewName;
     [TextArea(2, 5)] public string description;
+    [TextArea(2, 5)] public string simpleDescription;
     public int stackSize = 1;
     public EventSound breakSound;
     
@@ -232,7 +260,10 @@ public class ItemComponent : IComponent,ISaveSerialize
         if (itemConfig != null)
         {
             itemIcon = itemConfig.itemIcon;
+            previewName = itemConfig.previewName;
+            simplePreviewName = itemConfig.simplePreviewName;
             description = itemConfig.description;
+            simpleDescription = itemConfig.simpleDescription;
             stackSize = itemConfig.stackSize;
             breakSound = itemConfig.breakSound;
             itemPrefab = itemConfig.itemPrefab;

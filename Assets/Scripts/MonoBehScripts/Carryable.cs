@@ -18,6 +18,7 @@ public class Carryable : MonoBehaviour
 
     [Header("Interact")]
     public float handlePadding = 0.1f;
+    public float standTolerance = 0.1f;
     public Material outlineMaterial;
     public SpriteRenderer outlineRenderer;
 
@@ -31,6 +32,7 @@ public class Carryable : MonoBehaviour
 
     private Rigidbody2D _body;
     private Collider2D _collider;
+    private Collider2D[] _solids = { };
     private AbstractEntity _entity;
     private RigidbodyType2D _bodyType;
     private RigidbodyInterpolation2D _interpolation;
@@ -64,6 +66,7 @@ public class Carryable : MonoBehaviour
         _body = GetComponent<Rigidbody2D>();
         _collider = GetComponent<Collider2D>();
         _entity = GetComponent<AbstractEntity>();
+        _solids = System.Array.FindAll(GetComponentsInChildren<Collider2D>(true), c => !c.isTrigger);
         if (blockMask.value == 0) blockMask = LayerMask.GetMask("Ground", "Platform");
         if (damageMask.value == 0) damageMask = LayerMask.GetMask("Enemy", "Prop", "PropEnemy", "PlayerNoInteract");
         _renderer = outlineRenderer ? outlineRenderer : GetComponentInChildren<SpriteRenderer>();
@@ -96,9 +99,25 @@ public class Carryable : MonoBehaviour
 
     public bool CanBeTaken(AbstractEntity by)
     {
-        if (IsHeld || !isActiveAndEnabled) return false;
+        if (IsHeld || !isActiveAndEnabled || IsStoodOnBy(by)) return false;
         var carry = by.GetControllerSystem<CarrySystem>();
         return carry != null && carry.CanPickUp(this);
+    }
+
+    public bool IsStoodOnBy(AbstractEntity by)
+    {
+        if (by == null || _solids.Length == 0) return false;
+        var feet = by.mono.GetComponent<Collider2D>();
+        if (!feet) return false;
+        var f = feet.bounds;
+        foreach (var c in _solids)
+        {
+            if (!c || !c.enabled) continue;
+            var b = c.bounds;
+            if (f.max.x <= b.min.x || f.min.x >= b.max.x) continue;
+            if (f.min.y >= b.max.y - standTolerance && f.min.y <= b.max.y + standTolerance) return true;
+        }
+        return false;
     }
 
     public void Grab(AbstractEntity by)
@@ -187,10 +206,13 @@ public class Carryable : MonoBehaviour
 
     private void SetIgnore(bool ignore)
     {
-        if (!_collider) return;
-        foreach (var c in _carrierColliders)
-            if (c && c != _collider)
-                Physics2D.IgnoreCollision(_collider, c, ignore);
+        foreach (var own in _solids)
+        {
+            if (!own) continue;
+            foreach (var c in _carrierColliders)
+                if (c && c != own)
+                    Physics2D.IgnoreCollision(own, c, ignore);
+        }
         if (!ignore) _carrierColliders = System.Array.Empty<Collider2D>();
     }
 

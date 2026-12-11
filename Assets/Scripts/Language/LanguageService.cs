@@ -19,6 +19,7 @@ public class LanguageService : MonoBehaviour
     [Header("Levels")]
     [SerializeField, Min(1)] private int firstLevelSkill = 3;
     [SerializeField, Min(0)] private int levelSkillGrowth = 1;
+    [SerializeField, Min(0)] private int itemTextLevel = 2;
 
     [SerializeField] private LanguageVocabulary vocabulary = new();
 
@@ -43,6 +44,7 @@ public class LanguageService : MonoBehaviour
     public float Understood => _understood;
     public int LearningPoints => vocabulary.learningPoints;
     public int Level => LevelFor(LanguageSkill);
+    public bool ReadsItemTexts => Level >= itemTextLevel;
     public int SkillForLevel(int level) => level <= 0 ? 0 : firstLevelSkill * level + levelSkillGrowth * level * (level - 1) / 2;
     public float LevelProgress
     {

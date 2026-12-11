@@ -13,6 +13,7 @@ namespace  Systems
         private ContactFilter2D _filter;
 
         private Collider2D _nearestCol;
+        public Collider2D Nearest => _nearestCol;
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
