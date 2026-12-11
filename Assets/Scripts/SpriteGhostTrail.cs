@@ -9,6 +9,7 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
     public SpriteRenderer[] spriteRenderers;
     public float ghostLifetime = 0.3f;
     public float spawnInterval = 0.01f;
+    public bool useUnscaledTime;
 
     private bool isActive = false;
     private int capacity = 10;
@@ -52,7 +53,7 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
         {
             yield return _endOfFrame;
             CreateGhost();
-            yield return spawnIntervalTimer;
+            yield return useUnscaledTime ? new WaitForSecondsRealtime(spawnInterval) : (object)spawnIntervalTimer;
         }
 
         trailHandler = null;
@@ -114,7 +115,7 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
 
     public IEnumerator TimeToDeactive(FullObjectParts @object)
     {
-        yield return ghostLifeTimeTimer;
+        yield return useUnscaledTime ? new WaitForSecondsRealtime(ghostLifetime) : (object)ghostLifeTimeTimer;
         @object.SetActive(false);
     }
 

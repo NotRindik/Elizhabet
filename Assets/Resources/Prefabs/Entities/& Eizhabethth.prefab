@@ -27,6 +27,7 @@ GameObject:
   - component: {fileID: 4451847288465109682}
   - component: {fileID: 1158548536814062966}
   - component: {fileID: 9216772259841912547}
+  - component: {fileID: 4719305528610374823}
   m_Layer: 8
   m_Name: '& Eizhabethth'
   m_TagString: Untagged
@@ -85,7 +86,7 @@ MonoBehaviour:
       m_PersistentCalls:
         m_Calls: []
   abilitieContainer:
-    _list: 
+    _list: 06000000
   moveComponent:
     direction: {x: 0, y: 0}
     speed: 5
@@ -442,8 +443,10 @@ MonoBehaviour:
       serializedVersion: 2
       m_Bits: 21568
     rayLength: 1
+    rayStartOffset: 0.05
     groundedThreshold: 0.1
     ungroundedThreshold: 0.3
+    ungroundGraceTime: 0.08
     groundNormal: {x: 0, y: 1}
   platformComponent:
     unCollisionTime: 0.26
@@ -490,7 +493,9 @@ MonoBehaviour:
     reSpawnCoolDown: 4
   stepClimb:
     maxStepHeight: 0.3
+    minStepHeight: 0.03
     stepCheckDistance: 0.09
+    maxWalkableAngle: 50
     hightOffset: 0.73
     groundLayer:
       serializedVersion: 2
@@ -569,6 +574,22 @@ MonoBehaviour:
   iframeComponent:
     iFrameTime: 2
     blinkPerTime: 0.15
+  carryComponent:
+    reachTime: 0.18
+    holdDistance: 0.35
+    holdOffset: {x: 0, y: -0.15}
+    restOffset: {x: 0, y: -0.4}
+    followSharpness: 18
+    aimSharpness: 12
+    tapTime: 0.2
+    chargeTime: 0.8
+    chargeDistance: 0.1
+    minThrow: 4
+    maxThrow: 14
+    throwSpin: 90
+    placeTime: 0.2
+    placeDistance: 0.25
+    knockOut: 3
 --- !u!50 &1132891079139705279
 Rigidbody2D:
   serializedVersion: 5
@@ -988,6 +1009,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a812c9a60f804a341a129cf8dbb672c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerManipulator
+--- !u!114 &4719305528610374823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006618339421295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569805726cf57f94faf44aaf6a612e26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  character: {fileID: 11400000, guid: 9ef16af11fbd00b458458af588983112, type: 2}
+  headAnchor: {fileID: 0}
+  anchorOffset: {x: 0, y: 0.75, z: 0}
+  isPlayer: 1
+  nameConcept: 
 --- !u!1 &90380478254564859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1988,7 +2026,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 14
+  m_SortingOrder: 18
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 2d8cd38e9d1827a48b46a224a6c873d9, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2200,7 +2238,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 15
+  m_SortingOrder: 19
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: b5f4790c01ec3364cbfa7cad6031ea66, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2477,6 +2515,7 @@ MonoBehaviour:
   - {fileID: 6923508182640283848}
   ghostLifetime: 0.06
   spawnInterval: 0.02
+  useUnscaledTime: 0
 --- !u!1 &4850467790706205634
 GameObject:
   m_ObjectHideFlags: 0
@@ -3300,7 +3339,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 15
+  m_SortingOrder: 19
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: c8e9a1349ffd6c8459f45128e03a5233, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -4010,6 +4049,7 @@ MonoBehaviour:
   wind: {x: 0, y: 0}
   windStrength: {x: 0, y: 100}
   windFrequency: 1
+  useUnscaledTime: 0
   MinMaxAngle: {x: -180, y: 180}
   playerSort: {fileID: 3501025475502607904}
   hairSort: {fileID: 8962556200377325160}

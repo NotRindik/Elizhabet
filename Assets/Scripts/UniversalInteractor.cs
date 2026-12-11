@@ -77,6 +77,7 @@ public class AddItems : Interaction,IProvidesItems
 
         foreach (var item in items)
         {
+            if (!item) continue;
             var inst = Object.Instantiate(item,interactor.transform.position,Quaternion.identity);
             inv.SetItem(inst);
         }
@@ -225,6 +226,19 @@ public class ActiveGameObject : InteractionCondition
         return interactionObj.isActiveAndEnabled;
     }
 }
+
+public class NotGoingDialogue : InteractionCondition
+{
+    public override bool ConditionMet(UniversalInteractor owner, Interaction interaction, AbstractEntity entity)
+    {
+        var dlg = App.Instance.GetService<DialogueService>().Dialogue;
+
+        if (dlg == null)
+            return true;
+
+        return dlg.isRunningConversation == false;
+    }
+}
 [System.Serializable]
 public class InventoryHasFreeSpace : InteractionCondition
 {
@@ -237,7 +251,7 @@ public class InventoryHasFreeSpace : InteractionCondition
             return true;
 
         foreach (var item in provider.GetItems())
-            if (!inv.CanAcceptItem(item))
+            if (item && !inv.CanAcceptItem(item))
                 return false;
 
         return true;

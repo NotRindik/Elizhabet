@@ -16,6 +16,7 @@ public class HairChain : MonoBehaviour
     public Vector2 wind;
     [Sirenix.OdinInspector.MinMaxSlider(-180,300)] public Vector2 windStrength = new Vector2(0,100);
     public float windFrequency = 1f;
+    public bool useUnscaledTime;
 
     [Sirenix.OdinInspector.MinMaxSlider(-180,180)]
     public Vector2 MinMaxAngle;
@@ -74,7 +75,9 @@ public class HairChain : MonoBehaviour
     {
         hairSort.sortingOrder = playerSort.sortingOrder - 1;
 
-        float dt2 = Time.deltaTime * Time.deltaTime;
+        float dt = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        float time = useUnscaledTime ? Time.unscaledTime : Time.time;
+        float dt2 = dt * dt;
 
         Vector2 rootPos = root.position;
         Vector2 rootVel = rootPos - prevRoot;
@@ -95,7 +98,7 @@ public class HairChain : MonoBehaviour
             Vector2 vel = cur - prev[i];
             prev[i] = cur;
             
-            float windT = Mathf.Sin(Time.time * windFrequency + i * 0.3f) * 0.5f + 0.5f;
+            float windT = Mathf.Sin(time * windFrequency + i * 0.3f) * 0.5f + 0.5f;
             float strength = Mathf.Lerp(windStrength.x, windStrength.y, windT);
 
             cur += (gravity + wind * strength) * dt2;

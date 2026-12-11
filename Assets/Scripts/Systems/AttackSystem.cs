@@ -17,6 +17,7 @@ namespace Systems
         private WallEdgeClimbComponent _wallEdgeClimbComponent;
         private HookComponent _hookComponent;
         private FsmComponent _fsm;
+        private CarryComponent _carry;
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -28,6 +29,7 @@ namespace Systems
             _hookComponent = owner.GetControllerComponent<HookComponent>();
             _itemThrow = owner.GetControllerComponent<ItemThrowComponent>();
             _fsm = owner.GetControllerComponent<FsmComponent>();
+            _carry = owner.GetControllerComponent<CarryComponent>();
 
             _attackComponent.AttackCondition = AllowAttack;
             
@@ -54,7 +56,8 @@ namespace Systems
                    && !_itemThrow.isCharging 
                    && !_itemThrow.isThrowing 
                    && !_attackComponent.isAttackAnim 
-                   && _fsm.currentState != nameof(TakeHitState);
+                   && _fsm.currentState != nameof(TakeHitState)
+                   && (_carry == null || !_carry.IsCarrying);
         }
 
         public override void OnDisable()

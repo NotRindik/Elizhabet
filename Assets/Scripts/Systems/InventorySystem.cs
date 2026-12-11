@@ -113,16 +113,23 @@ namespace Systems
             if (item == null || item.isSelected || item == _inventoryComponent.ActiveItem)
                 return;
 
-            if (TryAddToExistingStack(item))
+            if (TryAddToExistingStack(item, out var existingStack))
+            {
+                _inventoryComponent.NotifyItemPickedUp(existingStack);
                 return;
+            }
 
             var newStack = CreateStack(item);
             if (AddStackToInventory(newStack, out bool inHotbar))
+            {
                 HandleActiveItem(item, newStack, inHotbar);
+                _inventoryComponent.NotifyItemPickedUp(newStack);
+            }
         }
-        
-        private bool TryAddToExistingStack(Item item)
+
+        private bool TryAddToExistingStack(Item item, out ItemStack addedTo)
         {
+            addedTo = null;
             foreach (var stack in _inventoryComponent.PickupSlots())
             {
                 if (stack == null)
@@ -142,6 +149,7 @@ namespace Systems
                         ));
                     SetActiveWeapon(_inventoryComponent.CurrentActiveIndex);
                     Object.Destroy(item.gameObject);
+                    addedTo = stack;
                     return true;
                 }
             }
@@ -258,7 +266,7 @@ namespace Systems
             }
             
             int actualIndex = list.FindIndex(s => ReferenceEquals(s, stack));
-            if (actualIndex >= 0 && actualIndex <= 4)
+            if (actualIndex >= 0 && actualIndex < count)
             {
                 SetActiveWeaponWithoutDestroy(actualIndex);
                 return;
@@ -304,6 +312,74 @@ namespace Systems
             }
         }
 
+        public void DropStack(ItemStack stack, float force = 4f)
+        {
+            if (stack == null || stack.Count == 0)
+                return;
+
+            bool wasActive = _inventoryComponent.ActiveItem != null && ReferenceEquals(stack, _inventoryComponent.ActiveStack);
+            int activeIndex = _inventoryComponent.CurrentActiveIndex;
+            if (wasActive)
+                SetActiveWeapon(-1);
+
+            var prefab = GameResourcesManager.Instance.ItemsDataBase.Get(stack.itemName);
+            var items = new List<Dictionary<Type, ISaveSerialize>>(stack.items);
+            _inventoryComponent.RemoveItemAnywhere(stack);
+
+            var origin = owner.transform;
+            float facing = origin.IsFacingLeft() ? -1f : 1f;
+
+            foreach (var data in items)
+            {
+                if (prefab == null)
+                    break;
+
+                var inst = Object.Instantiate(prefab.gameObject, origin.position + Vector3.up * 0.5f, Quaternion.identity);
+                SceneManager.MoveGameObjectToScene(inst, SceneLoader.SceneFlow.CurrentScene);
+                var item = inst.GetComponent<Item>();
+                item.InitAfterSpawnFromInventory(data);
+                var dir = new Vector2(facing, 0.8f + UnityEngine.Random.Range(-0.2f, 0.2f)).normalized;
+                item.Throw(dir, force * UnityEngine.Random.Range(0.85f, 1.15f));
+            }
+
+            if (wasActive)
+                SetNearestItem(Mathf.Max(activeIndex, 0), stack);
+        }
+
+        public int TakeItems(string itemName, int amount)
+        {
+            if (string.IsNullOrEmpty(itemName) || amount <= 0)
+                return 0;
+
+            var stacks = _inventoryComponent.AllSlotsFlat()
+                .Where(stack => stack != null && string.Equals(stack.itemName, itemName, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            if (stacks.Count == 0)
+                return 0;
+
+            bool wasActive = _inventoryComponent.ActiveItem != null && stacks.Any(stack => ReferenceEquals(stack, _inventoryComponent.ActiveStack));
+            int activeIndex = _inventoryComponent.CurrentActiveIndex;
+            var activeStack = _inventoryComponent.ActiveStack;
+            if (wasActive)
+                SetActiveWeapon(-1);
+
+            int taken = 0;
+            foreach (var stack in stacks)
+            {
+                while (taken < amount && stack.Count > 0)
+                {
+                    stack.RemoveLast();
+                    taken++;
+                }
+                if (taken >= amount)
+                    break;
+            }
+
+            if (wasActive)
+                SetNearestItem(Mathf.Max(activeIndex, 0), activeStack);
+            return taken;
+        }
+
         public void ThrowItem(Vector2 dir, float powerN, float force, float torque)
         {
             if (_inventoryComponent.ActiveItem)
@@ -343,7 +419,7 @@ namespace Systems
         {
             int current = _inventoryComponent.CurrentActiveIndex;
             
-            for (int i = current + 1; i < 5; i++)
+            for (int i = current + 1; i < _inventoryComponent.hotBar.Count; i++)
             {
                 if (_inventoryComponent.hotBar[i] != null)
                 {
@@ -462,6 +538,9 @@ namespace Systems
         
         public delegate void ActiveItemChangedHandler(Item current, Item previous);
         public event ActiveItemChangedHandler OnActiveItemChange;
+
+        public event Action<ItemStack> OnItemPickedUp;
+        public void NotifyItemPickedUp(ItemStack stack) => OnItemPickedUp?.Invoke(stack);
 
         private Item _activeItem;
 
@@ -655,6 +734,14 @@ namespace Systems
         public void AddItem(Dictionary<Type, ISaveSerialize> item)
         {
             items.Add(item);
+            OnQuantityChange?.Invoke(Count);
+        }
+
+        public void RemoveLast()
+        {
+            if (items.Count == 0)
+                return;
+            items.RemoveAt(items.Count - 1);
             OnQuantityChange?.Invoke(Count);
         }
 

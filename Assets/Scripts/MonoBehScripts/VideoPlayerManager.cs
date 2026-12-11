@@ -30,6 +30,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
 
     private VideoPlayer.EventHandler EndHandle;
     private VideoPlayer.EventHandler StartHandle;
+    private bool _holding;
 
     private void Awake()
     {
@@ -39,12 +40,10 @@ public class VideoPlayerManager : SerializedMonoBehaviour
 
         EndHandle = c =>
         {
-            RenderTexture.active = videoTexture;
-            GL.Clear(true, true, Color.clear);
-            RenderTexture.active = null;
-
+            Fill(Color.clear);
             onEnd.Invoke();
         };
+
     }
 
     private void CreateVideoTexture()
@@ -54,6 +53,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
             name = $"{gameObject.name}_VideoRT"
         };
         videoTexture.Create();
+        Fill(Color.clear);
 
         player.renderMode = VideoRenderMode.RenderTexture;
         player.targetTexture = videoTexture;
@@ -89,8 +89,39 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         }
     }
 
+    private void Fill(Color color)
+    {
+        var prev = RenderTexture.active;
+        RenderTexture.active = videoTexture;
+        GL.Clear(true, true, color);
+        RenderTexture.active = prev;
+    }
+
+    private void OnFirstFrame(VideoPlayer source, long frame)
+    {
+        player.frameReady -= OnFirstFrame;
+        player.sendFrameReadyEvents = false;
+        ReleaseTransition();
+    }
+
+    private void ReleaseTransition()
+    {
+        player.frameReady -= OnFirstFrame;
+        if (!_holding) return;
+        _holding = false;
+        if (TransitionEffect.Instance) TransitionEffect.Instance.Release();
+    }
+
     private void Play()
     {
+        if (!_holding && TransitionEffect.Instance)
+        {
+            _holding = true;
+            TransitionEffect.Instance.Hold();
+            player.sendFrameReadyEvents = true;
+            player.frameReady += OnFirstFrame;
+        }
+        Fill(Color.black);
         player.time = 0;
         player.Play();
         onStart.Invoke();
@@ -100,6 +131,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
     {
         player.loopPointReached -= EndHandle;
         player.started -= StartHandle;
+        ReleaseTransition();
     }
 
     private void OnDestroy()

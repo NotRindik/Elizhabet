@@ -14,7 +14,8 @@ public enum AbilityType
     Slide,
     SlideDash,
     WallRun,
-    Hook
+    Hook,
+    Carry
 }
 
 
@@ -61,6 +62,7 @@ namespace Controllers
         private SurfaceObjectDetectionSystem _surfaceObjectDetectionSystem = new();
         private PrefabViewSystem _prefavViewSystem = new();
         private GroundGravitySystem _groundGravitySystem = new();
+        private CarrySystem _carrySystem = new();
 
         private IFrameSystem _iFrameSystem = new();
 
@@ -103,6 +105,7 @@ namespace Controllers
         public PrefabViewComponent PrefabViewComponent = new PrefabViewComponent();
 
         public IFrameComponent iframeComponent = new();
+        public CarryComponent carryComponent = new();
         
         private JumpState jumpState;
         private JumpUpState jumpUpState;
@@ -184,6 +187,7 @@ namespace Controllers
             { AbilityType.SlideDash, _slideDashSystem },
             { AbilityType.WallRun, _wallRunSystem },
             { AbilityType.Hook, _hookSystem },
+            { AbilityType.Carry, _carrySystem },
         };
 
 
@@ -271,13 +275,13 @@ namespace Controllers
         }
         private void OnDrop(InputContext c)
         {
-            if (!attackComponent.isAttackAnim && fsmComponent.currentState != nameof(TakeHitState))
+            if (!attackComponent.isAttackAnim && fsmComponent.currentState != nameof(TakeHitState) && !carryComponent.IsCarrying)
                 _inventorySystem.ThrowItem();
         }
 
         private void ThrowItemAfterCharge(InputContext c)
         {
-            if (itemThrowComponent.isCharging && !itemThrowComponent.isThrowing && fsmComponent.currentState != nameof(TakeHitState))
+            if (itemThrowComponent.isCharging && !itemThrowComponent.isThrowing && fsmComponent.currentState != nameof(TakeHitState) && !carryComponent.IsCarrying)
                 _itemThrowSystem.Throw();
         }
         
@@ -288,7 +292,8 @@ namespace Controllers
             _throwPressAccepted = false;
 
             if (!attackComponent.isAttackAnim && inventoryComponent.ActiveItem
-                                              && fsmComponent.currentState != nameof(TakeHitState))
+                                              && fsmComponent.currentState != nameof(TakeHitState)
+                                              && !carryComponent.IsCarrying)
             {
                 _throwPressAccepted = true;
                 attackComponent.SetPlayersTakeControl(true);
@@ -355,7 +360,7 @@ namespace Controllers
 
         private void OnWeaponWheel(InputContext context)
         {
-            if (attackComponent.isAttackAnim || itemThrowComponent.isCharging)
+            if (attackComponent.isAttackAnim || itemThrowComponent.isCharging || carryComponent.IsCarrying)
                 return;
 
             float y = context.ReadValue<Vector2>().y;
@@ -368,7 +373,7 @@ namespace Controllers
 
         private void OnDash(InputContext c)
         {
-            if (dashComponent.allowDash &&
+            if (dashComponent.allowDash && !carryComponent.IsCarrying &&
                 dashComponent.DashProcess == null &&
                 wallEdgeClimbComponent.EdgeStuckProcess == null &&
                 !attackComponent.isAttackAnim && fsmComponent.currentState != nameof(TakeHitState))
@@ -379,7 +384,7 @@ namespace Controllers
 
         private void OnSlide(InputContext c)
         {
-            if (!attackComponent.isAttackAnim &&
+            if (!attackComponent.isAttackAnim && !carryComponent.IsCarrying &&
                 wallRunComponent.wallRunProcess == null &&
                 wallEdgeClimbComponent.EdgeStuckProcess == null && fsmComponent.currentState != nameof(TakeHitState))
             {
@@ -389,6 +394,9 @@ namespace Controllers
 
         private void OnGrablingHook(InputContext c)
         {
+            if (carryComponent.IsCarrying)
+                return;
+
             if (!slideComponent.isCeilOpen &&
                 slideComponent.SlideProcess != null &&
                 attackComponent.isAttackAnim && fsmComponent.currentState != nameof(TakeHitState))
@@ -461,7 +469,7 @@ namespace Controllers
             _fsmSystem.AddAnyTransition(wallRun, () => _wallRunSystem.CanStartWallRun() && ((cachedVelocity.y >= 2 && Mathf.Abs(LateVelocity.x) >= 4.2f) || !dashComponent.allowDash)  && wallRunComponent.canWallRun && wallRunComponent.wallRunProcess == null 
                                                                && Mathf.Approximately(moveComponent.direction.x, transform.FacingSign()) && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null  
                                                                && dashComponent.isDash == false && !hookComponent.isHooked&& attackComponent.isAttackAnim == false 
-                                                               && wallEdgeClimbComponent.EdgeStuckProcess == null);
+                                                               && wallEdgeClimbComponent.EdgeStuckProcess == null && !carryComponent.IsCarrying);
             
             _fsmSystem.AddAnyTransition(fall, () => !groundingComponent.isGround && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
                                                     && !hookComponent.isHooked && slideComponent.SlideProcess == null);
@@ -470,8 +478,8 @@ namespace Controllers
 
             _fsmSystem.AddAnyTransition(walk, () => Mathf.Abs(cachedVelocity.x) > 0.8f && groundingComponent.isGround
                                                    && !dashComponent.isDash && slideComponent.SlideProcess == null && wallRunComponent.wallRunProcess == null && !hookComponent.isHooked );
-            _fsmSystem.AddTransition(fallUp,wallEdge, () => _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
-            _fsmSystem.AddTransition(fall,wallEdge, () => _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+            _fsmSystem.AddTransition(fallUp,wallEdge, () => !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+            _fsmSystem.AddTransition(fall,wallEdge, () => !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
 
             _fsmSystem.AddAnyTransition(idle, () => Mathf.Abs(cachedVelocity.x) <= 1.5f  && Mathf.Abs(cachedVelocity.y) < 1.5f
                                                                                          && !dashComponent.isDash && wallEdgeClimbComponent.EdgeStuckProcess == null && groundingComponent.isGround 

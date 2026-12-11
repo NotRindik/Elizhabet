@@ -495,6 +495,17 @@
                 },
                 {
                     "name": "",
+                    "id": "ffc20422-8504-42ad-8ba7-40af570cbd92",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "GrablingHook",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "f201c6f7-7ba3-4349-8526-65e5d336ac1b",
                     "path": "<Mouse>/scroll",
                     "interactions": "",
@@ -693,6 +704,17 @@
                 },
                 {
                     "name": "",
+                    "id": "1b9d3abc-6c44-4f78-b851-96643d347ea8",
+                    "path": "<Gamepad>/leftTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "ThrowItem",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "3f3446bc-3df2-43ce-9e83-9a7fb9046988",
                     "path": "<Keyboard>/anyKey",
                     "interactions": "",
@@ -802,6 +824,24 @@
                     "name": "BookOpen",
                     "type": "Button",
                     "id": "fd140bd5-0313-4dfd-b323-a9fc4e49ab67",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "QuickInventory",
+                    "type": "Button",
+                    "id": "6b74e3a3-f49b-4aa8-8dd0-db856fdec950",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "DropItem",
+                    "type": "Button",
+                    "id": "5d0f3c8e-7a41-4b6e-9c2d-1e8f4a6b3c70",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -1281,7 +1321,40 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "BookOpen",
+                    "action": "QuickInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "9b2e6f14-3c58-4d7a-8e01-6a4c2f9d5b83",
+                    "path": "<Keyboard>/ctrl",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "DropItem",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c47a1d92-8e3b-4f65-a210-7d9e3b5c8f16",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "DropItem",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "256ff509-43de-476c-b7a3-2cadad7ef5b5",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "QuickInventory",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
@@ -1292,6 +1365,17 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "",
+                    "action": "FastAction",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "db89112e-fdb3-4e5b-9963-0d516163ed61",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
                     "action": "FastAction",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -1361,6 +1445,17 @@
                     "action": "Settings",
                     "isComposite": false,
                     "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "87a29e23-c920-4f0d-9284-6a2b36629240",
+                    "path": "<Gamepad>/start",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Settings",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
@@ -1387,6 +1482,109 @@
                     "processors": "",
                     "groups": "",
                     "action": "Test",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "Dialogue",
+            "id": "7560d70d-7e51-41da-bf8f-69da56c654f0",
+            "actions": [
+                {
+                    "name": "Next",
+                    "type": "Button",
+                    "id": "bd507ab2-819d-485f-bab0-ca6f271d418c",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
+                    "name": "Focus",
+                    "type": "Button",
+                    "id": "ee255e7d-251d-4118-8418-8950ecbdcf94",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "38952d0f-fcfb-423d-80f1-94407094081d",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Next",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "cb519f3f-f034-4b37-9781-f525f7f515da",
+                    "path": "<Keyboard>/enter",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Next",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1dcb72e5-e539-48f0-8e8e-dbc3906f068a",
+                    "path": "<Keyboard>/space",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Next",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "7d302e3a-2a95-4b43-9a48-7133fa6a2d30",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Next",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a44a0ec9-9a7c-4c70-a1bc-a14a9aa597f6",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Next",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "fa7ef957-235e-42a5-bd37-6f25a48cc661",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Focus",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "8b7a1232-6b82-46f6-b1ab-b68888c08c24",
+                    "path": "<Gamepad>/select",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Focus",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

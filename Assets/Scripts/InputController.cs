@@ -48,11 +48,13 @@ public class InputState : IComponent, IDisposable
 
     // UI
     public InputActionState Book = new();
+    public InputActionState QuickInventory = new();
     public InputActionState Back = new();
     public InputActionState Navigate = new();
     public InputActionState Submit = new();
     public InputActionState Cancel = new();
     public InputActionState FastPress = new();
+    public InputActionState DropItem = new();
 
     public InputState()
     {
@@ -75,11 +77,13 @@ public class InputState : IComponent, IDisposable
 
         // UI
         actionState.Add(nameof(Book), Book);
+        actionState.Add(nameof(QuickInventory), QuickInventory);
         actionState.Add(nameof(Back), Back);
         actionState.Add(nameof(Navigate), Navigate);
         actionState.Add(nameof(Submit), Submit);
         actionState.Add(nameof(Cancel), Cancel);
         actionState.Add(nameof(FastPress), FastPress);
+        actionState.Add(nameof(DropItem), DropItem);
         actionState.Add(nameof(ThrowItem), ThrowItem);
     }
 
@@ -171,11 +175,19 @@ public class PlayerSourceInput : IInputProvider, IDisposable
 
         _handlers.Clear();
 
+        _gamepadAim?.Dispose();
+        _gamepadAim = null;
+
         //InputState.Dispose();
     }
 
+    private GamepadAim _gamepadAim;
+
     public void Initialize(AbstractEntity owner)
     {
+        _gamepadAim?.Dispose();
+        _gamepadAim = new GamepadAim(InputState.Point, ((MonoBehaviour)owner).transform);
+
         inputActions = InputManager.inputActions;
         //InputState = new InputState();
         inputActions.Enable();
@@ -199,10 +211,12 @@ public class PlayerSourceInput : IInputProvider, IDisposable
 
         // UI
         Bind<bool>(inputActions.UI.BookOpen, InputState.Book);
+        Bind<bool>(inputActions.UI.QuickInventory, InputState.QuickInventory);
         Bind<Vector2>(inputActions.UI.Navigate, InputState.Navigate);
         Bind<bool>(inputActions.UI.Submit, InputState.Submit);
         Bind<bool>(inputActions.UI.Cancel, InputState.Cancel);
         Bind<bool>(inputActions.UI.FastAction, InputState.FastPress);
+        Bind<bool>(inputActions.UI.DropItem, InputState.DropItem);
         Bind<bool>(inputActions.UI.Back, InputState.Back);
     }
 

@@ -9,36 +9,71 @@ public class PausePage : MonoBehaviour
     private bool isShow = false;
 
     private Tween showTween;
+    private System.IDisposable _openEscape;
+    private System.IDisposable _closeEscape;
+
     public void Start()
     {
-        InputManager.inputActions.UI.Settings.performed += ShowHideAction;
+        _openEscape = InputManager.Instance.Escape.PushRoot(() => ShowHide(true));
     }
 
     public void OnDestroy()
     {
         showTween?.Kill();
-        InputManager.inputActions.UI.Settings.performed -= ShowHideAction;
-    }
+        CameraPointExtension.SetPaused(this, false);
+        _openEscape?.Dispose();
+        _closeEscape?.Dispose();
+        _openEscape = null;
+        _closeEscape = null;
 
-    public void ShowHideAction(InputAction.CallbackContext clx)
-    {
-        isShow = !isShow;
-        ShowHide(isShow);
+        if (isShow)
+        {
+            isShow = false;
+            TimeManager.UnFreeze();
+            InputManager.inputActions.Player.Enable();
+        }
     }
 
     public void MainMenu()
     {
-        TimeManager.UnFreeze();
+        ShowHide(false);
         GameModeManager.Instance.HandleStartRequest(GameModeManager.Instance.mainMenuMode);
     }
 
-    public void ShowHide(bool isShow)
+    public void ShowHide(bool show)
     {
+        if (isShow == show)
+            return;
+
+        isShow = show;
+
         showTween?.Kill();
-        showTween = CanvasGroup.DOFade(isShow ? 1 : 0,0.2f).SetUpdate(true);
-        
-        CanvasGroup.interactable = isShow;
-        CanvasGroup.blocksRaycasts = isShow;
-        TimeManager.FreezeUnFreeze(isShow);
+        showTween = CanvasGroup.DOFade(show ? 1 : 0,0.2f).SetUpdate(true);
+
+        CanvasGroup.interactable = show;
+        CanvasGroup.blocksRaycasts = show;
+
+        var input = InputManager.inputActions;
+        bool inDialogue = DIALOGUE.DialogueSystem.instance != null && DIALOGUE.DialogueSystem.instance.isRunningConversation;
+
+        if (show)
+        {
+            _closeEscape ??= InputManager.Instance.Escape.Push(() => ShowHide(false));
+            input.Player.Disable();
+            input.Dialogue.Disable();
+        }
+        else
+        {
+            _closeEscape?.Dispose();
+            _closeEscape = null;
+
+            if (inDialogue)
+                input.Dialogue.Enable();
+            else
+                input.Player.Enable();
+        }
+
+        TimeManager.FreezeUnFreeze(show);
+        CameraPointExtension.SetPaused(this, show);
     }
 }

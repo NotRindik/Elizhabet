@@ -3,174 +3,134 @@ using Controllers;
 using Systems;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
-public class BookController : UIController
+public class BookController : InventoryWindowController
 {
-    private InventorySlotsSystem _inventorySlotSystem;
-    private HealthComponent _healthComponent;
-    private ProtectionComponent _protectionComponent;
-
     public GameObject playerView;
 
-    public IInputProvider InputProvider;
-
     public AnimationComponent animationComponent;
-    private InventoryComponent _inventoryComponent;
-    private InventorySystem _inventorySystem;
-    public InventorySlotsComponent inventorySlotsComponent;
-    
+
     private Action<InputContext> BookOpenCloseHandler;
-    [NonSerialized] public bool _isBookOpen = false;
+    private Action<InputContext> _tabFallbackHandler;
+    private IDisposable _closeEscape;
 
-    public InventoryViewComponent InventoryViewComponent = new InventoryViewComponent();
-    public PlayerStatsView playerStats = new PlayerStatsView();
+    public override bool UsesBookStyle => true;
 
-    public Action<float> MaxHealthUpdater;
-    public Action<float> ProtectionUpdater;
-    public bool isInited;
-
-    protected override void Awake()
+    protected override bool IsWindowEnabled()
     {
-         base.Awake();
-    }
-
-
-    private void Start()
-    {
-        string isActive = "";
-
         var globalSaves = SaveManager.Instance.GetModule<GlobalSaves>();
+        return !(globalSaves.TryGetData("InventoryActive", out string isActive) && isActive == "0");
+    }
 
-        if (globalSaves.TryGetData("InventoryActive", out isActive))
+    public override void Init()
+    {
+        base.Init();
+        UseUnscaledTime();
+    }
+
+    private EyeLookAtCursorPreview _eyePreview;
+
+    public Texture PreviewTexture
+    {
+        get
         {
-            if (isActive == "0")
-                return;
+            var cam = playerView != null ? playerView.GetComponent<Camera>() : null;
+            return cam != null ? cam.targetTexture : null;
         }
-        
-
-        EventBus.OnPlayerChange += OnPlayerChange;
-
-        var player = ContextManager.Instance.player;
-        if (player != null)
-            OnPlayerChange(player);
     }
 
-    public void OnPlayerChange(PlayerController player)
+    public void SetPreviewActive(bool active, RawImage image = null)
     {
-        _inventoryComponent = player.GetControllerComponent<InventoryComponent>();
-        _inventorySystem = player.GetControllerSystem<InventorySystem>();
-        
-        if(BookOpenCloseHandler != null) 
-            InputProvider.GetState().Book.started -= BookOpenCloseHandler;
-        
-        InputProvider = player.GetControllerSystem<IInputProvider>();
-        _healthComponent = player.GetControllerComponent<HealthComponent>();
-        _protectionComponent = player.GetControllerComponent<ProtectionComponent>();
+        if (playerView == null)
+            return;
 
-        AddControllerComponent(_inventoryComponent);
-        AddControllerComponent(_healthComponent);
-        AddControllerComponent(_protectionComponent);
-        AddControllerSystem(_inventorySystem);
-        AddControllerSystem(InputProvider);
-        
-        SubInput();
-        DeInit();
-        Init();
+        playerView.SetActive(active);
+
+        if (_eyePreview == null)
+            _eyePreview = playerView.GetComponentInChildren<EyeLookAtCursorPreview>(true);
+        if (_eyePreview != null)
+            _eyePreview.SetPreviewImage(image);
     }
-    
-    public void Init()
-    {
 
-        if (_inventorySlotSystem == null)
+    private void UseUnscaledTime()
+    {
+        foreach (var animator in GetComponentsInParent<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var animator in GetComponentsInChildren<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var animator in playerView.GetComponentsInChildren<Animator>(true))
+            animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        foreach (var trail in playerView.GetComponentsInChildren<SpriteGhostTrail>(true))
+            trail.useUnscaledTime = true;
+        foreach (var hair in playerView.GetComponentsInChildren<HairChain>(true))
+            hair.useUnscaledTime = true;
+    }
+
+    public void Toggle()
+    {
+        if (_inventoryComponent == null)
+            return;
+
+        if (!IsOpen && !_inventoryComponent.IsStorageUnlocked)
         {
-            _inventorySlotSystem = new InventorySlotsSystem();
-
-            _inventorySlotSystem.Initialize(this);
-            _inventorySlotSystem.Refresh();
+            NotflicationManager.Instance.Send("Нужен рюкзак");
+            return;
         }
-        else
-        {
-            _inventorySlotSystem.ReInitPlayer();
-        }
-        
-        MaxHealthUpdater = c => playerStats.health.text = $"{c}";
-        ProtectionUpdater = c => playerStats.protecton.text = $"{c}";
 
-        MaxHealthUpdater?.Invoke(_healthComponent.maxHealth);
-        ProtectionUpdater?.Invoke(_protectionComponent.Protection);
-
-        _healthComponent.OnMaxHealthDataChanged += MaxHealthUpdater;
-        _protectionComponent.OnProtectionChange += ProtectionUpdater;
-        isInited = true;
+        SetOpen(!IsOpen);
     }
 
-    public void DeInit()
+    protected override void SubscribeInput()
     {
-        if(MaxHealthUpdater != null)
-            _healthComponent.OnMaxHealthDataChanged -= MaxHealthUpdater;
-        if(ProtectionUpdater != null)
-            _protectionComponent.OnProtectionChange -= ProtectionUpdater;
-    }
-
-    public void SubInput()
-    {
-        BookOpenCloseHandler = c =>
+        BookOpenCloseHandler = _ => Toggle();
+        _tabFallbackHandler = _ =>
         {
-            if (!_isBookOpen && !_inventoryComponent.IsStorageUnlocked)
-            {
-                NotflicationManager.Instance.Send("Нужен рюкзак");
-                return;
-            }
-
-            _isBookOpen = !_isBookOpen;
-            if (_isBookOpen)
-            {
-                InputProvider.GetState().Move.Update(true, Vector2.zero);
-                InputProvider.GetState().Attack.Enabled = false;
-                InputProvider.GetState().Move.Enabled = false;
-                InputProvider.GetState().Jump.Enabled = false;
-                InputProvider.GetState().GrablingHook.Enabled = false;
-                InputProvider.GetState().Crouch.Enabled = false;
-                InputProvider.GetState().Slide.Enabled = false; 
-                InputProvider.GetState().Dash.Enabled = false; 
-
-                animationComponent.CrossFade("Appear",0.1f);
-                InputProvider.GetState().Back.started += BookOpenCloseHandler;
-                playerView.gameObject.SetActive(true);
-            }
-            else
-            {
-                InputProvider.GetState().Attack.Enabled = true;
-                InputProvider.GetState().Move.Enabled = true;
-                InputProvider.GetState().Jump.Enabled = true;
-                InputProvider.GetState().GrablingHook.Enabled = true;
-                InputProvider.GetState().Crouch.Enabled = true;
-                InputProvider.GetState().Slide.Enabled = true;
-                InputProvider.GetState().Dash.Enabled = true;
-                playerView.gameObject.SetActive(false);
-                animationComponent.CrossFade("Disappear",0.1f);
-                InputProvider.GetState().Back.started -= BookOpenCloseHandler;
-            }
+            if (!QuickInventoryController.Exists)
+                Toggle();
         };
 
         InputProvider.GetState().Book.started += BookOpenCloseHandler;
+        InputProvider.GetState().QuickInventory.started += _tabFallbackHandler;
     }
 
-    protected override void ReferenceClean()
+    protected override void UnsubscribeInput()
     {
-        base.ReferenceClean();
-        if (!isInited)
+        if (BookOpenCloseHandler == null)
             return;
-        
-        EventBus.OnPlayerChange -= OnPlayerChange;
-        
-        if(BookOpenCloseHandler != null) 
-            InputProvider.GetState().Book.started -= BookOpenCloseHandler;
+
+        InputProvider.GetState().Book.started -= BookOpenCloseHandler;
+        InputProvider.GetState().QuickInventory.started -= _tabFallbackHandler;
         BookOpenCloseHandler = null;
-        if(_healthComponent.OnMaxHealthDataChanged != null) 
-            _healthComponent.OnMaxHealthDataChanged -= MaxHealthUpdater;
-        if(_protectionComponent.OnProtectionChange != null)
-            _protectionComponent.OnProtectionChange -= ProtectionUpdater;
+        _tabFallbackHandler = null;
+    }
+
+    protected override void OnOpenChanged(bool open)
+    {
+        if (open)
+        {
+            animationComponent.CrossFade("Appear", 0.1f);
+            _closeEscape ??= InputManager.Instance.Escape.Push(() => SetOpen(false));
+            SetPreviewActive(true);
+        }
+        else
+        {
+            SetPreviewActive(false);
+            animationComponent.CrossFade("Disappear", 0.1f);
+            ReleaseEscape();
+        }
+    }
+
+    private void ReleaseEscape()
+    {
+        _closeEscape?.Dispose();
+        _closeEscape = null;
+    }
+
+    public override void OnDestroy()
+    {
+        ReleaseEscape();
+        base.OnDestroy();
     }
 
     public void SetPage(int i)

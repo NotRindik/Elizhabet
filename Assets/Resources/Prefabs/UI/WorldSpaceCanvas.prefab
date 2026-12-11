@@ -123,10 +123,19 @@ MonoBehaviour:
     prewarmCount: 10
   - key: dialogue
     prefab: {fileID: 5914292867259063815, guid: 8e24d72aed7c1154c85c355ec7e80552, type: 3}
-    prewarmCount: 1
+    prewarmCount: 3
   - key: image
     prefab: {fileID: 5098854548759264516, guid: 203d9e5e76154924ca659b12fccfac5a, type: 3}
     prewarmCount: 3
+  - key: dialogueAmbient
+    prefab: {fileID: 5914292867259063815, guid: e8a7247747f84f2cbabbe2e019413004, type: 3}
+    prewarmCount: 3
+  - key: dialogueChoice
+    prefab: {fileID: 5914292867259063815, guid: d0c1b6ece39cfe2449e20b24fb9140f6, type: 3}
+    prewarmCount: 3
+  - key: progress
+    prefab: {fileID: 8254360401788193923, guid: 1e34a7357d88f514db1303b0f3089d36, type: 3}
+    prewarmCount: 2
 --- !u!114 &3743717962138092047
 MonoBehaviour:
   m_ObjectHideFlags: 0

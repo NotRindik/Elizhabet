@@ -309,6 +309,7 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 0}
     m_RemovedComponents:
+    - {fileID: 4719305528610374823, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
     - {fileID: 9216772259841912547, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
     - {fileID: 1158548536814062966, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
     - {fileID: 4451847288465109682, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}

@@ -193,6 +193,124 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!1 &3710492853164720511
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3710492853164720512}
+  - component: {fileID: 3710492853164720513}
+  - component: {fileID: 3710492853164720514}
+  - component: {fileID: 3710492853164720515}
+  - component: {fileID: 3710492853164720516}
+  m_Layer: 0
+  m_Name: DialogueService
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3710492853164720512
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 282925616610101927}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3710492853164720513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbde0a7267e2c85499da158b520f75dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogueViewBehaviour: {fileID: 0}
+  choiceViewBehaviour: {fileID: 0}
+--- !u!114 &3710492853164720514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16eeee7fce87d0249a54a3e034c05502, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogueSystem: {fileID: 3710492853164720513}
+  language: {fileID: 3710492853164720515}
+  overrides: {fileID: 11400000, guid: 43824208f6c73da45b96e5584be51858, type: 2}
+  bubbleGap: 8
+  stackSmoothTime: 0.08
+  fadeIn: 0.2
+  fadeOut: 0.15
+--- !u!114 &3710492853164720516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e04590c9548daf24bbf6e802ab7df364, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  textFont: {fileID: 11400000, guid: 34c585e09b8f77e4ca1def4eb3725914, type: 2}
+  iconFont: {fileID: 11400000, guid: be77e96ab877f9b4ca8fb2f29c6fd7ab, type: 2}
+  iconGlyph: L
+  iconSize: 72
+  textSize: 48
+  margin: {x: 48, y: 48}
+  spinDuration: 0.6
+  pauseDuration: 1.4
+  jumpHeight: 18
+  vignetteStrength: 0.75
+  vignetteInner: 0.45
+  fadeDuration: 0.25
+--- !u!114 &3710492853164720515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3710492853164720511}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242ccb114e9db30499e123f450d75f18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  concepts: {fileID: 11400000, guid: 02d5d5ccffad05745b3bd25484cca43a, type: 2}
+  runesFont: {fileID: 11400000, guid: be77e96ab877f9b4ca8fb2f29c6fd7ab, type: 2}
+  runesSize: 70
+  passiveGain: 0.12
+  synonymGain: 0.6
+  firstLevelSkill: 3
+  levelSkillGrowth: 1
+  vocabulary:
+    skillBonus: 0
+    learningPoints: 0
+    rewardedLevel: 0
+    concepts: []
+    words: []
+    lines: []
 --- !u!1 &3933608337832321611
 GameObject:
   m_ObjectHideFlags: 0
@@ -541,7 +659,7 @@ MonoBehaviour:
       Data: 0|ISaveModule[], Assembly-CSharp
     - Name: 
       Entry: 12
-      Data: 4
+      Data: 6
     - Name: 
       Entry: 7
       Data: 1|SaveManifest, Assembly-CSharp
@@ -598,6 +716,18 @@ MonoBehaviour:
     - Name: 
       Entry: 7
       Data: 6|PlayerSave, Assembly-CSharp
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 7|DialogueSave, Assembly-CSharp
+    - Name: 
+      Entry: 8
+      Data: 
+    - Name: 
+      Entry: 7
+      Data: 8|LanguageSave, Assembly-CSharp
     - Name: 
       Entry: 8
       Data: 
@@ -695,6 +825,7 @@ Transform:
   - {fileID: 8105164017828056041}
   - {fileID: 418711818241219118}
   - {fileID: 2548057126699114707}
+  - {fileID: 3710492853164720512}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7332840177627749932
@@ -722,6 +853,7 @@ MonoBehaviour:
     - {fileID: 2625820601213919784}
     - {fileID: 6420362631974271370}
     - {fileID: 7051636398306941660}
+    - {fileID: 3710492853164720514}
     SerializedBytesString: 
     Prefab: {fileID: 0}
     PrefabModificationsReferencedUnityObjects: []
@@ -733,7 +865,7 @@ MonoBehaviour:
         mscorlib
     - Name: 
       Entry: 12
-      Data: 9
+      Data: 10
     - Name: 
       Entry: 10
       Data: 0
@@ -761,6 +893,9 @@ MonoBehaviour:
     - Name: 
       Entry: 10
       Data: 8
+    - Name: 
+      Entry: 10
+      Data: 9
     - Name: 
       Entry: 13
       Data: 

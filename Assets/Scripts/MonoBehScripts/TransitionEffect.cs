@@ -11,6 +11,12 @@ public class TransitionEffect : MonoBehaviour, IGameService
 
     public bool IsBlending { get; private set; }
 
+    [SerializeField] private float maxHoldTime = 6f;
+    private int _holds;
+
+    public void Hold() => _holds++;
+    public void Release() => _holds = Mathf.Max(0, _holds - 1);
+
     private Coroutine currentRoutine;
 
     private Material runtimeMaterial;
@@ -36,6 +42,10 @@ public class TransitionEffect : MonoBehaviour, IGameService
 
     public IEnumerator BlendOutCoroutine(float duration = 1f, string effectName = "",Action onFinish = null)
     {
+        float waitStart = Time.realtimeSinceStartup;
+        while (_holds > 0 && Time.realtimeSinceStartup - waitStart < maxHoldTime)
+            yield return null;
+        _holds = 0;
         yield return BlendRoutine(1f, 0f, duration, effectName,onFinish);
     }
 

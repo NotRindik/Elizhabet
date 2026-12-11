@@ -67,6 +67,7 @@ public sealed class ManySpriteGetHit : MonoBehaviour
             var r = renderers[i];
             if (!r) continue;
             
+            r.GetPropertyBlock(_mpb);
             _mpb.SetFloat(FlashID, value);
             r.SetPropertyBlock(_mpb);
         }

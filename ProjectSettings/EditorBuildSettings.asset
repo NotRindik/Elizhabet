@@ -45,6 +45,8 @@ EditorBuildSettings:
     path: Assets/Scenes/Levels/RustDump/Rustdump_TrasherBossRoom.unity
     guid: f014bd99c72cfd444b0ec4cc2c99a8cb
   m_configObjects:
+    com.unity.addressableassets: {fileID: 11400000, guid: 6d7112f4f792596418fe8de252a76f4d, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: 48a9fbb934411f84195db2749adcbe05, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
+    com.unity.localization.settings: {fileID: 11400000, guid: a8bdc278e390c2b4abe761ace4547ad6, type: 2}
   m_UseUCBPForAssetBundles: 0

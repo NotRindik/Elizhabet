@@ -11,11 +11,21 @@ public class InputManager : MonoBehaviour, IGameService
     public static event Action OnRebindComplete;
     public static event Action<Vector2> OnMouseSensivityChange;
 
+    public EscapeStack Escape { get; } = new();
+
 
     private void OnDisable()
     {
         Cleanup();
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this && inputActions != null)
+            inputActions.UI.Settings.performed -= OnEscape;
+    }
+
+    private void OnEscape(InputAction.CallbackContext ctx) => Escape.Handle();
 
     public static void RebindAction(string actionName, int bindingIndex)
     {
@@ -106,6 +116,7 @@ public class InputManager : MonoBehaviour, IGameService
             Instance = this;
             inputActions = new Input();
             inputActions.Player.Enable();
+            inputActions.UI.Settings.performed += OnEscape;
             LoadRebinds();
             Debug.Log("InputManager: Initialized with MainController instance");
         }

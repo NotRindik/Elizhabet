@@ -14,6 +14,8 @@ public class Lever : BoolStateObject
     [SerializeField] private BetterEvent _onUse;
     public BetterEvent OnStartAfterSave;
 
+    public bool Used => IsUsed;
+
     protected override void OnLoaded()
     {
         _animator.Play(UsedHash, 0, 1f);

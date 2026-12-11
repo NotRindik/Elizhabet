@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [ExecuteAlways]
 [SaveDuringPlay]
@@ -10,6 +12,7 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
     [SerializeField] private Vector2 maxOffset = new(2f, 1.2f);
     [SerializeField] private float smoothTime = 0.2f;
     [SerializeField] private float deadzone = 0.1f;
+    [SerializeField] private bool gamepadMoveStickLook = true;
 
     [Header("Debug")]
     [SerializeField] private bool drawGizmos = true;
@@ -31,6 +34,19 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
     public int priority;
     public int Priority => priority;
 
+    private static readonly HashSet<object> _pausers = new();
+    public static bool IsPaused => _pausers.Count > 0;
+
+    public static void SetPaused(object owner, bool paused)
+    {
+        if (owner == null) return;
+        if (paused) _pausers.Add(owner);
+        else _pausers.Remove(owner);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetPausers() => _pausers.Clear();
+
     private void RefreshScreenCache()
     {
         int w = Screen.width;
@@ -51,11 +67,18 @@ public class CameraPointExtension : MonoBehaviour, ICameraExtension
         if(vcam.Follow == null) return;
         if(!vcam.Follow.gameObject.activeInHierarchy) return;
 
+        if (IsPaused)
+        {
+            _velocity = Vector3.zero;
+            state.RawPosition += _currentOffset;
+            _debugCameraPosition = state.RawPosition - _currentOffset;
+            return;
+        }
+
         RefreshScreenCache();
 
-        Vector2 mouse = InputManager.inputActions.Player.Point.ReadValue<Vector2>();
-        Vector2 normalized = GetNormalizedMouse(mouse);
-
+        Vector2 normalized = InputDevices.UsingGamepad ? Vector2.ClampMagnitude(gamepadMoveStickLook ? GamepadAim.Stick : GamepadAim.RightStick, 1f) : GetNormalizedMouse(InputManager.inputActions.Player.Point.ReadValue<Vector2>());
+        
         _debugNormalized = normalized;
 
         Vector3 targetOffset = new Vector3(normalized.x * maxOffset.x, normalized.y * maxOffset.y, 0f);
