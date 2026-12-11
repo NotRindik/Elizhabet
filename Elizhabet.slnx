@@ -1,0 +1,27 @@
+﻿<Solution>
+  <Project Path="NaughtyAttributes.Test.csproj" />
+  <Project Path="NaughtyAttributes.Core.csproj" />
+  <Project Path="UniTask.csproj" />
+  <Project Path="AYellowpaper.SerializedCollections.Editor.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="BetterHierarchy.csproj" />
+  <Project Path="AYellowpaper.SerializedCollections.csproj" />
+  <Project Path="FastScriptReload.Editor.csproj" />
+  <Project Path="UniTask.Linq.csproj" />
+  <Project Path="NaughtyAttributes.Editor.csproj" />
+  <Project Path="Assembly-CSharp-firstpass.csproj" />
+  <Project Path="IngameDebugConsole.Runtime.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="UniTask.Addressables.csproj" />
+  <Project Path="MackySoft.SerializeReferenceExtensions.Editor.csproj" />
+  <Project Path="CustomToolbar.csproj" />
+  <Project Path="BetterHierarchyDemoScripts.csproj" />
+  <Project Path="Assembly-CSharp-Editor-firstpass.csproj" />
+  <Project Path="UniTask.TextMeshPro.csproj" />
+  <Project Path="FastScriptReload.Runtime.csproj" />
+  <Project Path="MackySoft.SerializeReferenceExtensions.csproj" />
+  <Project Path="UniTask.Editor.csproj" />
+  <Project Path="Sirenix.OdinInspector.Modules.UnityMathematics.csproj" />
+  <Project Path="IngameDebugConsole.Editor.csproj" />
+  <Project Path="UniTask.DOTween.csproj" />
+</Solution>
