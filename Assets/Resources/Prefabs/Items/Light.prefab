@@ -677,7 +677,7 @@ MonoBehaviour:
         shake:
           frequency: 1
           amplitude: 2
-        shakeDuration: 1
+        shakeDuration: 0.2
     - rid: 5065678021935235226
       type: {class: LungeAttackComponent, ns: Systems, asm: Assembly-CSharp}
       data:

@@ -20,6 +20,7 @@ namespace Systems
         private GroundingComponent groundingComponent;
 
         private bool isAttacking;
+        private float _bufferedUntil = -1f;
 
         private InputState state;
         
@@ -47,6 +48,12 @@ namespace Systems
 
         private void OnAttackTriggered(InputContext ctx)
         {
+            if (animSystem.IsAttacking)
+            {
+                _bufferedUntil = Time.time + animSystem.InputBufferTime;
+                return;
+            }
+
             if (!policy.CanTrigger(owner))
                     return;
             
@@ -116,6 +123,7 @@ namespace Systems
 
         public void ForceStopped()
         {
+            _bufferedUntil = -1f;
             animSystem.EndAttack();
             attackComponent.SetPlayersTakeControl(false);
             WeaponSystem.EndDamage();
@@ -160,6 +168,19 @@ namespace Systems
             flipSystem.IsActive = true;
             attackComponent.isAttackFrame = true; 
             attackComponent.isAttackAnim = false;
+
+            if (_bufferedUntil >= Time.time)
+            {
+                _bufferedUntil = -1f;
+                owner.StartCoroutine(TriggerNextFrame());
+            }
+        }
+
+        private System.Collections.IEnumerator TriggerNextFrame()
+        {
+            yield return null;
+            if (state != null && attackComponent != null)
+                OnAttackTriggered(default);
         }
 
         protected override void OnUnequip()

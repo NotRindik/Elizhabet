@@ -119,7 +119,7 @@ namespace Systems
             
             TimeManager.StartHitStop(_meleeEffectComponent.duration, _meleeEffectComponent.slowdownFactor);
             
-            PlayerCamShake.Instance.Shake(_meleeEffectComponent.shake,1,0);
+            PlayerCamShake.Instance.Shake(_meleeEffectComponent.shake, _meleeEffectComponent.shakeDuration, 0);
         }
         public void Dispose()
         {

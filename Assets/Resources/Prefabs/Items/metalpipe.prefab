@@ -648,4 +648,4 @@ MonoBehaviour:
         shake:
           frequency: 1
           amplitude: 2
-        shakeDuration: 1
+        shakeDuration: 0.2

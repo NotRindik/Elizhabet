@@ -23,6 +23,9 @@ namespace Systems
 
         public Action OnAnimEnd;
 
+        public bool IsAttacking => _attackAnim.isAttackAnim;
+        public float InputBufferTime => _attackAnim.inputBufferTime;
+
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -120,6 +123,7 @@ namespace Systems
         public string[] combo;
         public string pogoAnim;
         public float comboResetTime = 0.6f;
+        public float inputBufferTime = 0.3f;
         public string[] partsToLock = { "LeftPivot", "RightHand", "& Eizhabethth" };
         public bool isAttackAnim;
         private int _index;
@@ -141,7 +145,7 @@ namespace Systems
 
         public void Tick(float deltaTime)
         {
-            if (!_timerActive)
+            if (!_timerActive || isAttackAnim)
                 return;
 
             _resetTimer -= deltaTime;

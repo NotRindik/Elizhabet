@@ -14,6 +14,8 @@ public static class TimeManager
     static int freezeCount;
 
     static bool isLocked;
+    static float hitStopHoldEnd;
+    static float hitStopFactor = 1f;
 
     public static float TimeScale => Time.timeScale;
     public static bool IsFrozen => freezeCount > 0;
@@ -46,6 +48,14 @@ public static class TimeManager
     {
         MonoBehaviour context = App.Instance;
         if (context == null) return;
+
+        float now = Time.unscaledTime;
+        if (hitStopRoutine != null && now < hitStopHoldEnd
+            && now + duration <= hitStopHoldEnd && slowdownFactor >= hitStopFactor)
+            return;
+
+        hitStopHoldEnd = now + duration;
+        hitStopFactor = slowdownFactor;
 
         if (hitStopRoutine != null) context.StopCoroutine(hitStopRoutine);
         hitStopRoutine = context.StartCoroutine(HitStop(duration, slowdownFactor, recoverTime));
@@ -85,6 +95,7 @@ public static class TimeManager
 
         gameplayScale = 1f;
         hitStopRoutine = null;
+        hitStopFactor = 1f;
         isLocked = false;
         Apply();
     }

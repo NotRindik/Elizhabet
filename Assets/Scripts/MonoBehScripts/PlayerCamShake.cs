@@ -42,6 +42,7 @@ public class PlayerCamShake : MonoBehaviour
     public void Shake(ShakeData data, float time, float delay = 0)
     {
         if (_isLocked) return;
+        if (delay <= 0f && _shakeProcess != null && _perlin != null && _perlin.m_AmplitudeGain > data.amplitude) return;
         RunShake(data, time, delay);
     }
     

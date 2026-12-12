@@ -449,7 +449,7 @@ MonoBehaviour:
         shake:
           frequency: 1
           amplitude: 2
-        shakeDuration: 1
+        shakeDuration: 0.2
     - rid: 47898290838569170
       type: {class: HealthSystem, ns: Systems, asm: Assembly-CSharp}
       data:
