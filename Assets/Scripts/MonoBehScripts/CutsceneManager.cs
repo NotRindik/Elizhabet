@@ -25,8 +25,16 @@ public class CutsceneManager : MonoBehaviour
     private void Awake()
     {
         director ??= GetComponent<PlayableDirector>();
-        Endhandle = c => onEnd.Invoke();
-        StartHandle = c => onStart.Invoke();
+        Endhandle = c =>
+        {
+            AutoSaveManager.Release(this);
+            onEnd.Invoke();
+        };
+        StartHandle = c =>
+        {
+            AutoSaveManager.Hold(this);
+            onStart.Invoke();
+        };
     }
     private void OnEnable()
     {
@@ -72,5 +80,6 @@ public class CutsceneManager : MonoBehaviour
         director.stopped -= Endhandle;
         director.played -= StartHandle;
         director.stopped -= SaveAfterEnd;
+        AutoSaveManager.Release(this);
     }
 }

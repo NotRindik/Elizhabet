@@ -26,6 +26,10 @@ public class Item : OptimizedController, IInteractable
     [SerializeField, HideInInspector] private string indexName;
     protected bool InitAfterInventory;
     protected Coroutine DestroyProcess;
+
+    private const string PickedKey = "picked";
+    private bool placedInScene;
+    private string worldKey;
     
     public ItemComponent itemComponent => 
         GetControllerComponent<ItemComponent>() ?? GetControllerComponentDirect<ItemComponent>();
@@ -42,6 +46,12 @@ public class Item : OptimizedController, IInteractable
 
     protected virtual void Start()
     {
+        if (placedInScene && SaveManager.Instance.GetModule<WorldScope>().HasFlag(worldKey))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         if (!InitAfterInventory)
         {
             EnsureInitialized();
@@ -79,6 +89,25 @@ public class Item : OptimizedController, IInteractable
 
     protected override void Awake()
     {
+        placedInScene = !gameObject.scene.isLoaded && !PrefabCheacker.IsPrefab(gameObject);
+        if (placedInScene)
+            worldKey = BuildWorldKey();
+    }
+
+    private string BuildWorldKey()
+    {
+        if (TryGetComponent(out SaveId saveId) && saveId.HasId)
+            return WorldKeyBuilder.Build(this, PickedKey);
+        var p = transform.position;
+        return $"{gameObject.scene.name}/{IndexName}@{p.x:F2},{p.y:F2}/{PickedKey}";
+    }
+
+    public void MarkPickedFromWorld()
+    {
+        if (!placedInScene)
+            return;
+        placedInScene = false;
+        SaveManager.Instance.GetModule<WorldScope>().SetFlag(worldKey);
     }
 
     public virtual void InitAfterSpawnFromInventory(Dictionary<Type, ISaveSerialize> invComponents)

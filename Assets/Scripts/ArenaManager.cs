@@ -64,6 +64,7 @@ public class ArenaManager : SerializedMonoBehaviour
         cts?.Dispose();
         cts = CancellationTokenSource.CreateLinkedTokenSource(this.GetCancellationTokenOnDestroy());
 
+        AutoSaveManager.Hold(this);
         OnArenaStart.Invoke();
         StartWave(0).Forget();
     }
@@ -151,12 +152,14 @@ public class ArenaManager : SerializedMonoBehaviour
         else
         {
             TimeManager.LockedHitStop(1,0.2f,1f);
+            AutoSaveManager.Release(this);
             OnArenaEnd.Invoke();
         }
     }
 
     void OnDestroy()
     {
+        AutoSaveManager.Release(this);
         cts?.Cancel();
         cts?.Dispose();
     }

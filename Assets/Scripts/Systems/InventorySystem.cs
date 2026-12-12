@@ -115,6 +115,7 @@ namespace Systems
 
             if (TryAddToExistingStack(item, out var existingStack))
             {
+                item.MarkPickedFromWorld();
                 _inventoryComponent.NotifyItemPickedUp(existingStack);
                 return;
             }
@@ -122,6 +123,7 @@ namespace Systems
             var newStack = CreateStack(item);
             if (AddStackToInventory(newStack, out bool inHotbar))
             {
+                item.MarkPickedFromWorld();
                 HandleActiveItem(item, newStack, inHotbar);
                 _inventoryComponent.NotifyItemPickedUp(newStack);
             }

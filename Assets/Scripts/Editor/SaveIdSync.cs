@@ -18,6 +18,7 @@ public static class SaveIdSync
         typeof(UniversalInteractor),
         typeof(SaveListener),
         typeof(SaveCapsule),
+        typeof(Item),
     };
 
     static SaveIdSync()
