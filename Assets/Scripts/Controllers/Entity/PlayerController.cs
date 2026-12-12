@@ -50,6 +50,7 @@ namespace Controllers
         private StickyHandsSystem _stickyHandsSystem = new();
         private HandsRotatoningSystem handsRotatoningSystem = new();
         private ManaSystem _manaSystem = new();
+        private ManaFurnaceSystem _manaFurnaceSystem = new();
         private ModificatorsSystem _modsSystem = new();
         private GravityScalerSystem _gravityScalerSystem = new();
         private PlayerTakeDamageSystem _playerTakeDamageSystem = new();
@@ -86,6 +87,7 @@ namespace Controllers
         public StickyHandsComponent stickyHandsComponent = new StickyHandsComponent();
         public HandsRotatoningComponent handsRotatoningComponent = new HandsRotatoningComponent();
         public ManaComponent manaComponent = new ManaComponent();
+        public ManaFurnaceComponent manaFurnaceComponent = new ManaFurnaceComponent();
         public ProtectionComponent protectionComponent = new ProtectionComponent();
         public ModificatorsComponent modsComponent = new ModificatorsComponent();
         public GravityScalerComponent gravityScalerComponent = new GravityScalerComponent();

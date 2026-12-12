@@ -181,6 +181,8 @@ public class InventorySave
     public List<ItemStackSave> storage = new();
     public List<ItemStackSave> armor = new();
     public List<ItemStackSave> accessories = new();
+    public List<ItemStackSave> manaBurning = new();
+    public List<ItemStackSave> manaReserve = new();
 }
 
 [Serializable]

@@ -73,6 +73,14 @@ public class PlayerSaveLoadManager : MonoBehaviour
         saveInventory.storage = inv.storage.Raw.Select(InventorySaveUtility.Capture).ToList();
         saveInventory.armor = inv.armor.Raw.Select(InventorySaveUtility.Capture).ToList();
         saveInventory.accessories = inv.accessories.Raw.Select(InventorySaveUtility.Capture).ToList();
+
+        var furnace = playerController.GetControllerComponent<ManaFurnaceComponent>();
+        if (furnace != null)
+        {
+            furnace.EnsureSlots();
+            saveInventory.manaBurning = furnace.burning.Raw.Select(InventorySaveUtility.Capture).ToList();
+            saveInventory.manaReserve = furnace.reserve.Raw.Select(InventorySaveUtility.Capture).ToList();
+        }
     }
 
     public void SetToNullSlots()
@@ -84,6 +92,14 @@ public class PlayerSaveLoadManager : MonoBehaviour
         InsertIntoNullSlots(inv.hotBar.Raw, saveInventory.hotBar, inv);
         InsertIntoNullSlots(inv.armor.Raw, saveInventory.armor, inv);
         InsertIntoNullSlots(inv.accessories.Raw, saveInventory.accessories, inv);
+
+        var furnace = playerController.GetControllerComponent<ManaFurnaceComponent>();
+        if (furnace != null)
+        {
+            furnace.EnsureSlots();
+            InsertIntoNullSlots(furnace.burning.Raw, saveInventory.manaBurning ?? new List<ItemStackSave>(), inv);
+            InsertIntoNullSlots(furnace.reserve.Raw, saveInventory.manaReserve ?? new List<ItemStackSave>(), inv);
+        }
         
         inv.storage.Clear();
         foreach (var stack in saveInventory.storage)

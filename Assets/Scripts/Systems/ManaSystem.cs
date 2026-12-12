@@ -37,7 +37,7 @@ namespace Systems
         {
             base.OnUpdate();
 
-            if(_manaComponent.CurrMana < _manaComponent.MaxMana)
+            if(_manaComponent.passiveRegen && _manaComponent.CurrMana < _manaComponent.MaxMana)
             {
                 if(_manaComponent.currTimeToManaStartRecover <= 0)
                 {
@@ -58,6 +58,8 @@ namespace Systems
         [SerializeField] private float _currMana;
         [SerializeField] public float timeToManaStartRecover, currTimeToManaStartRecover;
         [SerializeField] public float manaRecoverySpeed;
+        [Tooltip("Плейсхолдер: мана восстанавливается сама. Выключить, когда переработка предметов получит UI")]
+        public bool passiveRegen = true;
 
         public float MaxMana
         {

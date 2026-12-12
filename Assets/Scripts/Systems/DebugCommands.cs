@@ -30,6 +30,48 @@ public static class DebugCommands
         Debug.Log($"Spawned '{item.name}' at {position}");
     }
 
+    [ConsoleMethod("mana_burn", "Move one item from hotbar slot to mana furnace (reserve if furnace full)", "hotbarIndex")]
+    public static void ManaBurn(int hotbarIndex)
+    {
+        var player = ContextManager.Instance ? ContextManager.Instance.player : null;
+        if (player == null)
+            return;
+        var inv = player.GetControllerComponent<Systems.InventoryComponent>();
+        var furnace = player.GetControllerSystem<Systems.ManaFurnaceSystem>();
+        if (inv == null || furnace == null || hotbarIndex < 0 || hotbarIndex >= inv.hotBar.Count)
+            return;
+        var stack = inv.hotBar[hotbarIndex];
+        if (stack != null && stack == inv.ActiveStack)
+        {
+            Debug.LogWarning("mana_burn: this slot is equipped, switch to another slot first");
+            return;
+        }
+        bool ok = furnace.TryBurn(stack) || furnace.TryStore(stack);
+        Debug.Log(ok ? $"mana_burn: {stack?.itemName}" : "mana_burn: nothing moved");
+    }
+
+    [ConsoleMethod("mana_status", "Print mana furnace state")]
+    public static void ManaStatus()
+    {
+        var player = ContextManager.Instance ? ContextManager.Instance.player : null;
+        if (player == null)
+            return;
+        var comp = player.GetControllerComponent<Systems.ManaFurnaceComponent>();
+        var sys = player.GetControllerSystem<Systems.ManaFurnaceSystem>();
+        if (comp == null || sys == null)
+            return;
+        var sb = new System.Text.StringBuilder($"mana/s {comp.ManaPerSecond:F1}\n");
+        for (int i = 0; i < comp.burning.Raw.Count; i++)
+        {
+            var s = comp.burning.Raw[i];
+            sb.AppendLine(s == null ? $"burn {i}: -" : $"burn {i}: {s.itemName} {sys.RemainingSeconds(s):F0}s");
+        }
+        for (int i = 0; i < comp.reserve.Raw.Count; i++)
+            if (comp.reserve.Raw[i] != null)
+                sb.AppendLine($"reserve {i}: {comp.reserve.Raw[i].itemName}");
+        Debug.Log(sb.ToString());
+    }
+
     private static Vector3 ParsePosition(string[] args)
     {
         if (args.Length == 0)
