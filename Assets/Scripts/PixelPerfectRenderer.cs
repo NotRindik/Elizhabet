@@ -22,7 +22,16 @@ public class PixelPerfectRenderer : MonoBehaviour
     
     public bool subpixelEnabled = true;
 
+    [Tooltip("Держать текстуру с запасом и рендерить в её часть, чтобы зум не пересоздавал RT каждый кадр")]
+    public bool reuseTextureWhileZooming = true;
+    [Min(2)] public int textureCapacityStep = 64;
+
+    private int _logicalW;
+    private int _logicalH;
+
     private static readonly int SubpixelOffsetId = Shader.PropertyToID("_SubpixelOffset");
+    private static readonly int UVScaleId = Shader.PropertyToID("_UVScale");
+    private static readonly Rect FullRect = new Rect(0f, 0f, 1f, 1f);
 
     private bool IsActive => uiCamera != null && targetCamera != null;
 
@@ -100,6 +109,7 @@ public class PixelPerfectRenderer : MonoBehaviour
             UpdateSubpixelOffset(camera);
 
             camera.targetTexture = lowResTexture;
+            camera.rect = new Rect(0f, 0f, (float)_logicalW / lowResTexture.width, (float)_logicalH / lowResTexture.height);
             camera.worldToCameraMatrix = CalculateViewMatrix(SnapToPixel(camera.transform.position), camera.transform.rotation);
             if(camera.orthographic) camera.projectionMatrix = CalculateOrthoMatrix(camera);
             return;
@@ -119,6 +129,7 @@ public class PixelPerfectRenderer : MonoBehaviour
         if(camera == targetCamera)
         {
             camera.targetTexture = null;
+            camera.rect = FullRect;
             camera.ResetWorldToCameraMatrix();
             camera.ResetProjectionMatrix();
             return;
@@ -147,8 +158,8 @@ public class PixelPerfectRenderer : MonoBehaviour
 
     private Matrix4x4 CalculateOrthoMatrix(Camera cam)
     {
-        var halfW = lowResTexture.width * 0.5f / pixelsPerUnit;
-        var halfH = lowResTexture.height * 0.5f / pixelsPerUnit;
+        var halfW = _logicalW * 0.5f / pixelsPerUnit;
+        var halfH = _logicalH * 0.5f / pixelsPerUnit;
         return Matrix4x4.Ortho(-halfW, halfW, -halfH, halfH, cam.nearClipPlane, cam.farClipPlane);
     }
 
@@ -163,7 +174,7 @@ public class PixelPerfectRenderer : MonoBehaviour
         var pixelPosX = cam.transform.position.x / pixelSize;
         var pixelPosY = cam.transform.position.y / pixelSize;
 
-        subpixelOffsetUV = new Vector2((Mathf.Round(pixelPosX) - pixelPosX) / lowResTexture.width, (Mathf.Round(pixelPosY) - pixelPosY) / lowResTexture.height);
+        subpixelOffsetUV = new Vector2((Mathf.Round(pixelPosX) - pixelPosX) / _logicalW, (Mathf.Round(pixelPosY) - pixelPosY) / _logicalH);
     }
 
     private static int MakeEven(float value)
@@ -176,6 +187,16 @@ public class PixelPerfectRenderer : MonoBehaviour
         var heightUnits = cam.orthographic ? cam.orthographicSize * 2f : 2f * perspectiveReferenceDistance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         var h = MakeEven(heightUnits * pixelsPerUnit);
         var w = MakeEven(h * cam.aspect);
+        _logicalW = w;
+        _logicalH = h;
+
+        if(reuseTextureWhileZooming)
+        {
+            if(lowResTexture != null && lowResTexture.width >= w && lowResTexture.height >= h
+               && lowResTexture.width <= w * 2 && lowResTexture.height <= h * 2) return;
+            w = RoundUp(w, textureCapacityStep);
+            h = RoundUp(h, textureCapacityStep);
+        }
 
         if(lowResTexture != null && lowResTexture.width == w && lowResTexture.height == h) return;
 
@@ -192,6 +213,8 @@ public class PixelPerfectRenderer : MonoBehaviour
 
         lowResTexture.Create();
     }
+
+    private static int RoundUp(int value, int step) => (value + step - 1) / step * step;
 
     private void UpdateUIRT(Camera cam)
     {
@@ -210,6 +233,7 @@ public class PixelPerfectRenderer : MonoBehaviour
         if(lowResTexture == null || pixelPerfectMaterial == null) return;
 
         pixelPerfectMaterial.SetVector(SubpixelOffsetId, subpixelOffsetUV);
+        pixelPerfectMaterial.SetVector(UVScaleId, new Vector4((float)_logicalW / lowResTexture.width, (float)_logicalH / lowResTexture.height, 0f, 0f));
 
         _compositeCmd.Clear();
         _compositeCmd.SetRenderTarget(BuiltinRenderTextureType.CameraTarget);

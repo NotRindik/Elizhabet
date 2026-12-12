@@ -19,6 +19,12 @@ public class WireRope : MonoBehaviour
     public Sprite endMount;
     public Sprite tornWires;
 
+    [Header("Sprite variants (random, one texture)")]
+    public Sprite[] mountVariants = { };
+    public Sprite[] bodyVariants = { };
+    public Sprite[] endMountVariants = { };
+    public int variantSeed;
+
     [Header("Render")]
     public Material material;
     public string sortingLayer = "Default";
@@ -42,6 +48,7 @@ public class WireRope : MonoBehaviour
     private readonly List<Vector2> _pos = new();
     private readonly List<Vector2> _prev = new();
     private readonly List<Sprite> _sprites = new();
+    private readonly List<Link> _kinds = new();
     private readonly List<bool> _flip = new();
     private readonly List<Vector3> _verts = new();
     private readonly List<Vector2> _uvs = new();
@@ -57,11 +64,13 @@ public class WireRope : MonoBehaviour
 
     private int LinkCount => _sprites.Count;
 
+    private enum Link { None, Mount, Bare, Sleeve, Body, EndMount, Torn }
+
     private float SegmentLength
     {
         get
         {
-            var s = body ? body : mount;
+            var s = body ? body : bodyVariants is { Length: > 0 } && bodyVariants[0] ? bodyVariants[0] : mount;
             return s ? s.rect.height / s.pixelsPerUnit : 0.25f;
         }
     }
@@ -106,10 +115,12 @@ public class WireRope : MonoBehaviour
         }
 
         _sprites.Clear();
+        _kinds.Clear();
         _flip.Clear();
         for (int i = 0; i < count; i++)
         {
             _sprites.Add(null);
+            _kinds.Add(Link.None);
             _flip.Add(false);
         }
 
@@ -125,7 +136,8 @@ public class WireRope : MonoBehaviour
         if (material) _renderer.sharedMaterial = material;
         _renderer.sortingLayerName = sortingLayer;
         _renderer.sortingOrder = sortingOrder;
-        var tex = body ? body.texture : mount ? mount.texture : null;
+        var any = body ? body : bodyVariants is { Length: > 0 } && bodyVariants[0] ? bodyVariants[0] : mount;
+        var tex = any ? any.texture : null;
         if (!tex) return;
         _block ??= new MaterialPropertyBlock();
         _renderer.GetPropertyBlock(_block);
@@ -243,7 +255,7 @@ public class WireRope : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             _flip[i] = false;
-            _sprites[i] = SpriteFor(i, n);
+            Set(i, KindFor(i, n));
         }
 
         if (!IsBroken) return;
@@ -255,41 +267,72 @@ public class WireRope : MonoBehaviour
     {
         if (tip >= 0 && tip < LinkCount && tornWires)
         {
-            _sprites[tip] = tornWires;
+            Set(tip, Link.Torn);
             _flip[tip] = hangsDown;
         }
         if (next < 0 || next >= LinkCount) return;
 
         int dir = next > tip ? 1 : -1;
         int bodies = 0;
-        for (int i = next; i >= 0 && i < LinkCount && (_sprites[i] == body || _sprites[i] == sleeve); i += dir)
-            if (_sprites[i] == body) bodies++;
+        for (int i = next; i >= 0 && i < LinkCount && (_kinds[i] == Link.Body || _kinds[i] == Link.Sleeve); i += dir)
+            if (_kinds[i] == Link.Body) bodies++;
 
         if (bodies < minInsulation && bareWires)
         {
-            for (int i = next; i >= 0 && i < LinkCount && (_sprites[i] == body || _sprites[i] == sleeve); i += dir)
+            for (int i = next; i >= 0 && i < LinkCount && (_kinds[i] == Link.Body || _kinds[i] == Link.Sleeve); i += dir)
             {
-                _sprites[i] = bareWires;
+                Set(i, Link.Bare);
                 _flip[i] = false;
             }
             return;
         }
 
-        if (sleeve && _sprites[next] == body)
+        if (sleeve && _kinds[next] == Link.Body)
         {
-            _sprites[next] = sleeve;
+            Set(next, Link.Sleeve);
             _flip[next] = hangsDown;
         }
     }
 
-    private Sprite SpriteFor(int i, int n)
+    private void Set(int i, Link kind)
     {
-        if (i == 0 && mount) return mount;
-        if (i == n - 1 && end && endMount) return endMount;
-        int offset = mount ? 1 : 0;
-        if (i - offset < bareCount && bareWires) return bareWires;
-        if (i - offset == bareCount && sleeve) return sleeve;
-        return body;
+        _kinds[i] = kind;
+        _sprites[i] = SpriteOf(kind, i);
+    }
+
+    private Sprite SpriteOf(Link kind, int i) => kind switch
+    {
+        Link.Mount => Pick(mountVariants, mount, i),
+        Link.Bare => bareWires,
+        Link.Sleeve => sleeve,
+        Link.Body => Pick(bodyVariants, body, i),
+        Link.EndMount => Pick(endMountVariants, endMount, i),
+        Link.Torn => tornWires,
+        _ => null
+    };
+
+    private Sprite Pick(Sprite[] variants, Sprite fallback, int i)
+    {
+        if (variants == null || variants.Length == 0)
+            return fallback;
+        uint h = (uint)(i * 73856093) ^ (uint)(variantSeed * 19349663) ^ 0x9E3779B9u;
+        h ^= h >> 16;
+        h *= 0x85EBCA6Bu;
+        h ^= h >> 13;
+        var s = variants[h % (uint)variants.Length];
+        return s ? s : fallback;
+    }
+
+    private Link KindFor(int i, int n)
+    {
+        bool hasMount = mount || mountVariants is { Length: > 0 };
+        bool hasEnd = endMount || endMountVariants is { Length: > 0 };
+        if (i == 0 && hasMount) return Link.Mount;
+        if (i == n - 1 && end && hasEnd) return Link.EndMount;
+        int offset = hasMount ? 1 : 0;
+        if (i - offset < bareCount && bareWires) return Link.Bare;
+        if (i - offset == bareCount && sleeve) return Link.Sleeve;
+        return Link.Body;
     }
 
     public void Break() => BreakFraction(defaultBreak);

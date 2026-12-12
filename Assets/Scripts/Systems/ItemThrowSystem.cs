@@ -24,6 +24,8 @@ namespace Systems
 
         private EventSoundInstance _charge,_charged,_throw;
         private readonly WorldProgressBar _bar = new();
+        private ThrowTrajectoryPreview _preview;
+        private InventoryComponent _inventory;
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -33,6 +35,8 @@ namespace Systems
             composer = owner.GetControllerComponent<AnimationComponentsComposer>();
             handsRotatoningSystem = owner.GetControllerSystem<HandsRotatoningSystem>();
             inventorySystem = owner.GetControllerSystem<InventorySystem>();
+            _inventory = owner.GetControllerComponent<InventoryComponent>();
+            _preview = new ThrowTrajectoryPreview(throwComponent);
             inputProvider = owner.GetControllerSystem<IInputProvider>();
             pointHandler = c => pointPos = c.ReadValue<Vector2>();
             owner.OnGizmosUpdate += OnDrawGizmos;
@@ -76,6 +80,7 @@ namespace Systems
             
             throwComponent.isCharging = false;
             _bar.Hide();
+            _preview.Hide();
 
             float power = throwComponent.timeToMax - time;
             time = throwComponent.throwTime;
@@ -128,6 +133,7 @@ namespace Systems
                 var t = time/ throwComponent.timeToMax;
                 CalculateChargeHandPos(t);
                 _bar.Set(1f - t);
+                UpdatePreview(throwComponent.timeToMax - time);
                 if (!isCharged && time <= 0)
                 {
                     AudioManager.instance.PlayEvent(_charged);
@@ -138,6 +144,7 @@ namespace Systems
             }
 
             _bar.Hide();
+            _preview.Hide();
             yield return null;
             
             if (!attackComponent.isAttackAnim)
@@ -177,6 +184,24 @@ namespace Systems
         }
 
 
+        private void UpdatePreview(float power)
+        {
+            var item = _inventory != null ? _inventory.ActiveItem : null;
+            if (!item || !(throwComponent.previewWithMouse || InputDevices.UsingGamepad))
+            {
+                _preview.Hide();
+                return;
+            }
+
+            var cam = Camera.main;
+            if (!cam)
+                return;
+
+            Vector2 origin = handsRotatoningComponent.handRotatoning[Side.Right].transform.position;
+            Vector2 target = cam.ScreenToWorldPoint(pointPos);
+            _preview.Show(item, origin, (target - origin) * (throwComponent.power * power));
+        }
+
         public void OnDrawGizmos()
         {
             Gizmos.color = Color.magenta;
@@ -185,6 +210,7 @@ namespace Systems
         public void Dispose()
         {
             _bar.Hide();
+            _preview?.Destroy();
             inputProvider.GetState().Point.performed -= pointHandler;
             owner.OnGizmosUpdate -= OnDrawGizmos;
         }
@@ -200,7 +226,143 @@ namespace Systems
         public bool isThrowing;
         public Vector2 offset = new Vector2(0.1f, 0.7f);
         public Vector3 barOffset = new Vector3(0f, 0.25f, 0f);
+
+        [Header("Trajectory preview")]
+        public bool previewWithMouse;
+        public Material previewMaterial;
+        public Color previewColor = new Color(1f, 1f, 1f, 0.6f);
+        public float previewWidth = 0.04f;
+        public float previewMaxTime = 1.5f;
+        public int previewSteps = 45;
+        public float previewMarkerRadius = 0.15f;
+        public string previewSortingLayer = "Default";
+        public int previewSortingOrder = 50;
         
         public EventSound charge,charged,@throw;
+    }
+}
+
+namespace Systems
+{
+    internal class ThrowTrajectoryPreview
+    {
+        private const int MarkerSegments = 16;
+
+        private readonly ItemThrowComponent _settings;
+        private readonly Vector3[] _points;
+        private readonly Vector3[] _marker = new Vector3[MarkerSegments + 1];
+        private readonly RaycastHit2D[] _hits = new RaycastHit2D[8];
+        private GameObject _root;
+        private LineRenderer _line;
+        private LineRenderer _circle;
+
+        public ThrowTrajectoryPreview(ItemThrowComponent settings)
+        {
+            _settings = settings;
+            _points = new Vector3[Mathf.Max(2, settings.previewSteps + 1)];
+        }
+
+        public void Show(Item item, Vector2 origin, Vector2 impulse)
+        {
+            var rb = item.GetComponent<Rigidbody2D>();
+            if (!rb)
+            {
+                Hide();
+                return;
+            }
+
+            Ensure();
+
+            float mass = rb.mass > 0f ? rb.mass : 1f;
+            Vector2 velocity = impulse / mass;
+            Vector2 gravity = Physics2D.gravity * rb.gravityScale;
+            float damping = rb.linearDamping;
+            int mask = Physics2D.GetLayerCollisionMask(item.gameObject.layer) & ~LayerMask.GetMask("Player");
+            var filter = new ContactFilter2D { useTriggers = false };
+            filter.SetLayerMask(mask);
+
+            int steps = _points.Length - 1;
+            float dt = _settings.previewMaxTime / steps;
+            Vector2 pos = origin;
+            _points[0] = pos;
+            int count = 1;
+            bool landed = false;
+
+            for (int i = 0; i < steps; i++)
+            {
+                velocity += gravity * dt;
+                velocity *= 1f / (1f + dt * damping);
+                Vector2 next = pos + velocity * dt;
+                Vector2 delta = next - pos;
+                float dist = delta.magnitude;
+                if (dist > 0f && Physics2D.Raycast(pos, delta / dist, filter, _hits, dist) > 0)
+                {
+                    _points[count++] = _hits[0].point;
+                    pos = _hits[0].point;
+                    landed = true;
+                    break;
+                }
+                pos = next;
+                _points[count++] = pos;
+            }
+
+            _line.positionCount = count;
+            _line.SetPositions(_points);
+            _line.enabled = true;
+
+            _circle.enabled = landed;
+            if (landed)
+            {
+                float r = _settings.previewMarkerRadius;
+                for (int i = 0; i <= MarkerSegments; i++)
+                {
+                    float a = i * Mathf.PI * 2f / MarkerSegments;
+                    _marker[i] = pos + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
+                }
+                _circle.positionCount = _marker.Length;
+                _circle.SetPositions(_marker);
+            }
+        }
+
+        public void Hide()
+        {
+            if (_line) _line.enabled = false;
+            if (_circle) _circle.enabled = false;
+        }
+
+        public void Destroy()
+        {
+            if (_root) UnityEngine.Object.Destroy(_root);
+        }
+
+        private void Ensure()
+        {
+            if (_root)
+                return;
+
+            _root = new GameObject("ThrowTrajectoryPreview");
+            UnityEngine.Object.DontDestroyOnLoad(_root);
+            var material = _settings.previewMaterial ? _settings.previewMaterial : new Material(Shader.Find("Sprites/Default"));
+            _line = Create("Arc", material);
+            _line.textureMode = LineTextureMode.Tile;
+            _circle = Create("Landing", material);
+            _circle.loop = true;
+        }
+
+        private LineRenderer Create(string name, Material material)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(_root.transform, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = true;
+            lr.sharedMaterial = material;
+            lr.startColor = lr.endColor = _settings.previewColor;
+            lr.widthMultiplier = _settings.previewWidth;
+            lr.numCapVertices = 2;
+            lr.sortingLayerName = _settings.previewSortingLayer;
+            lr.sortingOrder = _settings.previewSortingOrder;
+            lr.enabled = false;
+            return lr;
+        }
     }
 }

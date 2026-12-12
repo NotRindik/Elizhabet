@@ -166,6 +166,8 @@ public class DialogueService : MonoBehaviour, IGameService
         dialogueSystem.StopConversation();
     }
 
+    public bool CanSkip => _skipEscape != null;
+
     private void ReleaseSkip()
     {
         _skipEscape?.Dispose();

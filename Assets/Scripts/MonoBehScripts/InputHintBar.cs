@@ -19,7 +19,8 @@ public class InputHintBar : MonoBehaviour
         ItemCancel,
         ItemAim,
         ItemDrop,
-        Inventory
+        Inventory,
+        DialogueSkip
     }
 
     private class Line
@@ -39,6 +40,7 @@ public class InputHintBar : MonoBehaviour
     private ItemThrowComponent _itemThrow;
     private InventoryComponent _inventory;
     private PlayerSave _playerSave;
+    private DialogueService _dialogue;
     private bool _hasItem;
 
     private Collider2D _interactCol;
@@ -127,6 +129,13 @@ public class InputHintBar : MonoBehaviour
     private void CollectWanted()
     {
         _wanted.Clear();
+
+        if (DialogueSkippable())
+        {
+            _wanted.Add(Hint.DialogueSkip);
+            return;
+        }
+
         if (!CanShow())
             return;
 
@@ -158,6 +167,13 @@ public class InputHintBar : MonoBehaviour
 
         if (InventoryHintWanted())
             _wanted.Add(Hint.Inventory);
+    }
+
+    private bool DialogueSkippable()
+    {
+        if (!_dialogue && App.Instance)
+            _dialogue = App.Instance.GetService<DialogueService>();
+        return _dialogue && _dialogue.CanSkip;
     }
 
     private bool CanShow()
@@ -268,6 +284,7 @@ public class InputHintBar : MonoBehaviour
         Hint.ItemAim => "Hold " + (gamepad ? Pad("leftTrigger") : "Q") + "  Aim",
         Hint.ItemDrop => (gamepad ? Pad("buttonEast") : "G") + "  Drop",
         Hint.Inventory => "Hold " + (gamepad ? Pad("select") : "Tab") + "  Inventory",
+        Hint.DialogueSkip => (gamepad ? Pad("start") : "Esc") + "  Skip",
         _ => string.Empty
     };
 
