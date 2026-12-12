@@ -17398,6 +17398,76 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568b0a5ee89052e4ca5391f459e7a636, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1259652900
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1259652903}
+  - component: {fileID: 1259652902}
+  - component: {fileID: 1259652901}
+  m_Layer: 0
+  m_Name: PauseMenu (UITK)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1259652901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259652900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42cdb66caa162ca4bbfd6aee2848c21d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PauseMenuScreen
+  settingsTemplate: {fileID: 9197481963319205126, guid: 4b62dfdc1bcd3694999bdd62d83b6136, type: 3}
+  mixer: {fileID: 24100000, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
+--- !u!114 &1259652902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259652900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: 1e7a4633fd14d22428b5133e81013a20, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: 160bacd7a884a3d408463ccd1b58293d, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &1259652903
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259652900}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1268671587
 GameObject:
   m_ObjectHideFlags: 0
@@ -22856,6 +22926,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 913f74196a49bc240b9b12551166442d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HitStopManager
+  playerHit:
+    duration: 0.3
+    slowdown: 0.1
+    recover: 0.1
+    shake:
+      frequency: 0
+      amplitude: 0
+    shakeTime: 0
+    rumbleLow: 0
+    rumbleHigh: 0
+    rumbleTime: 0
+  hit:
+    duration: 0.06
+    slowdown: 0.05
+    recover: 0.04
+    shake:
+      frequency: 0
+      amplitude: 0
+    shakeTime: 0
+    rumbleLow: 0
+    rumbleHigh: 0
+    rumbleTime: 0
+  crit:
+    duration: 0.09
+    slowdown: 0.03
+    recover: 0.06
+    shake:
+      frequency: 2.5
+      amplitude: 2
+    shakeTime: 0.25
+    rumbleLow: 0.35
+    rumbleHigh: 0.6
+    rumbleTime: 0.14
+  kill:
+    duration: 0.14
+    slowdown: 0.02
+    recover: 0.12
+    shake:
+      frequency: 2.5
+      amplitude: 3
+    shakeTime: 0.35
+    rumbleLow: 0.5
+    rumbleHigh: 0.8
+    rumbleTime: 0.2
 --- !u!4 &1607246811
 Transform:
   m_ObjectHideFlags: 0
@@ -23844,9 +23958,9 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0
+    x: 0.21875
     y: 0
-    width: 1
+    width: 0.5625
     height: 1
   near clip plane: 0.3
   far clip plane: 10
@@ -27773,6 +27887,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::InputHintBar
   lineTemplate: {fileID: 1355988887}
   fadeDuration: 0.15
+  separator: '|   '
 --- !u!114 &1972822837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -28095,7 +28210,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2020050152
 RectTransform:
   m_ObjectHideFlags: 0
@@ -29037,7 +29152,6 @@ MonoBehaviour:
   minHeight: 220
   maxHeight: 460
   nameSizePercent: 115
-  fullDescriptionLevel: 2
   typeColorSource: {fileID: 0}
   markAlpha: 0.35
   minMarkContrast: 4.5
@@ -29501,3 +29615,4 @@ SceneRoots:
   - {fileID: 1278889857}
   - {fileID: 824713459}
   - {fileID: 1643068468}
+  - {fileID: 1259652903}

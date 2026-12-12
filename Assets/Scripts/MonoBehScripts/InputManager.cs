@@ -76,6 +76,68 @@ public class InputManager : MonoBehaviour, IGameService
             .Start();
     }
 
+    public static bool IsRebinding => Instance != null && Instance.rebindingOperation != null;
+
+    public static void Rebind(InputAction action, int bindingIndex, bool gamepad, Action<bool> onDone)
+    {
+        if (Instance == null || action == null || bindingIndex < 0 || bindingIndex >= action.bindings.Count)
+        {
+            onDone?.Invoke(false);
+            return;
+        }
+
+        Cleanup();
+        bool wasEnabled = action.enabled;
+        action.Disable();
+
+        var op = action.PerformInteractiveRebinding(bindingIndex)
+            .WithCancelingThrough(gamepad ? "<Gamepad>/start" : "<Keyboard>/escape")
+            .WithControlsExcluding("<Mouse>/position")
+            .WithControlsExcluding("<Mouse>/delta")
+            .WithControlsExcluding("<Pointer>/position")
+            .WithControlsExcluding("<Pointer>/delta")
+            .OnMatchWaitForAnother(0.1f);
+
+        if (gamepad)
+            op.WithControlsHavingToMatchPath("<Gamepad>");
+        else
+        {
+            op.WithControlsHavingToMatchPath("<Keyboard>");
+            op.WithControlsHavingToMatchPath("<Mouse>");
+        }
+
+        Instance.rebindingOperation = op
+            .OnComplete(o => Finish(o, true))
+            .OnCancel(o => Finish(o, false))
+            .Start();
+
+        void Finish(InputActionRebindingExtensions.RebindingOperation o, bool ok)
+        {
+            if (wasEnabled)
+                action.Enable();
+            o.Dispose();
+            if (Instance.rebindingOperation == o)
+                Instance.rebindingOperation = null;
+            if (ok)
+            {
+                Instance.SaveRebinds();
+                OnRebindComplete?.Invoke();
+            }
+            onDone?.Invoke(ok);
+        }
+    }
+
+    public static void ResetRebinds()
+    {
+        if (Instance == null || inputActions == null)
+            return;
+        Cleanup();
+        inputActions.RemoveAllBindingOverrides();
+        PlayerPrefs.DeleteKey("rebinds");
+        PlayerPrefs.Save();
+        OnRebindComplete?.Invoke();
+    }
+
     private void SaveRebinds()
     {
         string rebinds = inputActions.SaveBindingOverridesAsJson();

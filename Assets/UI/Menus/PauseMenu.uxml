@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="root" class="menu-root menu-root--dim">
+        <ui:VisualElement name="page-main" class="page">
+            <ui:Label text="Paused" class="page-title" />
+            <ui:VisualElement class="title-rule" />
+            <ui:VisualElement name="main-list" class="menu-list" />
+        </ui:VisualElement>
+        <ui:VisualElement name="page-settings" class="page" />
+    </ui:VisualElement>
+</ui:UXML>

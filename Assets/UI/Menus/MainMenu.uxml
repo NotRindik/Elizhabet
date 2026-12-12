@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="root" class="menu-root menu-root--opaque">
+        <ui:VisualElement name="page-main" class="page">
+            <ui:Label text="ELIZA;BETH" class="title" />
+            <ui:VisualElement name="main-list" class="menu-list" />
+        </ui:VisualElement>
+        <ui:VisualElement name="page-profiles" class="page">
+            <ui:Label text="Select Profile" class="page-title" />
+            <ui:VisualElement class="title-rule" />
+            <ui:VisualElement name="slots" class="slots" />
+            <ui:VisualElement name="profiles-list" class="menu-list" />
+        </ui:VisualElement>
+        <ui:VisualElement name="page-settings" class="page" />
+        <ui:Label name="version" class="footer" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Menu.uss" />
+    <ui:VisualElement name="settings" class="settings">
+        <ui:Label text="Options" class="page-title" />
+        <ui:VisualElement class="title-rule" style="align-self: center;" />
+        <ui:VisualElement name="tabs" class="tabs" />
+        <ui:ScrollView name="body" class="settings-body" />
+        <ui:VisualElement name="footer" class="settings-footer" />
+    </ui:VisualElement>
+</ui:UXML>
