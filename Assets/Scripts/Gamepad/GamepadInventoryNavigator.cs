@@ -219,7 +219,7 @@ public class GamepadInventoryNavigator : MonoBehaviour
         var state = _window?.InputProvider?.GetState();
         if (state == null)
             return;
-        foreach (var s in new[] { state.Interact, state.OnDrop, state.ThrowItem, state.Previous, state.Next, state.WeaponWheel })
+        foreach (var s in new[] { state.Interact, state.OnDrop, state.ThrowItem, state.ThrowAlt, state.Previous, state.Next, state.WeaponWheel })
         {
             if (!s.Enabled)
                 continue;

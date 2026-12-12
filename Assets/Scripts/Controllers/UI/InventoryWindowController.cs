@@ -240,6 +240,7 @@ public abstract class InventoryWindowController : UIController
             state.Move.Update(true, Vector2.zero);
 
         state.Attack.Enabled = enabled;
+        state.ThrowAlt.Enabled = enabled;
         state.Move.Enabled = enabled;
         state.Jump.Enabled = enabled;
         state.GrablingHook.Enabled = enabled;

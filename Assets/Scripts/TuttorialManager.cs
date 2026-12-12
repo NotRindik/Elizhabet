@@ -19,6 +19,7 @@ public class TutorialManager : MonoBehaviour
     private Input InputAction;
 
     private WorldUIElement _tip;
+    private Func<string> _tipText;
 
     public AbstractEntity attackObject, itemToPick;
     public GameObject Musorka;
@@ -42,6 +43,16 @@ public class TutorialManager : MonoBehaviour
     public void Start()
     {
         InputAction = InputManager.inputActions;
+    }
+
+    private void OnEnable() => InputHints.OnChanged += RefreshTip;
+
+    private void OnDisable() => InputHints.OnChanged -= RefreshTip;
+
+    private void RefreshTip()
+    {
+        if (_tip && _tipText != null)
+            _tip.SetText(_tipText());
     }
 
     public void StartTutor(string name)
@@ -101,7 +112,7 @@ public class TutorialManager : MonoBehaviour
 
             container.onTake += OnTake;
             yield return ShowStage(
-                "В мусорке можно пополнить запас оружия",
+                () => "В мусорке можно пополнить запас оружия",
                 Musorka.transform,
                 () =>
                 {
@@ -117,11 +128,12 @@ public class TutorialManager : MonoBehaviour
     }
 
 
-    private void ShowTip(string text, Transform target,Vector2 offset = default)
+    private void ShowTip(Func<string> text, Transform target,Vector2 offset = default)
     {
         if (_tip) _tip.Kill();
+        _tipText = text;
         _tip = WorldUIManager.Instance
-            .Spawn("dialogueAmbient", target, text)
+            .Spawn("dialogueAmbient", target, text())
             .FadeIn(fadeIn)
             .Delay(0.2f)
             .MoveUp(-40)
@@ -134,10 +146,11 @@ public class TutorialManager : MonoBehaviour
 
     private void HideTip()
     {
+        _tipText = null;
         if (_tip) _tip.Hide(fadeOut, onComplete: () => _tip = null);
     }
 
-    private IEnumerator ShowStage(string text, Transform target, Func<bool> condition)
+    private IEnumerator ShowStage(Func<string> text, Transform target, Func<bool> condition)
     {
         ShowTip(text, target);
         yield return new WaitUntil(condition);
@@ -149,7 +162,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator PickItmeTuttorial()
     {
         yield return ShowStage(
-            "E",
+            () => $"<color=yellow>{InputHints.Label("Player/Interact")}</color>",
             itemToPick.transform,
             () => itemToPick.GetControllerComponent<ItemComponent>()._currentOwner == ContextManager.Instance.player);
 
@@ -162,7 +175,7 @@ public class TutorialManager : MonoBehaviour
         Transform player = ContextManager.Instance.player.transform;
         if (!throwLever) Debug.LogWarning("[TutorialManager] throwLever не назначен, подсказка броска не уберётся сама");
         yield return ShowStage(
-            InputDevices.UsingGamepad ? "<color=yellow>LT + X </color>для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
+            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.PadButton("leftTrigger")} + {InputHints.PadButton("rightTrigger")} </color>для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
             player,
             () => throwLever && throwLever.Used);
 
@@ -174,7 +187,7 @@ public class TutorialManager : MonoBehaviour
         Transform player = ContextManager.Instance.player.transform;
 
         yield return ShowStage(
-            InputDevices.UsingGamepad ? "<color=yellow>Левый стик</color> для движения" : "<color=yellow>'A' 'D' </color> для движения",
+            () => InputDevices.UsingGamepad ? "<color=yellow>Левый стик</color> для движения" : "<color=yellow>'A' 'D' </color> для движения",
             player,
             () => InputAction.Player.Move.ReadValue<Vector2>() != Vector2.zero);
 
@@ -182,7 +195,7 @@ public class TutorialManager : MonoBehaviour
         float lookStart = Time.unscaledTime;
 
         yield return ShowStage(
-            InputDevices.UsingGamepad ? "<color=yellow>Правый стик</color> для осмотра" : "Поворачивайте мышь для осмотра",
+            () => InputDevices.UsingGamepad ? "<color=yellow>Правый стик</color> для осмотра" : "Поворачивайте мышь для осмотра",
             player,
             () =>
             {
@@ -199,7 +212,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator Tutorial_Attack()
     {
         yield return ShowStage(
-            InputDevices.UsingGamepad ? "<color=yellow>X</color> — <color=red>Атака</color>" : "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
+            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.PadButton("buttonWest")}</color> — <color=red>Атака</color>" : "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
             attackObject.transform,
             () => attackObject.GetControllerComponent<HealthComponent>().currHealth <= 0);
 

@@ -8,6 +8,7 @@ public class InputHintBar : MonoBehaviour
 {
     [SerializeField] private TMP_Text lineTemplate;
     [SerializeField] private float fadeDuration = 0.15f;
+    [SerializeField] private string separator = "|   ";
 
     private enum Hint
     {
@@ -185,9 +186,8 @@ public class InputHintBar : MonoBehaviour
             if (verb != _interactVerb)
             {
                 _interactVerb = verb;
-                var line = Find(Hint.Interact);
-                if (line != null)
-                    line.Text.text = Text(Hint.Interact, InputDevices.UsingGamepad);
+                if (Find(Hint.Interact) != null)
+                    RefreshTexts();
             }
         }
         return true;
@@ -216,6 +216,7 @@ public class InputHintBar : MonoBehaviour
             line.Text.gameObject.SetActive(false);
             _pool.Push(line.Text);
             _lines.RemoveAt(i);
+            RefreshTexts();
         }
     }
 
@@ -238,6 +239,8 @@ public class InputHintBar : MonoBehaviour
         int sibling = lineTemplate.transform.GetSiblingIndex() + 1;
         for (int i = 0; i < _lines.Count; i++)
             _lines[i].Text.transform.SetSiblingIndex(sibling + i);
+
+        RefreshTexts();
     }
 
     private Line Find(Hint hint)
@@ -251,16 +254,16 @@ public class InputHintBar : MonoBehaviour
     private void RefreshTexts()
     {
         bool gamepad = InputDevices.UsingGamepad;
-        foreach (var line in _lines)
-            line.Text.text = Text(line.Hint, gamepad);
+        for (int i = 0; i < _lines.Count; i++)
+            _lines[i].Text.text = (i > 0 ? separator : string.Empty) + Text(_lines[i].Hint, gamepad);
     }
 
     private string Text(Hint hint, bool gamepad) => hint switch
     {
         Hint.Interact => (gamepad ? Pad("buttonNorth") : "E") + "  " + _interactVerb,
         Hint.CarryPlace => (gamepad ? Pad("buttonWest") : "LMB") + "  Put down",
-        Hint.CarryThrow => "Hold " + (gamepad ? Pad("buttonWest") : "LMB") + "  Throw",
-        Hint.ItemThrow => (gamepad ? Pad("buttonWest") : "LMB") + "  Throw",
+        Hint.CarryThrow => "Hold " + (gamepad ? Pad("rightTrigger") : "LMB") + "  Throw",
+        Hint.ItemThrow => (gamepad ? Pad("rightTrigger") : "LMB") + "  Throw",
         Hint.ItemCancel => "Release " + (gamepad ? Pad("leftTrigger") : "Q") + "  Cancel",
         Hint.ItemAim => "Hold " + (gamepad ? Pad("leftTrigger") : "Q") + "  Aim",
         Hint.ItemDrop => (gamepad ? Pad("buttonEast") : "G") + "  Drop",

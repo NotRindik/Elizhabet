@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using Controllers;
 using UnityEngine;
 
@@ -21,27 +22,40 @@ namespace Systems
         {
             base.OnUpdate();
 
+            if (_platformComponent.IgnoreProcess != null)
+                return;
+
+            List<Collider2D> platforms = null;
             for (int i = 0; i < _groundingComponent.rayHitCounts[1]; i++)
             {
-                if (_groundingComponent.rayHits[1][i].collider.TryGetComponent(out PlatformEffector2D _))
+                var col = _groundingComponent.rayHits[1][i].collider;
+                if (col.TryGetComponent(out PlatformEffector2D _))
                 {
-                    _platformComponent.IgnoreProcess = mono.StartCoroutine(IgnoreCollisionProcess(_groundingComponent.rayHits[1][i].collider));
+                    platforms ??= new List<Collider2D>();
+                    if (!platforms.Contains(col))
+                        platforms.Add(col);
                 }
             }
+
+            if (platforms != null)
+                _platformComponent.IgnoreProcess = mono.StartCoroutine(IgnoreCollisionProcess(platforms));
         }
 
-        private IEnumerator IgnoreCollisionProcess(Collider2D col)
+        private IEnumerator IgnoreCollisionProcess(List<Collider2D> platforms)
         {
             yield return new WaitForFixedUpdate();
+            foreach (var col in platforms)
             foreach (var entityCol in _baseFields.collider)
             {
                 Physics2D.IgnoreCollision(col,entityCol,true);   
             }
             _baseFields.rb.linearVelocity = new Vector2(_baseFields.rb.linearVelocity.x, -0.1f);
             yield return new WaitForSeconds(_platformComponent.unCollisionTime);
+            foreach (var col in platforms)
             foreach (var entityCol in _baseFields.collider)
             {
-                Physics2D.IgnoreCollision(col,entityCol,false);   
+                if (col)
+                    Physics2D.IgnoreCollision(col,entityCol,false);   
             }
             _platformComponent.IgnoreProcess = null;
         } 
@@ -51,6 +65,7 @@ namespace Systems
     public class PlatformComponent : IComponent
     {
         public float unCollisionTime = 0.2f;
+        [Range(0.1f, 1f)] public float dropThreshold = 0.5f;
         public Coroutine IgnoreProcess;
     }
 }

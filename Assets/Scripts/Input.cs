@@ -228,6 +228,15 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""ThrowAlt"",
+                    ""type"": ""Button"",
+                    ""id"": ""8fec68f3-f6a0-44f4-a876-2d4a250272ab"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Any"",
                     ""type"": ""Button"",
                     ""id"": ""af05d031-6ffd-412e-947a-f2b77962f846"",
@@ -884,6 +893,17 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
                     ""action"": ""Any"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""14cd5bd4-ba4b-4f6b-b127-afbe62b74b39"",
+                    ""path"": ""<Gamepad>/rightTrigger"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""ThrowAlt"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1856,6 +1876,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
         m_Player_Move = m_Player.FindAction("Move", throwIfNotFound: true);
         m_Player_Point = m_Player.FindAction("Point", throwIfNotFound: true);
         m_Player_ThrowItem = m_Player.FindAction("ThrowItem", throwIfNotFound: true);
+        m_Player_ThrowAlt = m_Player.FindAction("ThrowAlt", throwIfNotFound: true);
         m_Player_Any = m_Player.FindAction("Any", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -1981,6 +2002,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Move;
     private readonly InputAction m_Player_Point;
     private readonly InputAction m_Player_ThrowItem;
+    private readonly InputAction m_Player_ThrowAlt;
     private readonly InputAction m_Player_Any;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -2053,6 +2075,10 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/ThrowItem".
         /// </summary>
         public InputAction @ThrowItem => m_Wrapper.m_Player_ThrowItem;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/ThrowAlt".
+        /// </summary>
+        public InputAction @ThrowAlt => m_Wrapper.m_Player_ThrowAlt;
         /// <summary>
         /// Provides access to the underlying input action "Player/Any".
         /// </summary>
@@ -2128,6 +2154,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @ThrowItem.started += instance.OnThrowItem;
             @ThrowItem.performed += instance.OnThrowItem;
             @ThrowItem.canceled += instance.OnThrowItem;
+            @ThrowAlt.started += instance.OnThrowAlt;
+            @ThrowAlt.performed += instance.OnThrowAlt;
+            @ThrowAlt.canceled += instance.OnThrowAlt;
             @Any.started += instance.OnAny;
             @Any.performed += instance.OnAny;
             @Any.canceled += instance.OnAny;
@@ -2187,6 +2216,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @ThrowItem.started -= instance.OnThrowItem;
             @ThrowItem.performed -= instance.OnThrowItem;
             @ThrowItem.canceled -= instance.OnThrowItem;
+            @ThrowAlt.started -= instance.OnThrowAlt;
+            @ThrowAlt.performed -= instance.OnThrowAlt;
+            @ThrowAlt.canceled -= instance.OnThrowAlt;
             @Any.started -= instance.OnAny;
             @Any.performed -= instance.OnAny;
             @Any.canceled -= instance.OnAny;
@@ -2875,6 +2907,13 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnThrowItem(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "ThrowAlt" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnThrowAlt(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Any" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

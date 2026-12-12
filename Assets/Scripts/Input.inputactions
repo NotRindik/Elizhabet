@@ -142,6 +142,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "ThrowAlt",
+                    "type": "Button",
+                    "id": "8fec68f3-f6a0-44f4-a876-2d4a250272ab",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Any",
                     "type": "Button",
                     "id": "af05d031-6ffd-412e-947a-f2b77962f846",
@@ -798,6 +807,17 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Any",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "14cd5bd4-ba4b-4f6b-b127-afbe62b74b39",
+                    "path": "<Gamepad>/rightTrigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "ThrowAlt",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -45,6 +45,7 @@ public class InputState : IComponent, IDisposable
     public InputActionState Fly = new();
     public InputActionState Point = new();
     public InputActionState ThrowItem = new();
+    public InputActionState ThrowAlt = new();
 
     // UI
     public InputActionState Book = new();
@@ -85,6 +86,7 @@ public class InputState : IComponent, IDisposable
         actionState.Add(nameof(FastPress), FastPress);
         actionState.Add(nameof(DropItem), DropItem);
         actionState.Add(nameof(ThrowItem), ThrowItem);
+        actionState.Add(nameof(ThrowAlt), ThrowAlt);
     }
 
     public void Dispose()
@@ -208,6 +210,7 @@ public class PlayerSourceInput : IInputProvider, IDisposable
         Bind<bool>(inputActions.Player.GrablingHook, InputState.GrablingHook);
         Bind<Vector2>(inputActions.Player.Point, InputState.Point);
         Bind<bool>(inputActions.Player.ThrowItem, InputState.ThrowItem);
+        Bind<bool>(inputActions.Player.ThrowAlt, InputState.ThrowAlt);
 
         // UI
         Bind<bool>(inputActions.UI.BookOpen, InputState.Book);

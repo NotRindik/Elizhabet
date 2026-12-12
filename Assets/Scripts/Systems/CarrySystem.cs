@@ -57,6 +57,8 @@ namespace Systems
             var state = _input.GetState();
             state.Attack.started += _onAttackStarted;
             state.Attack.canceled += _onAttackCanceled;
+            state.ThrowAlt.started += _onAttackStarted;
+            state.ThrowAlt.canceled += _onAttackCanceled;
             if (_health != null) _health.OnTakeHit += _onTakeHit;
 
             owner.OnLateUpdate += Update;
@@ -377,6 +379,8 @@ namespace Systems
             {
                 state.Attack.started -= _onAttackStarted;
                 state.Attack.canceled -= _onAttackCanceled;
+                state.ThrowAlt.started -= _onAttackStarted;
+                state.ThrowAlt.canceled -= _onAttackCanceled;
             }
             if (_health != null) _health.OnTakeHit -= _onTakeHit;
         }

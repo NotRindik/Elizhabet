@@ -257,6 +257,7 @@ namespace Controllers
 
             state.OnDrop.started += _onDrop;
             state.Attack.started += _onAttack;
+            state.ThrowAlt.started += _onAttack;
 
             state.ThrowItem.started += _onThrowStarted;
             state.ThrowItem.canceled += _onThrowCanceled;
@@ -325,7 +326,7 @@ namespace Controllers
 
         private void OnMovePlatformCheck(InputContext c)
         {
-            if (c.ReadValue<Vector2>().y < -0.7f)
+            if (c.ReadValue<Vector2>().y < -platformComponent.dropThreshold)
                 _platformSystem.Update();
         }
         
@@ -384,7 +385,7 @@ namespace Controllers
 
         private void OnSlide(InputContext c)
         {
-            if (!attackComponent.isAttackAnim && !carryComponent.IsCarrying &&
+            if (!attackComponent.isAttackAnim && !carryComponent.IsCarrying && !itemThrowComponent.isCharging &&
                 wallRunComponent.wallRunProcess == null &&
                 wallEdgeClimbComponent.EdgeStuckProcess == null && fsmComponent.currentState != nameof(TakeHitState))
             {
@@ -413,6 +414,7 @@ namespace Controllers
 
             state.OnDrop.started -= _onDrop;
             state.Attack.started -= _onAttack;
+            state.ThrowAlt.started -= _onAttack;
 
             state.ThrowItem.started -= _onThrowStarted;
             state.ThrowItem.canceled -= _onThrowCanceled;
@@ -493,6 +495,8 @@ namespace Controllers
         {
             base.Update();
             moveComponent.direction = new Vector2(MoveDirection.x,moveComponent.direction.y);
+            if (moveDirection.y < -platformComponent.dropThreshold)
+                _platformSystem.Update();
         }
         public override void FixedUpdate()
         {
