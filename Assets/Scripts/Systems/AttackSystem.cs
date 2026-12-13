@@ -99,6 +99,16 @@ namespace Systems
 
         public bool isAttackAnim;
         [System.NonSerialized] public string actionAnimation;
+        [System.NonSerialized] public bool isLunging;
+        public Action<bool> OnLungeChanged;
+
+        public void SetLunging(bool value)
+        {
+            if (isLunging == value)
+                return;
+            isLunging = value;
+            OnLungeChanged?.Invoke(value);
+        }
 
         public Action OnAttackStart;
         public Action OnAttackEnd;

@@ -33,6 +33,13 @@ public class HitStopManager : MonoBehaviour
         rumbleLow = 0.35f, rumbleHigh = 0.6f, rumbleTime = 0.14f,
         zoom = 0.025f, zoomIn = 0.03f, zoomHold = 0.06f, zoomOut = 0.2f
     };
+    public Punch finisher = new Punch
+    {
+        duration = 0.12f, slowdown = 0.03f, recover = 0.1f,
+        shake = new ShakeData(2.5f, 2.5f), shakeTime = 0.3f,
+        rumbleLow = 0.45f, rumbleHigh = 0.7f, rumbleTime = 0.18f,
+        zoom = 0.04f, zoomIn = 0.03f, zoomHold = 0.08f, zoomOut = 0.25f
+    };
     public Punch kill = new Punch
     {
         duration = 0.14f, slowdown = 0.02f, recover = 0.12f,
@@ -66,6 +73,8 @@ public class HitStopManager : MonoBehaviour
         var health = hitInfo.Target != null ? hitInfo.Target.GetControllerComponent<HealthComponent>() : null;
         if (health != null && health.currHealth <= 0f)
             Play(kill);
+        else if (hitInfo.IsFinisher)
+            Play(finisher);
         else if (hitInfo.IsCrit)
             Play(crit);
         else

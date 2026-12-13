@@ -24,6 +24,11 @@ public class AnimationStateConfig : ScriptableObject
         ScrollViewHeight    = 220)]
     public List<PartEntry> parts = new();
 
+    [FoldoutGroup("Attack"), MinMaxSlider(0f, 1f, true)]
+    public Vector2 damageWindow;
+
+    public bool HasDamageWindow => damageWindow.y > damageWindow.x;
+
 #if UNITY_EDITOR
 
     [OnInspectorGUI, PropertyOrder(-100)]

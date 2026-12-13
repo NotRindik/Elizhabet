@@ -44,6 +44,9 @@ public class MeleeComponent : IComponent
     public float attackSpeed;
     public float pushbackForce => 4f;
     public float liftForce = 3f;
+    public float finisherDamageMultiplier = 1.5f;
+    public float finisherPushbackMultiplier = 1.8f;
+    [System.NonSerialized] public bool isFinisherSwing;
     
     public bool IsDamageState;
 
@@ -261,14 +264,22 @@ public class MeleeComponent : IComponent
                 WeaponType = _weaponComponent.weaponType,
             };
             
+            bool finisher = _meleeComponent.isFinisherSwing;
+            hitInfo.IsFinisher = finisher;
+
+            var damage = _weaponComponent.GetFullDamage();
+            if (finisher)
+                damage.BaseDamage *= _meleeComponent.finisherDamageMultiplier;
+
             if(hs != null)
-                new Damage(_weaponComponent.GetFullDamage()).ApplyDamage(hs, ref hitInfo);
+                new Damage(damage).ApplyDamage(hs, ref hitInfo);
 
             var targetRb = target.GetControllerComponent<ControllersBaseFields>()?.rb;
             Vector2 dir = (target.mono.transform.position - transform.position).normalized;
+            float pushback = _meleeComponent.pushbackForce * (finisher ? _meleeComponent.finisherPushbackMultiplier : 1f);
 
             if(targetRb)
-                targetRb.linearVelocity = dir * _meleeComponent.pushbackForce
+                targetRb.linearVelocity = dir * pushback
                                                   + Vector2.up * 2f;
 
             if (IsFirstHit)

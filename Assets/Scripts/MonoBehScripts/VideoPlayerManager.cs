@@ -129,6 +129,13 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         onStart.Invoke();
     }
 
+    public void Skip()
+    {
+        player.Stop();
+        SaveGate.Unblock(this);
+        onEnd.Invoke();
+    }
+
     private void OnDisable()
     {
         player.loopPointReached -= EndHandle;

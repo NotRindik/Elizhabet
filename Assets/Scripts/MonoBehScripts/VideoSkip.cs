@@ -33,8 +33,12 @@ public class VideoSkip : MonoBehaviour
     }
     private void ForceSkip()
     {
+        if (videoPlayerManager)
+        {
+            videoPlayerManager.Skip();
+            return;
+        }
         videoPlayer.Stop();
-        if (videoPlayerManager) videoPlayerManager.onEnd.Invoke();
     }
 
     private void OnDisable()

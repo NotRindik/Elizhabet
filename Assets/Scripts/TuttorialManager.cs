@@ -175,7 +175,7 @@ public class TutorialManager : MonoBehaviour
         Transform player = ContextManager.Instance.player.transform;
         if (!throwLever) Debug.LogWarning("[TutorialManager] throwLever не назначен, подсказка броска не уберётся сама");
         yield return ShowStage(
-            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.PadButton("leftTrigger")} + {InputHints.PadButton("rightTrigger")} </color>для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
+            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.Label("Player/ThrowHold")} </color>удерживать и отпустить для броска" : "<color=yellow>Q + ЛКМ </color>для броска",
             player,
             () => throwLever && throwLever.Used);
 
@@ -212,7 +212,7 @@ public class TutorialManager : MonoBehaviour
     private IEnumerator Tutorial_Attack()
     {
         yield return ShowStage(
-            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.PadButton("buttonWest")}</color> — <color=red>Атака</color>" : "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
+            () => InputDevices.UsingGamepad ? $"<color=yellow>{InputHints.Label("Player/Attack")}</color> — <color=red>Атака</color>" : "<color=yellow>ЛКМ</color> — <color=red>Атака</color>",
             attackObject.transform,
             () => attackObject.GetControllerComponent<HealthComponent>().currHealth <= 0);
 

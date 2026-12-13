@@ -33,7 +33,6 @@ namespace Systems
         private Vector2 _placeTo;
         private float _phaseTime;
         private bool _handsTaken;
-        private float _speedScale = 1f;
         private readonly WorldProgressBar _bar = new();
         private ThrowTrajectoryPreview _preview;
 
@@ -63,6 +62,8 @@ namespace Systems
             state.Attack.canceled += _onAttackCanceled;
             state.ThrowAlt.started += _onAttackStarted;
             state.ThrowAlt.canceled += _onAttackCanceled;
+            state.ThrowHold.started += _onAttackStarted;
+            state.ThrowHold.canceled += _onAttackCanceled;
             if (_health != null) _health.OnTakeHit += _onTakeHit;
 
             owner.OnLateUpdate += Update;
@@ -88,8 +89,7 @@ namespace Systems
             target.Grab(owner);
             ShowBetweenArms(target);
             TakeHands();
-            _speedScale = target.speedMultiplier;
-            _move.speedMultiplierDynamic *= _speedScale;
+            _move.SetSpeedMultiplier("Carry", target.speedMultiplier);
         }
 
         public void Drop(Vector2 velocity, float angularVelocity = 0f, bool thrown = false)
@@ -104,8 +104,7 @@ namespace Systems
             _preview?.Hide();
 
             if (target) target.Release(velocity, angularVelocity, thrown ? owner : null);
-            _move.speedMultiplierDynamic /= _speedScale;
-            _speedScale = 1f;
+            _move.RemoveSpeedMultiplier("Carry");
             ReleaseHands();
         }
 
@@ -397,6 +396,7 @@ namespace Systems
 
         public void Dispose()
         {
+            _move?.RemoveSpeedMultiplier("Carry");
             _bar.Hide();
             _preview?.Destroy();
             owner.OnLateUpdate -= Update;
@@ -407,6 +407,8 @@ namespace Systems
                 state.Attack.canceled -= _onAttackCanceled;
                 state.ThrowAlt.started -= _onAttackStarted;
                 state.ThrowAlt.canceled -= _onAttackCanceled;
+                state.ThrowHold.started -= _onAttackStarted;
+                state.ThrowHold.canceled -= _onAttackCanceled;
             }
             if (_health != null) _health.OnTakeHit -= _onTakeHit;
         }

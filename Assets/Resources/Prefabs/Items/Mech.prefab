@@ -269,6 +269,7 @@ MonoBehaviour:
         combo:
         - AttackForward
         - AttackForward2
+        - AttackForward3
         pogoAnim: AttackDown
         comboResetTime: 0.6
         partsToLock:

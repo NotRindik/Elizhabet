@@ -138,6 +138,7 @@ namespace Controllers
         private Action<InputContext> _onAttack;
         private Action<InputContext> _onThrowStarted;
         private Action<InputContext> _onThrowCanceled;
+        private Action<InputContext> _onThrowHoldCanceled;
 
         private Action<InputContext> _onMovePerformed;
         private Action<InputContext> _onMoveCanceled;
@@ -244,6 +245,7 @@ namespace Controllers
             _onAttack = ThrowItemAfterCharge;
             _onThrowStarted = OnThrowStarted;
             _onThrowCanceled = OnThrowCanceled;
+            _onThrowHoldCanceled = OnThrowHoldCanceled;
 
             _onMovePerformed = OnMovePerformed;
             _onMoveCanceled = OnMoveCanceled;
@@ -263,6 +265,8 @@ namespace Controllers
 
             state.ThrowItem.started += _onThrowStarted;
             state.ThrowItem.canceled += _onThrowCanceled;
+            state.ThrowHold.started += _onThrowStarted;
+            state.ThrowHold.canceled += _onThrowHoldCanceled;
 
             state.Move.performed += _onMovePerformed;
             state.Move.canceled += _onMoveCanceled;
@@ -314,6 +318,15 @@ namespace Controllers
             
             if (!attackComponent.isAttackAnim)
                 attackComponent.SetPlayersTakeControl(false);
+        }
+
+        private void OnThrowHoldCanceled(InputContext c)
+        {
+            if (!_throwPressAccepted)
+                return;
+
+            ThrowItemAfterCharge(c);
+            OnThrowCanceled(c);
         }
 
         private void OnMovePerformed(InputContext c)
@@ -420,6 +433,8 @@ namespace Controllers
 
             state.ThrowItem.started -= _onThrowStarted;
             state.ThrowItem.canceled -= _onThrowCanceled;
+            state.ThrowHold.started -= _onThrowStarted;
+            state.ThrowHold.canceled -= _onThrowHoldCanceled;
 
             state.Move.performed -= _onMovePerformed;
             state.Move.canceled -= _onMoveCanceled;
@@ -493,12 +508,44 @@ namespace Controllers
             _fsmSystem.SetState(idle);
         }
 
+        [SerializeField, Range(0.05f, 1f)] private float minWalkAnimSpeed = 0.3f;
+        [SerializeField, Range(1f, 2f)] private float maxWalkAnimSpeed = 1.2f;
+        private float _walkAnimSpeed = -1f;
+        private const string WalkSpeedSource = "WalkSpeed";
+        private static readonly string[] WalkParts = { "Legs", "Torso", "LeftPivot", "RightPivot", "& Eizhabethth" };
+        private static readonly string[] WalkLegsOnly = { "Legs" };
+        private bool _walkLegsOnly;
+
         public override void Update()
         {
             base.Update();
             moveComponent.direction = new Vector2(MoveDirection.x,moveComponent.direction.y);
             if (moveDirection.y < -platformComponent.dropThreshold)
                 _platformSystem.Update();
+            UpdateWalkAnimSpeed();
+        }
+
+        private void UpdateWalkAnimSpeed()
+        {
+            if (fsmComponent.state is WalkState)
+            {
+                float fullSpeed = moveComponent.speed * moveComponent.speedMultiplierDynamic;
+                float ratio = fullSpeed > 0.01f ? Mathf.Abs(baseFields.rb.linearVelocity.x) / fullSpeed : 1f;
+                ratio = Mathf.Clamp(ratio, minWalkAnimSpeed, maxWalkAnimSpeed);
+                ratio = Mathf.Round(ratio * 20f) / 20f;
+                bool legsOnly = attackComponent.isAttackAnim;
+                if (!Mathf.Approximately(ratio, _walkAnimSpeed) || legsOnly != _walkLegsOnly)
+                {
+                    _walkAnimSpeed = ratio;
+                    _walkLegsOnly = legsOnly;
+                    animationComponent.SetSpeed(WalkSpeedSource, ratio, legsOnly ? WalkLegsOnly : WalkParts);
+                }
+            }
+            else if (_walkAnimSpeed >= 0f)
+            {
+                _walkAnimSpeed = -1f;
+                animationComponent.ClearSpeed(WalkSpeedSource);
+            }
         }
         public override void FixedUpdate()
         {

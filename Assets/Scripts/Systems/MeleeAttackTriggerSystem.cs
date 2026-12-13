@@ -36,6 +36,8 @@ namespace Systems
             flipSystem = itemComponent._currentOwner.GetControllerSystem<SpriteFlipSystem>();
 
             animSystem.OnAnimEnd += HandleAttackEnd;
+            animSystem.OnDamageWindowStart += WindowBegin;
+            animSystem.OnDamageWindowEnd += WindowEnd;
             
             item.itemComponent.DestroyCondition = () => MeleeComponent.IsDamageState == false;
             state = inputComponent.input.GetState();
@@ -45,6 +47,15 @@ namespace Systems
         }
 
         bool IsAttacking() => !isAttacking;
+
+        private void WindowBegin() => WeaponSystem.BeginDamage();
+        private void WindowEnd() => WeaponSystem.EndDamage();
+
+        private void BeginDamageUnlessWindow()
+        {
+            if (!animSystem.HasDamageWindow)
+                WeaponSystem.BeginDamage();
+        }
 
         private void OnAttackTriggered(InputContext ctx)
         {
@@ -76,7 +87,7 @@ namespace Systems
                             
                         _aim?.StartAimToPoint(target);
 
-                        WeaponSystem.BeginDamage();
+                        BeginDamageUnlessWindow();
 
                         attackComponent.isAttackFrameThisFrame = true;
                         attackComponent.isAttackFrame = true;
@@ -96,7 +107,7 @@ namespace Systems
                         
                     _aim?.StartAimDirection(dir);
 
-                    owner.StartCoroutine(std.Utilities.Invoke(() => WeaponSystem.BeginDamage(), 0.1f));
+                    owner.StartCoroutine(std.Utilities.Invoke(BeginDamageUnlessWindow, 0.1f));
 
                     attackComponent.isAttackFrameThisFrame = true;
                     attackComponent.isAttackFrame = true;
@@ -115,7 +126,7 @@ namespace Systems
                 
                 _aim?.StartAimToCursor();
                 
-                owner.StartCoroutine(std.Utilities.Invoke(() => WeaponSystem.BeginDamage(), 0.04f));
+                owner.StartCoroutine(std.Utilities.Invoke(BeginDamageUnlessWindow, 0.04f));
             }
             attackComponent.SetPlayersTakeControl(true);
             fsmSystem.SetState(new AttackState(item.itemComponent.currentOwner));
@@ -185,10 +196,20 @@ namespace Systems
 
         protected override void OnUnequip()
         {
+            if (isAttacking || animSystem.IsAttacking || (attackComponent != null && attackComponent.isAttackAnim))
+            {
+                ForceStopped();
+                isAttacking = false;
+                if (attackComponent != null)
+                    attackComponent.isAttackAnim = false;
+            }
+
             state.Attack.started -= OnAttackTriggered;
             state = null;
             groundingComponent = null;
             animSystem.OnAnimEnd -= HandleAttackEnd;
+            animSystem.OnDamageWindowStart -= WindowBegin;
+            animSystem.OnDamageWindowEnd -= WindowEnd;
             attackComponent.OnAttackEnd -= HandleAttackEnd;
             attackComponent.AttackForceStopped -= ForceStopped;;
         }

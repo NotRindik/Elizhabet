@@ -19,6 +19,7 @@ namespace Systems
                 .CrossFade("FallDown", 0.2f, () => fsm.state is WallRunState && wallRun.fallAfterRun)
                 .CrossFade("WallRun", 0.1f, () => fsm.state is WallRunState && wallRunSystem.IsActive)
                 .Hold(() => fsm.state is WallRunState)
+                .CrossFade("FallUp", 0.05f, () => attack.isLunging)
                 .Play("Somersault", () => fsm.state is PogoState)
                 .CrossFade("Slide", 0.1f, () => fsm.state is SlideState)
                 .CrossFade("Slide", 0.1f, () => fsm.state is DashState && dash.isDash && dash.isSlideDash)

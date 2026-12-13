@@ -237,6 +237,15 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""ThrowHold"",
+                    ""type"": ""Button"",
+                    ""id"": ""13c15cbe-ad86-4461-9645-183f9fb67853"",
+                    ""expectedControlType"": """",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Any"",
                     ""type"": ""Button"",
                     ""id"": ""af05d031-6ffd-412e-947a-f2b77962f846"",
@@ -393,7 +402,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""8cbb2f4b-a784-49cc-8d5e-c010b8c7f4e6"",
-                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""path"": ""<Gamepad>/buttonSouth"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
@@ -426,7 +435,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""daba33a1-ad0c-4742-a909-43ad1cdfbeb6"",
-                    ""path"": ""<Gamepad>/buttonSouth"",
+                    ""path"": ""<Gamepad>/buttonNorth"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
@@ -492,7 +501,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""b3f66d0b-7751-423f-908b-a11c5bd95930"",
-                    ""path"": ""<Gamepad>/buttonNorth"",
+                    ""path"": ""<Gamepad>/buttonEast"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
@@ -503,7 +512,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""4f4649ac-64a8-4a73-af11-b3faef356a4d"",
-                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""path"": ""<Gamepad>/leftStickPress"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Gamepad"",
@@ -536,7 +545,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""f39c3cf5-c56b-41fb-8419-0fe10251b06e"",
-                    ""path"": ""<Gamepad>/buttonEast"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",
@@ -909,6 +918,17 @@ public partial class @Input: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""5e5c708f-bae0-470d-ba7e-ae3206947a16"",
+                    ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""ThrowHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""39d6d715-5ebd-491e-908d-be7ce6ac1cdd"",
                     ""path"": ""<Gamepad>/leftShoulder"",
                     ""interactions"": """",
@@ -922,6 +942,28 @@ public partial class @Input: IInputActionCollection2, IDisposable
                     ""name"": """",
                     ""id"": ""5760832f-f9e6-4b8c-9261-d3ca347d2581"",
                     ""path"": ""<Gamepad>/rightShoulder"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Any"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5db103d5-7ce5-4450-86ca-b7dcd4a96c4b"",
+                    ""path"": ""<Gamepad>/leftStickPress"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": "";Gamepad"",
+                    ""action"": ""Any"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5f474c6c-abc5-486e-be54-d3e0591a2cfd"",
+                    ""path"": ""<Gamepad>/rightStickPress"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Gamepad"",
@@ -1877,6 +1919,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
         m_Player_Point = m_Player.FindAction("Point", throwIfNotFound: true);
         m_Player_ThrowItem = m_Player.FindAction("ThrowItem", throwIfNotFound: true);
         m_Player_ThrowAlt = m_Player.FindAction("ThrowAlt", throwIfNotFound: true);
+        m_Player_ThrowHold = m_Player.FindAction("ThrowHold", throwIfNotFound: true);
         m_Player_Any = m_Player.FindAction("Any", throwIfNotFound: true);
         // UI
         m_UI = asset.FindActionMap("UI", throwIfNotFound: true);
@@ -2003,6 +2046,7 @@ public partial class @Input: IInputActionCollection2, IDisposable
     private readonly InputAction m_Player_Point;
     private readonly InputAction m_Player_ThrowItem;
     private readonly InputAction m_Player_ThrowAlt;
+    private readonly InputAction m_Player_ThrowHold;
     private readonly InputAction m_Player_Any;
     /// <summary>
     /// Provides access to input actions defined in input action map "Player".
@@ -2079,6 +2123,10 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "Player/ThrowAlt".
         /// </summary>
         public InputAction @ThrowAlt => m_Wrapper.m_Player_ThrowAlt;
+        /// <summary>
+        /// Provides access to the underlying input action "Player/ThrowHold".
+        /// </summary>
+        public InputAction @ThrowHold => m_Wrapper.m_Player_ThrowHold;
         /// <summary>
         /// Provides access to the underlying input action "Player/Any".
         /// </summary>
@@ -2157,6 +2205,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @ThrowAlt.started += instance.OnThrowAlt;
             @ThrowAlt.performed += instance.OnThrowAlt;
             @ThrowAlt.canceled += instance.OnThrowAlt;
+            @ThrowHold.started += instance.OnThrowHold;
+            @ThrowHold.performed += instance.OnThrowHold;
+            @ThrowHold.canceled += instance.OnThrowHold;
             @Any.started += instance.OnAny;
             @Any.performed += instance.OnAny;
             @Any.canceled += instance.OnAny;
@@ -2219,6 +2270,9 @@ public partial class @Input: IInputActionCollection2, IDisposable
             @ThrowAlt.started -= instance.OnThrowAlt;
             @ThrowAlt.performed -= instance.OnThrowAlt;
             @ThrowAlt.canceled -= instance.OnThrowAlt;
+            @ThrowHold.started -= instance.OnThrowHold;
+            @ThrowHold.performed -= instance.OnThrowHold;
+            @ThrowHold.canceled -= instance.OnThrowHold;
             @Any.started -= instance.OnAny;
             @Any.performed -= instance.OnAny;
             @Any.canceled -= instance.OnAny;
@@ -2914,6 +2968,13 @@ public partial class @Input: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnThrowAlt(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "ThrowHold" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnThrowHold(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Any" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

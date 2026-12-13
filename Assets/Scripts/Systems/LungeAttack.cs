@@ -41,6 +41,7 @@ namespace Systems
         }
 
         private Rigidbody2D _playerRb;
+        private AttackComponent _ownerAttack;
         private RigidbodyType2D _rbTypeBeforeLunge;
 
         public void LungeTo(in Vector2 lungeTarget, Vector2 aimTarget, Action<Vector2> onArrived, Action onCancelled = null)
@@ -76,6 +77,8 @@ namespace Systems
 
             _completedNaturally = false;
             _virtualT = 0f;
+            _ownerAttack = player.GetControllerComponent<AttackComponent>();
+            _ownerAttack?.SetLunging(true);
 
             _lungeTween = DOTween.To(
                     () => _virtualT,
@@ -101,6 +104,8 @@ namespace Systems
                     {
                         _lungeTween = null;
                         RestoreRigidbody();
+                        _ownerAttack?.SetLunging(false);
+                        _ownerAttack = null;
 
                         if (!_completedNaturally)
                             onCancelled?.Invoke();

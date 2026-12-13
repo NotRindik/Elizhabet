@@ -16,9 +16,7 @@ public class ArenaManager : SerializedMonoBehaviour
 
     public BetterEvent OnArenaStart;
     public BetterEvent OnArenaEnd;
-    public bool impactFramesOnLastKill = true;
-
-    private Vector2? _lastKillPos;
+    public bool saveAfterArena = true;
     public BetterEvent OnNextWave;
 
     int currentWaveIndex;
@@ -78,7 +76,6 @@ public class ArenaManager : SerializedMonoBehaviour
 
         currentWaveIndex = index;
         aliveEntities.Clear();
-        _lastKillPos = null;
         waveActive = false;
         isSpawning = true;
 
@@ -129,7 +126,6 @@ public class ArenaManager : SerializedMonoBehaviour
     {
         aliveEntities.Remove(entity);
         entity.GetControllerComponent<HealthComponent>().OnDie -= OnEntityDeath;
-        _lastKillPos = entity.transform.position;
 
         if (isSpawning) return;
         if (aliveEntities.Count == 0) CompleteWave();
@@ -157,10 +153,10 @@ public class ArenaManager : SerializedMonoBehaviour
         else
         {
             TimeManager.LockedHitStop(1,0.2f,1f);
-            if (impactFramesOnLastKill && _lastKillPos.HasValue && aliveEntities.Count == 0 && ContextManager.Instance)
-                ContextManager.Instance.PlayImpactFrames(_lastKillPos.Value);
             SaveGate.Unblock(this);
             OnArenaEnd.Invoke();
+            if (saveAfterArena)
+                SaveService.Instance.RequestSave();
         }
     }
 

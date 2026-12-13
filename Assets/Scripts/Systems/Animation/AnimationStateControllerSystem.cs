@@ -478,6 +478,12 @@ namespace Systems
             ResolveAllTouchedParts();
         }
         
+        public AnimationStateConfig GetLayerStateConfig(string layerName)
+        {
+            EnsureLayersInitialized();
+            return _layersByName.TryGetValue(layerName, out var layer) ? layer.CurrentStateConfig : null;
+        }
+
         public string GetLayerState(string layerName)
         {
             EnsureLayersInitialized();

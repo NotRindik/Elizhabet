@@ -46,6 +46,7 @@ public class InputState : IComponent, IDisposable
     public InputActionState Point = new();
     public InputActionState ThrowItem = new();
     public InputActionState ThrowAlt = new();
+    public InputActionState ThrowHold = new();
 
     // UI
     public InputActionState Book = new();
@@ -87,6 +88,7 @@ public class InputState : IComponent, IDisposable
         actionState.Add(nameof(DropItem), DropItem);
         actionState.Add(nameof(ThrowItem), ThrowItem);
         actionState.Add(nameof(ThrowAlt), ThrowAlt);
+        actionState.Add(nameof(ThrowHold), ThrowHold);
     }
 
     public void Dispose()
@@ -211,6 +213,7 @@ public class PlayerSourceInput : IInputProvider, IDisposable
         Bind<Vector2>(inputActions.Player.Point, InputState.Point);
         Bind<bool>(inputActions.Player.ThrowItem, InputState.ThrowItem);
         Bind<bool>(inputActions.Player.ThrowAlt, InputState.ThrowAlt);
+        Bind<bool>(inputActions.Player.ThrowHold, InputState.ThrowHold);
 
         // UI
         Bind<bool>(inputActions.UI.BookOpen, InputState.Book);

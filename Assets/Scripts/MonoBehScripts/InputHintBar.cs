@@ -152,7 +152,8 @@ public class InputHintBar : MonoBehaviour
         if (_itemThrow != null && _itemThrow.isCharging)
         {
             _wanted.Add(Hint.ItemThrow);
-            _wanted.Add(Hint.ItemCancel);
+            if (!InputDevices.UsingGamepad)
+                _wanted.Add(Hint.ItemCancel);
             return;
         }
 
@@ -276,19 +277,21 @@ public class InputHintBar : MonoBehaviour
 
     private string Text(Hint hint, bool gamepad) => hint switch
     {
-        Hint.Interact => (gamepad ? Pad("buttonNorth") : "E") + "  " + _interactVerb,
-        Hint.CarryPlace => (gamepad ? Pad("buttonWest") : "LMB") + "  Put down",
-        Hint.CarryThrow => "Hold " + (gamepad ? Pad("rightTrigger") : "LMB") + "  Throw",
-        Hint.ItemThrow => (gamepad ? Pad("rightTrigger") : "LMB") + "  Throw",
-        Hint.ItemCancel => "Release " + (gamepad ? Pad("leftTrigger") : "Q") + "  Cancel",
-        Hint.ItemAim => "Hold " + (gamepad ? Pad("leftTrigger") : "Q") + "  Aim",
-        Hint.ItemDrop => (gamepad ? Pad("buttonEast") : "G") + "  Drop",
+        Hint.Interact => (gamepad ? Bound("Player/Interact") : "E") + "  " + _interactVerb,
+        Hint.CarryPlace => (gamepad ? Bound("Player/Attack") : "LMB") + "  Put down",
+        Hint.CarryThrow => "Hold " + (gamepad ? Bound("Player/ThrowHold") : "LMB") + "  Throw",
+        Hint.ItemThrow => (gamepad ? "Release " + Bound("Player/ThrowHold") : "LMB") + "  Throw",
+        Hint.ItemCancel => "Release " + (gamepad ? Bound("Player/ThrowItem") : "Q") + "  Cancel",
+        Hint.ItemAim => "Hold " + (gamepad ? Bound("Player/ThrowHold") : "Q") + "  Aim",
+        Hint.ItemDrop => (gamepad ? Bound("Player/OnDrop") : "G") + "  Drop",
         Hint.Inventory => "Hold " + (gamepad ? Pad("select") : "Tab") + "  Inventory",
         Hint.DialogueSkip => (gamepad ? Pad("start") : "Esc") + "  Skip",
         _ => string.Empty
     };
 
     private static string Pad(string control) => InputHints.PadButton(control);
+
+    private static string Bound(string action) => InputHints.Label(action, true);
 
     private static string Verb(IInteractable interactable) => interactable switch
     {

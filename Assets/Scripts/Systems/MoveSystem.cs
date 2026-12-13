@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Controllers;
 using UnityEngine;
 
@@ -48,7 +49,8 @@ namespace Systems
             float targetSpeed =
                 moveComponent.direction.x *
                 moveComponent.speed *
-                moveComponent.speedMultiplierDynamic;
+                moveComponent.speedMultiplierDynamic *
+                moveComponent.SpeedMultiplier;
             
             if (groundingComponent != null &&
                 groundingComponent.IsReallyGrounded &&
@@ -84,6 +86,33 @@ namespace Systems
         public float decceleration;
         public float velPower;
         public bool autoUpdate = false;
+
+        [NonSerialized] private Dictionary<string, float> _speedMultipliers;
+        [NonSerialized] private float _speedMultiplier = 1f;
+
+        public float SpeedMultiplier => _speedMultiplier;
+
+        public void SetSpeedMultiplier(string name, float value)
+        {
+            _speedMultipliers ??= new Dictionary<string, float>();
+            _speedMultipliers[name] = value;
+            Recalculate();
+        }
+
+        public void RemoveSpeedMultiplier(string name)
+        {
+            if (_speedMultipliers != null && _speedMultipliers.Remove(name))
+                Recalculate();
+        }
+
+        public bool HasSpeedMultiplier(string name) => _speedMultipliers != null && _speedMultipliers.ContainsKey(name);
+
+        private void Recalculate()
+        {
+            _speedMultiplier = 1f;
+            foreach (var value in _speedMultipliers.Values)
+                _speedMultiplier *= value;
+        }
     }
 
 

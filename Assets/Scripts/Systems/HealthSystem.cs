@@ -97,6 +97,7 @@ namespace Systems
 
         public float finalDmg;
         public bool IsCrit;
+        public bool IsFinisher;
         public bool dontPlayHitAnim;
 
         public Vector2 AttackVelocity;

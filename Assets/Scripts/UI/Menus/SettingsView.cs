@@ -22,6 +22,7 @@ public class SettingsView
         ("Interact", "Player/Interact"),
         ("Aim throw", "Player/ThrowItem"),
         ("Throw", "Player/ThrowAlt"),
+        ("Hold throw", "Player/ThrowHold"),
         ("Drop item", "Player/OnDrop"),
         ("Previous item", "Player/Previous"),
         ("Next item", "Player/Next"),

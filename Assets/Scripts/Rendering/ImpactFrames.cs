@@ -15,11 +15,20 @@ public class ImpactFrames
 
     public Frame[] frames =
     {
-        new Frame { duration = 0.07f, invert = false, amount = 1f },
+        new Frame { duration = 0.08f, invert = false, amount = 1f },
+        new Frame { duration = 0.06f, invert = true, amount = 1f },
+        new Frame { duration = 0.08f, invert = false, amount = 1f },
         new Frame { duration = 0.05f, invert = true, amount = 1f },
-        new Frame { duration = 0.06f, invert = false, amount = 1f },
-        new Frame { duration = 0.04f, invert = true, amount = 0.6f },
     };
+
+    [Header("Timing (realtime)")]
+    [Min(0f)] public float holdTime = 0.45f;
+    [Min(0f)] public float fadeTime = 1f;
+    public bool endOnNormalFrame = true;
+
+    [Header("Time scale")]
+    public bool controlTime = true;
+    [Range(0f, 1f)] public float holdTimeScale = 0.03f;
 
     [Header("Tone")]
     [Range(0f, 1f)] public float threshold = 0.3f;
@@ -71,6 +80,8 @@ public class ImpactFrames
         Stop();
         _runner = runner;
         ApplyStatic(center);
+        if (controlTime)
+            TimeManager.LockedHitStop(holdTime, holdTimeScale, fadeTime);
         _routine = runner.StartCoroutine(Run());
     }
 
@@ -84,15 +95,54 @@ public class ImpactFrames
 
     private IEnumerator Run()
     {
-        foreach (var frame in frames)
+        float start = Time.unscaledTime;
+        int index = 0;
+        var last = frames[0];
+        do
         {
-            Shader.SetGlobalFloat(AmountId, frame.amount);
-            Shader.SetGlobalFloat(InvertId, frame.invert ? 1f : 0f);
-            Shader.SetGlobalFloat(SeedId, UnityEngine.Random.Range(1f, 100f));
-            yield return new WaitForSecondsRealtime(frame.duration);
+            last = frames[index % frames.Length];
+            SetFrame(last.amount, last.invert);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.01f, last.duration));
+            index++;
         }
+        while (Time.unscaledTime - start < holdTime || (controlTime && InHold() && Time.unscaledTime - start < holdTime + fadeTime));
+
+        bool invert = last.invert && !endOnNormalFrame;
+        float from = endOnNormalFrame ? 1f : last.amount;
+        SetFrame(from, invert);
+
+        if (controlTime && holdTimeScale < 1f)
+        {
+            float limit = Time.unscaledTime + fadeTime + 0.5f;
+            while (Time.timeScale < 0.999f && Time.unscaledTime < limit)
+            {
+                float k = Mathf.InverseLerp(1f, holdTimeScale, Time.timeScale);
+                Shader.SetGlobalFloat(AmountId, from * k);
+                yield return null;
+            }
+        }
+        else
+        {
+            float t = 0f;
+            while (t < 1f && fadeTime > 0f)
+            {
+                t += Time.unscaledDeltaTime / fadeTime;
+                Shader.SetGlobalFloat(AmountId, Mathf.Lerp(from, 0f, t));
+                yield return null;
+            }
+        }
+
         Shader.SetGlobalFloat(AmountId, 0f);
         _routine = null;
+    }
+
+    private bool InHold() => Time.timeScale <= holdTimeScale + 0.001f;
+
+    private void SetFrame(float amount, bool invert)
+    {
+        Shader.SetGlobalFloat(AmountId, amount);
+        Shader.SetGlobalFloat(InvertId, invert ? 1f : 0f);
+        Shader.SetGlobalFloat(SeedId, UnityEngine.Random.Range(1f, 100f));
     }
 
     private void ApplyStatic(Vector2 center)

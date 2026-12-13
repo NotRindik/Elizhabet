@@ -20,6 +20,7 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: 7d7f5d473310d1f40afa0be5663e3f1b, type: 2}
     _animatorStateAlias: OneRightHandAttack2
+  damageWindow: {x: 0.05, y: 0.45}
 --- !u!114 &-8285269814680341545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -49,6 +50,7 @@ MonoBehaviour:
   - partName: LeftPivot
     clip: {fileID: 7400000, guid: d6278e88faa3f954cbea02983638e0da, type: 2}
     _animatorStateAlias: FallUpLeftHand
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &-3884311140505764902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -69,6 +71,7 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: 53cd2e141a5b3124faf964a0f01eed14, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &-2858970063850239138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,6 +92,7 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: be9fcf00affed304aa2a29896cb585c4, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &-2303048475219237002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -118,6 +122,7 @@ MonoBehaviour:
   - partName: LeftPivot
     clip: {fileID: 7400000, guid: 60f59b0a843720d488c55819a3e791aa, type: 2}
     _animatorStateAlias: WallRunLeftHand
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &-1562867743877167797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -147,6 +152,7 @@ MonoBehaviour:
   - partName: '& Eizhabethth'
     clip: {fileID: 7400000, guid: cb3486c3cccf79745a063488b1b043f8, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -173,6 +179,7 @@ MonoBehaviour:
   - {fileID: -3884311140505764902}
   - {fileID: -2858970063850239138}
   - {fileID: -1562867743877167797}
+  - {fileID: 2966706836336483552}
   layers:
   - layerName: Locomotion
     maskParts:
@@ -201,6 +208,7 @@ MonoBehaviour:
     - {fileID: 5898942351927252314}
     - {fileID: -8780004533875614566}
     - {fileID: -3884311140505764902}
+    - {fileID: 2966706836336483552}
   - layerName: Reaction
     maskParts:
     - Torso
@@ -238,6 +246,7 @@ MonoBehaviour:
   - partName: LeftPivot
     clip: {fileID: 7400000, guid: 93c93945042fe4c418ad9d004e5bd29f, type: 2}
     _animatorStateAlias: FallLeftHand
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &801504733193906709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,6 +273,7 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: 66c33087782b87c4592e7fd2c6086822, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &1147740219965610125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -293,6 +303,7 @@ MonoBehaviour:
   - partName: Legs
     clip: {fileID: 7400000, guid: 3426718b3d47b3a47ab91bcfea7fbb27, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &1754459471830772843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -322,6 +333,7 @@ MonoBehaviour:
   - partName: Legs
     clip: {fileID: 7400000, guid: a69471e920131ed4dac861db81364c3f, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &2925193943682774513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -351,6 +363,28 @@ MonoBehaviour:
   - partName: LeftPivot
     clip: {fileID: 7400000, guid: 5d4824442273f194faa388613cac77ba, type: 2}
     _animatorStateAlias: SlideLeftHand
+  damageWindow: {x: 0, y: 0}
+--- !u!114 &2966706836336483552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackForward3
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackForward3
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: b3c7f9bfdc083584f938f388be41af91, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.28, y: 0.7}
 --- !u!114 &3490443367843277645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -380,6 +414,7 @@ MonoBehaviour:
   - partName: LeftPivot
     clip: {fileID: 7400000, guid: 0c722478707dba4498db5b4adab77887, type: 2}
     _animatorStateAlias: LengeClimbLeftHand
+  damageWindow: {x: 0, y: 0}
 --- !u!114 &5898942351927252314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -400,3 +435,4 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: fa982e1b64185b849918acb2b5ed3178, type: 2}
     _animatorStateAlias: 
+  damageWindow: {x: 0.1, y: 0.65}

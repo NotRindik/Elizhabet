@@ -11,6 +11,11 @@ namespace Systems
         private AttackComponent _attackComponent;
         private MeleeComponent _meleeComponent;
         private AnimationComponentsComposer _animation;
+        private MoveComponent _move;
+        private GroundingComponent _grounding;
+
+        private const string MoveSource = "Attack";
+        private const float AnimEnd = 0.9f;
 
         private bool _isAttackAnim
         {
@@ -22,6 +27,15 @@ namespace Systems
         }
 
         public Action OnAnimEnd;
+        public Action OnDamageWindowStart;
+        public Action OnDamageWindowEnd;
+
+        private Vector2 _damageWindow;
+        private bool _hasDamageWindow;
+        private bool _damageOpen;
+        private bool _damageDone;
+
+        public bool HasDamageWindow => _hasDamageWindow;
 
         public bool IsAttacking => _attackAnim.isAttackAnim;
         public float InputBufferTime => _attackAnim.inputBufferTime;
@@ -42,12 +56,17 @@ namespace Systems
         {
             _animation = playerOwner.GetControllerComponent<AnimationComponentsComposer>();
             _attackComponent = playerOwner.GetControllerComponent<AttackComponent>();
+            _move = playerOwner.GetControllerComponent<MoveComponent>();
+            _grounding = playerOwner.GetControllerComponent<GroundingComponent>();
         }
 
         private void HandleUnequip()
         {
             if (_animation != null && _attackComponent != null && _attackComponent.actionAnimation != null && _isAttackAnim)
                 EndAttack();
+            ReleaseMove();
+            _move = null;
+            _grounding = null;
         }
 
         public override void OnUpdate()
@@ -57,15 +76,79 @@ namespace Systems
             if (_isAttackAnim)
             {
                 var progress = _animation.GetLayerStateProgressRaw("Action", _playingState);
-                if (progress >= 0.9)
+                UpdateDamageWindow(progress);
+                if (progress >= AnimEnd)
                 {
+                    CloseDamageWindow();
+                    ReleaseMove();
                     OnAnimEnd?.Invoke();
                     _isAttackAnim = false;
+                }
+                else
+                {
+                    SlowMove(progress);
                 }
             }
         }
 
         private string _playingState;
+
+        private void SlowMove(float progress)
+        {
+            if (_move == null)
+                return;
+
+            bool grounded = _grounding == null || _grounding.IsReallyGrounded;
+            float multiplier = grounded ? _attackAnim.groundMoveMultiplier : _attackAnim.airMoveMultiplier;
+
+            float from = Mathf.Min(_attackAnim.recoveryFrom, AnimEnd - 0.01f);
+            if (progress > from)
+                multiplier = Mathf.Lerp(multiplier, 1f, (progress - from) / (AnimEnd - from));
+
+            _move.SetSpeedMultiplier(MoveSource, multiplier);
+        }
+
+        private void ReleaseMove() => _move?.RemoveSpeedMultiplier(MoveSource);
+
+        private void UpdateDamageWindow(float progress)
+        {
+            if (!_hasDamageWindow || _damageDone)
+                return;
+
+            if (!_damageOpen)
+            {
+                if (progress >= _damageWindow.x && progress < _damageWindow.y && !_attackComponent.isLunging)
+                {
+                    _damageOpen = true;
+                    OnDamageWindowStart?.Invoke();
+                }
+            }
+            else if (progress >= _damageWindow.y)
+            {
+                CloseDamageWindow();
+            }
+        }
+
+        private void CloseDamageWindow()
+        {
+            if (_damageOpen)
+            {
+                _damageOpen = false;
+                OnDamageWindowEnd?.Invoke();
+            }
+            _damageDone = true;
+        }
+
+        private void SetupSwing(bool finisher)
+        {
+            var cfg = _animation.GetLayerStateConfig("Action");
+            _hasDamageWindow = cfg != null && cfg.stateName == _playingState && cfg.HasDamageWindow;
+            _damageWindow = _hasDamageWindow ? cfg.damageWindow : default;
+            _damageOpen = false;
+            _damageDone = false;
+            if (_meleeComponent != null)
+                _meleeComponent.isFinisherSwing = finisher;
+        }
 
         public bool BeginAttack()
         {
@@ -79,6 +162,7 @@ namespace Systems
             _animation.Tick();
             _isAttackAnim = true;
             _attackComponent.isAttackAnim = true;
+            SetupSwing(_attackAnim.IsFinisherStep);
 
             _attackAnim.Advance();
             return true;
@@ -96,11 +180,20 @@ namespace Systems
             _animation.Tick();
             _isAttackAnim = true;
             _attackComponent.isAttackAnim = true;
+            SetupSwing(false);
             return true;
         }
 
         public void EndAttack()
         {
+            ReleaseMove();
+            _hasDamageWindow = false;
+            _damageOpen = false;
+            if (_meleeComponent != null)
+                _meleeComponent.isFinisherSwing = false;
+            _isAttackAnim = false;
+            if (_animation == null || _attackComponent == null)
+                return;
             _animation.ClearSpeed("Attack");
             _attackComponent.actionAnimation = null;
             _animation.Tick();
@@ -110,6 +203,7 @@ namespace Systems
 
         public void Dispose()
         {
+            ReleaseMove();
             owner.OnLateUpdate -= Update;
             ((Item)owner).OnTake -= HandleEquip;
             ((Item)owner).OnReferenceClean -= HandleUnequip;
@@ -124,6 +218,10 @@ namespace Systems
         public string pogoAnim;
         public float comboResetTime = 0.6f;
         public float inputBufferTime = 0.3f;
+        [Range(0f, 1f)] public float groundMoveMultiplier = 0.15f;
+        [Range(0f, 1f)] public float airMoveMultiplier = 0.85f;
+        [Range(0f, 1f)] public float recoveryFrom = 0.6f;
+        public bool lastHitIsFinisher = true;
         public string[] partsToLock = { "LeftPivot", "RightHand", "& Eizhabethth" };
         public bool isAttackAnim;
         private int _index;
@@ -132,6 +230,9 @@ namespace Systems
 
         public string CurrentAnimation =>
             combo != null && combo.Length > 0 ? combo[_index] : null;
+
+        public bool IsFinisherStep =>
+            lastHitIsFinisher && combo != null && combo.Length >= 3 && _index == combo.Length - 1;
 
         public void Advance()
         {

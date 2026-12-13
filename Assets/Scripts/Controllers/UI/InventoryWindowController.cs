@@ -241,6 +241,7 @@ public abstract class InventoryWindowController : UIController
 
         state.Attack.Enabled = enabled;
         state.ThrowAlt.Enabled = enabled;
+        state.ThrowHold.Enabled = enabled;
         state.Move.Enabled = enabled;
         state.Jump.Enabled = enabled;
         state.GrablingHook.Enabled = enabled;
