@@ -41,6 +41,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad9fe52e97c5f304298dd46934af26f9, type: 3}
   m_Name: PixelPerfectCompositeFeature
   m_EditorClassIdentifier: Assembly-CSharp::PixelPerfectCompositeFeature
+--- !u!114 &-3946112627897383205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbba1e27495b9324b846c8be7fa972d3, type: 3}
+  m_Name: FxBuffers
+  m_EditorClassIdentifier: Assembly-CSharp::FxBuffersFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: d2c132f7a685c14438bdd55c41f35a1f, type: 3}
+  settings:
+    passEvent: 500
+    pixelsPerUnit: 32
+    density: 1
+    threshold: 0.12
+    softness: 0.1
+    steps: 3
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    useOcclusion: 0
+    occludeAboveSortingLayer: Default
+    distortion: 1
+    snapToPixels: 1
+    distortionScale: 0.5
 --- !u!114 &-1161077138275919800
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -85,7 +112,8 @@ MonoBehaviour:
   - {fileID: 3193389383210401342}
   - {fileID: 8444959385806248076}
   - {fileID: -1161077138275919800}
-  m_RendererFeatureMap: 3e7ec287b932512c8c18956dd185327548983c907e06e3ef
+  - {fileID: -3946112627897383205}
+  m_RendererFeatureMap: 3e7ec287b932512c8c18956dd185327548983c907e06e3efdb467eea78973cc9
   m_UseNativeRenderPass: 0
   m_LayerMask:
     serializedVersion: 2

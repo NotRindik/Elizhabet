@@ -24,12 +24,19 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - FxDistortion
+  - FxDensity
+  - FxUnion
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RampTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -41,26 +48,38 @@ Material:
     - _Cutoff: 0
     - _DissolveGroup: 1
     - _DissolveSoftness: 0.05
+    - _DistortScale: 3
+    - _DistortStrength: 0.05
+    - _DistortionGroup: 0
+    - _DrawColor: 1
     - _DstBlend: 10
     - _EdgeFade: 0.15
     - _FogSize: 3
     - _ForceClear: 0.6
     - _ForcePush: 1
     - _ForcesGroup: 0
+    - _HeightEnd: 2
+    - _HeightGroup: 0
+    - _HeightStart: 0
     - _MaskGroup: 0
+    - _MergeGroup: 0
     - _NoiseGroup: 0
     - _NoiseSpace: 2
     - _Octaves: 3
+    - _Parallax: 0
     - _PixelSnap: 10
     - _PosterizeGroup: 1
+    - _Preset: 0
     - _Remap: 0
     - _RemapMax: 0.7
     - _RemapMin: 0.15
     - _RenderGroup: 0
+    - _Scatter: 1
     - _Steps: 3
     - _Unlit: 0
     - _UseCircle: 1
     - _UseEdgeFade: 0
+    - _UseScatter: 0
     - _UseSeed: 1
     - _WarpGroup: 0
     - _WarpScale: 1.5
@@ -68,6 +87,7 @@ Material:
     m_Colors:
     - _ColorHigh: {r: 1, g: 1, b: 1, a: 1}
     - _ColorLow: {r: 0.4, g: 0.4, b: 0.5, a: 1}
+    - _DistortSpeed: {r: 0, g: 1.5, b: 0, a: 0}
     - _FogColor: {r: 0.85, g: 0.78, b: 0.66, a: 1}
     - _FogSpeed: {r: 0.3, g: 0.15, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}

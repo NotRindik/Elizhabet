@@ -1,0 +1,97 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FX_HeatHaze
+  m_Shader: {fileID: 4800000, guid: 6cd8ad35cdf91654fabadea2b933aded, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _COLOR_TINT
+  - _DISTORTION_ON
+  - _EDGEFADE_ON
+  - _FORCES_ON
+  - _HEIGHT_ON
+  - _SPACE_WORLD
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - Universal2D
+  - UniversalForward
+  - FxDensity
+  - FxUnion
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RampTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CircleSoftness: 0.5
+    - _ColorGroup: 0
+    - _ColorMode: 0
+    - _Cutoff: 0
+    - _DissolveGroup: 0
+    - _DissolveSoftness: 0.05
+    - _DistortScale: 3
+    - _DistortStrength: 0.08
+    - _DistortionGroup: 1
+    - _DrawColor: 0
+    - _DstBlend: 10
+    - _EdgeFade: 0.25
+    - _FogSize: 3
+    - _ForceClear: 0
+    - _ForcePush: 1
+    - _ForcesGroup: 1
+    - _HeightEnd: 1
+    - _HeightGroup: 1
+    - _HeightStart: 0.2
+    - _MaskGroup: 0
+    - _MergeGroup: 0
+    - _NoiseGroup: 0
+    - _NoiseSpace: 0
+    - _Octaves: 3
+    - _Parallax: 0
+    - _PixelSnap: 32
+    - _PosterizeGroup: 0
+    - _Preset: 0
+    - _Remap: 0
+    - _RemapMax: 1
+    - _RemapMin: 0
+    - _RenderGroup: 0
+    - _Scatter: 1
+    - _Steps: 4
+    - _Unlit: 0
+    - _UseCircle: 0
+    - _UseEdgeFade: 1
+    - _UseScatter: 0
+    - _UseSeed: 0
+    - _WarpGroup: 0
+    - _WarpScale: 1.5
+    - _WarpStrength: 0.4
+    m_Colors:
+    - _ColorHigh: {r: 1, g: 1, b: 1, a: 1}
+    - _ColorLow: {r: 0.4, g: 0.4, b: 0.5, a: 1}
+    - _DistortSpeed: {r: 0, g: 1.5, b: 0, a: 0}
+    - _FogColor: {r: 1, g: 1, b: 1, a: 0.3}
+    - _FogSpeed: {r: 0, g: 1.5, b: 0, a: 0}
+    - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
+    - _WarpSpeed: {r: 0.2, g: 0.1, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -13,20 +13,28 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _COLOR_TINT
+  - _EDGEFADE_ON
   - _FORCES_ON
   - _SPACE_WORLD
+  - _UNION_ON
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses: []
+  disabledShaderPasses:
+  - FxDistortion
+  - FxDensity
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RampTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
@@ -38,26 +46,40 @@ Material:
     - _Cutoff: 0
     - _DissolveGroup: 0
     - _DissolveSoftness: 0.05
+    - _DistortScale: 3
+    - _DistortStrength: 0.05
+    - _DistortionGroup: 0
+    - _DrawColor: 1
     - _DstBlend: 10
     - _EdgeFade: 0.15
+    - _EdgeFadeUnits: 4
     - _FogSize: 4
     - _ForceClear: 0.6
     - _ForcePush: 1
     - _ForcesGroup: 1
+    - _HeightEnd: 2
+    - _HeightGroup: 0
+    - _HeightStart: 0
     - _MaskGroup: 0
+    - _MergeGroup: 0
     - _NoiseGroup: 0
     - _NoiseSpace: 0
     - _Octaves: 3
+    - _Parallax: 0
     - _PixelSnap: 25
     - _PosterizeGroup: 0
+    - _Preset: 0
     - _Remap: 0
     - _RemapMax: 1
     - _RemapMin: 0
     - _RenderGroup: 0
+    - _Scatter: 1
     - _Steps: 4
+    - _UnionGroup: 1
     - _Unlit: 0
     - _UseCircle: 0
-    - _UseEdgeFade: 0
+    - _UseEdgeFade: 1
+    - _UseScatter: 0
     - _UseSeed: 0
     - _WarpGroup: 0
     - _WarpScale: 1.5
@@ -65,6 +87,7 @@ Material:
     m_Colors:
     - _ColorHigh: {r: 1, g: 1, b: 1, a: 1}
     - _ColorLow: {r: 0.4, g: 0.4, b: 0.5, a: 1}
+    - _DistortSpeed: {r: 0, g: 1.5, b: 0, a: 0}
     - _FogColor: {r: 1, g: 1, b: 1, a: 0.29803923}
     - _FogSpeed: {r: -1, g: 0.2, b: 0, a: 0}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
