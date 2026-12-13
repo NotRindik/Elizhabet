@@ -37,7 +37,6 @@ public class AutoSaveManager : MonoBehaviour, IGameService
     private List<SaveBlocker> blockers = new();
 
     private readonly HashSet<string> signals = new();
-    private readonly HashSet<object> holds = new();
     private Func<bool> blockCheck;
     private float nextCheck;
     private float lastSaveTime;
@@ -53,20 +52,6 @@ public class AutoSaveManager : MonoBehaviour, IGameService
         if (Instance != null)
             Instance.signals.Add(signalId);
     }
-
-    public static void Hold(object source)
-    {
-        if (Instance != null && source != null)
-            Instance.holds.Add(source);
-    }
-
-    public static void Release(object source)
-    {
-        if (Instance != null && source != null)
-            Instance.holds.Remove(source);
-    }
-
-    public bool IsHeld => holds.Count > 0;
 
     public bool HasSignal(string signalId) => signals.Contains(signalId);
     public void ClearSignal(string signalId) => signals.Remove(signalId);
@@ -250,12 +235,6 @@ public class BlockOnScenes : SaveBlocker
     public List<string> sceneNames = new();
 
     public override bool IsBlocking(AutoSaveManager manager) => sceneNames.Contains(SceneManager.GetActiveScene().name);
-}
-
-[Serializable]
-public class BlockWhileHeld : SaveBlocker
-{
-    public override bool IsBlocking(AutoSaveManager manager) => manager.IsHeld;
 }
 
 [Serializable]

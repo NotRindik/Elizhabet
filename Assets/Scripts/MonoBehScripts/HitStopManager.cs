@@ -14,6 +14,8 @@ public class HitStopManager : MonoBehaviour
         public ShakeData shake;
         public float shakeTime;
         public float rumbleLow, rumbleHigh, rumbleTime;
+        [Range(0f, 0.5f)] public float zoom;
+        public float zoomIn, zoomHold, zoomOut;
     }
 
     [Header("Player takes hit")]
@@ -28,14 +30,18 @@ public class HitStopManager : MonoBehaviour
     {
         duration = 0.09f, slowdown = 0.03f, recover = 0.06f,
         shake = new ShakeData(2.5f, 2f), shakeTime = 0.25f,
-        rumbleLow = 0.35f, rumbleHigh = 0.6f, rumbleTime = 0.14f
+        rumbleLow = 0.35f, rumbleHigh = 0.6f, rumbleTime = 0.14f,
+        zoom = 0.025f, zoomIn = 0.03f, zoomHold = 0.06f, zoomOut = 0.2f
     };
     public Punch kill = new Punch
     {
         duration = 0.14f, slowdown = 0.02f, recover = 0.12f,
         shake = new ShakeData(2.5f, 3f), shakeTime = 0.35f,
-        rumbleLow = 0.5f, rumbleHigh = 0.8f, rumbleTime = 0.2f
+        rumbleLow = 0.5f, rumbleHigh = 0.8f, rumbleTime = 0.2f,
+        zoom = 0.05f, zoomIn = 0.04f, zoomHold = 0.1f, zoomOut = 0.3f
     };
+
+    private CameraZoomPunch _zoom;
 
     private void OnEnable()
     {
@@ -73,8 +79,15 @@ public class HitStopManager : MonoBehaviour
         return info.Attacker is Item item && item.itemComponent.currentOwner is PlayerController;
     }
 
-    private static void Play(in Punch p)
+    private void Play(in Punch p)
     {
+        if (p.zoom > 0f && PlayerCamShake.Instance)
+        {
+            if (!_zoom || _zoom.gameObject != PlayerCamShake.Instance.gameObject)
+                _zoom = PlayerCamShake.Instance.GetComponent<CameraZoomPunch>();
+            if (_zoom)
+                _zoom.Punch(p.zoom, p.zoomIn, p.zoomHold, p.zoomOut);
+        }
         if (p.duration > 0f)
             TimeManager.StartHitStop(p.duration, p.slowdown, p.recover);
         if (p.shakeTime > 0f && PlayerCamShake.Instance)

@@ -271,13 +271,23 @@ namespace Systems
                 return;
             }
 
+            float mass = rb.mass > 0f ? rb.mass : 1f;
+            ShowVelocity(rb, origin, impulse / mass, 0f);
+        }
+
+        public void ShowVelocity(Rigidbody2D rb, Vector2 origin, Vector2 velocity, float radius)
+        {
+            if (!rb)
+            {
+                Hide();
+                return;
+            }
+
             Ensure();
 
-            float mass = rb.mass > 0f ? rb.mass : 1f;
-            Vector2 velocity = impulse / mass;
             Vector2 gravity = Physics2D.gravity * rb.gravityScale;
             float damping = rb.linearDamping;
-            int mask = Physics2D.GetLayerCollisionMask(item.gameObject.layer) & ~LayerMask.GetMask("Player");
+            int mask = Physics2D.GetLayerCollisionMask(rb.gameObject.layer) & ~LayerMask.GetMask("Player");
             var filter = new ContactFilter2D { useTriggers = false };
             filter.SetLayerMask(mask);
 
@@ -295,10 +305,10 @@ namespace Systems
                 Vector2 next = pos + velocity * dt;
                 Vector2 delta = next - pos;
                 float dist = delta.magnitude;
-                if (dist > 0f && Physics2D.Raycast(pos, delta / dist, filter, _hits, dist) > 0)
+                if (dist > 0f && TryHit(rb, pos, delta / dist, dist, radius, filter, out var hit))
                 {
-                    _points[count++] = _hits[0].point;
-                    pos = _hits[0].point;
+                    pos = radius > 0f ? hit.centroid : hit.point;
+                    _points[count++] = pos;
                     landed = true;
                     break;
                 }
@@ -322,6 +332,22 @@ namespace Systems
                 _circle.positionCount = _marker.Length;
                 _circle.SetPositions(_marker);
             }
+        }
+
+        private bool TryHit(Rigidbody2D self, Vector2 from, Vector2 dir, float dist, float radius, ContactFilter2D filter, out RaycastHit2D hit)
+        {
+            int n = radius > 0f
+                ? Physics2D.CircleCast(from, radius, dir, filter, _hits, dist)
+                : Physics2D.Raycast(from, dir, filter, _hits, dist);
+            for (int i = 0; i < n; i++)
+            {
+                if (_hits[i].rigidbody == self || _hits[i].collider.attachedRigidbody == self)
+                    continue;
+                hit = _hits[i];
+                return true;
+            }
+            hit = default;
+            return false;
         }
 
         public void Hide()

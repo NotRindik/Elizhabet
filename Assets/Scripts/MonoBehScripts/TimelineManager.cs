@@ -29,14 +29,14 @@ public class TimelineManager : BoolStateObject
     private void OnDisable()
     {
         _director.stopped -= OnDirectorStopped;
-        AutoSaveManager.Release(this);
+        SaveGate.Unblock(this);
     }
 
     protected override void OnLoaded() => Skip();
 
     public void Play()
     {
-        AutoSaveManager.Hold(this);
+        SaveGate.Block(this);
         _director.Play();
         _onStart.Invoke();
     }
@@ -56,7 +56,7 @@ public class TimelineManager : BoolStateObject
 
     private void OnDirectorStopped(PlayableDirector director)
     {
-        AutoSaveManager.Release(this);
+        SaveGate.Unblock(this);
         _onComplete.Invoke();
         Save(true);
     }

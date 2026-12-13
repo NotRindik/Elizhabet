@@ -32,6 +32,8 @@ public class ContextManager : MonoBehaviour
 
     public DialogueSpeakerRegistry dialogueSpeakers = new();
 
+    public ImpactFrames impactFrames = new();
+
     public Action<Camera> OnCameraChange;
 
     public Camera temp;
@@ -61,10 +63,14 @@ public class ContextManager : MonoBehaviour
             Destroy(Instance);
             Instance = this;
         }
+        impactFrames.Stop();
     }
+
+    public void PlayImpactFrames(Vector2 worldPos) => impactFrames.Play(this, worldPos);
 
     private void OnDestroy()
     {
+        impactFrames.Stop();
         extraSpawnManager.Dispose();
         dialogueSpeakers.Dispose();
     }

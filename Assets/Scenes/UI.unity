@@ -5320,6 +5320,88 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 385426833}
   m_CullTransparentMesh: 1
+--- !u!1 &386156317
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 386156319}
+  - component: {fileID: 386156318}
+  m_Layer: 0
+  m_Name: HitParticles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &386156318
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386156317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeb4a586ad7d60048b167a333ab6c042, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitParticleSpawner
+  rules:
+  - note: Metal
+    target: {fileID: 11400000, guid: 2a84225f20e35204bb4a91ec7932b428, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 6609409136718427689, guid: 4ba09e237d08eb94e8404662efda6680, type: 3}
+    scale: 1
+  - note: Scrap metal
+    target: {fileID: 11400000, guid: 8cec6e516f5b1644db0de18b44e9d61c, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 8998199407187751451, guid: be234994ed5d4c84194a555b3124c0ec, type: 3}
+    scale: 1
+  - note: Wood
+    target: {fileID: 11400000, guid: 916978fbfff6da04caf8704d6f390711, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 973246588084852941, guid: 8bc74b23f2b44d24d8754ef95142406d, type: 3}
+    scale: 1
+  - note: Ceramic
+    target: {fileID: 11400000, guid: 42982d8289efea645b10eeeaf17a8458, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 5396380053631793098, guid: 1080f738162acb84dbfeec782fd898fc, type: 3}
+    scale: 1
+  - note: Concrete
+    target: {fileID: 11400000, guid: c2298ad5d15faf541bd4ed04b5b29f86, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 7874314358597867986, guid: 3e1deadc17693564c9f781cfa5768f53, type: 3}
+    scale: 1
+  - note: Flesh
+    target: {fileID: 11400000, guid: 5bc89050b9f54a949a7f44b52ca49f3c, type: 2}
+    attacker: {fileID: 0}
+    prefab: {fileID: 3986404473609999695, guid: b12d5ec99aceb18469451dd62099a72a, type: 3}
+    scale: 1
+  fallback: {fileID: 7657565450813475397, guid: 82bd09aeb34950e428694c26ade9eb3d, type: 3}
+  crit: {fileID: 1447590085874782058, guid: ae03ac1039ed37a4eaa9cbcf12fc82f7, type: 3}
+  kill: {fileID: 8622502619723202798, guid: e621de3a5d563c9488e2fcb8230ab378, type: 3}
+  onlyFromPlayer: 0
+  alongAttack: 1
+  maxPerPrefab: 24
+  prewarm: 4
+--- !u!4 &386156319
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 386156317}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &411547660
 GameObject:
   m_ObjectHideFlags: 0
@@ -17409,6 +17491,7 @@ GameObject:
   - component: {fileID: 1259652903}
   - component: {fileID: 1259652902}
   - component: {fileID: 1259652901}
+  - component: {fileID: 1259652904}
   m_Layer: 0
   m_Name: PauseMenu (UITK)
   m_TagString: Untagged
@@ -17468,6 +17551,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1259652904
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1259652900}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cff73a1ab764aba40ba77ede794ba3b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIDocumentBlit
 --- !u!1 &1268671587
 GameObject:
   m_ObjectHideFlags: 0
@@ -22937,6 +23032,10 @@ MonoBehaviour:
     rumbleLow: 0
     rumbleHigh: 0
     rumbleTime: 0
+    zoom: 0
+    zoomIn: 0
+    zoomHold: 0
+    zoomOut: 0
   hit:
     duration: 0.06
     slowdown: 0.05
@@ -22948,6 +23047,10 @@ MonoBehaviour:
     rumbleLow: 0
     rumbleHigh: 0
     rumbleTime: 0
+    zoom: 0
+    zoomIn: 0
+    zoomHold: 0
+    zoomOut: 0
   crit:
     duration: 0.09
     slowdown: 0.03
@@ -22959,6 +23062,10 @@ MonoBehaviour:
     rumbleLow: 0.35
     rumbleHigh: 0.6
     rumbleTime: 0.14
+    zoom: 0.025
+    zoomIn: 0.03
+    zoomHold: 0.06
+    zoomOut: 0.2
   kill:
     duration: 0.14
     slowdown: 0.02
@@ -22970,6 +23077,10 @@ MonoBehaviour:
     rumbleLow: 0.5
     rumbleHigh: 0.8
     rumbleTime: 0.2
+    zoom: 0.05
+    zoomIn: 0.04
+    zoomHold: 0.1
+    zoomOut: 0.3
 --- !u!4 &1607246811
 Transform:
   m_ObjectHideFlags: 0
@@ -23958,9 +24069,9 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.21875
+    x: 0
     y: 0
-    width: 0.5625
+    width: 1
     height: 1
   near clip plane: 0.3
   far clip plane: 10
@@ -29616,3 +29727,4 @@ SceneRoots:
   - {fileID: 824713459}
   - {fileID: 1643068468}
   - {fileID: 1259652903}
+  - {fileID: 386156319}

@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5003890466018012878}
   - component: {fileID: 4516187610177666181}
   - component: {fileID: 8709000110460289702}
+  - component: {fileID: 292315678025617629}
   m_Layer: 0
   m_Name: PlayerCamera
   m_TagString: Untagged
@@ -152,6 +153,7 @@ MonoBehaviour:
   maxOffset: {x: 1, y: 0.5}
   smoothTime: 0.4
   deadzone: 0.46
+  gamepadMoveStickLook: 1
   drawGizmos: 1
   radiusColor: {r: 0, g: 1, b: 1, a: 1}
   currentOffsetColor: {r: 0, g: 1, b: 0, a: 1}
@@ -180,6 +182,21 @@ MonoBehaviour:
   TurnPause: 0
   VirtualCamera: {fileID: 8665644432048785699}
   priority: 99
+--- !u!114 &292315678025617629
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3232782346618373998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a333cc29c6ef0024783ffbebf6c37205, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraZoomPunch
+  ppu: 32
+  renderPixelStep: 2
+  maxAmount: 0.25
 --- !u!1 &8302263862322317994
 GameObject:
   m_ObjectHideFlags: 0

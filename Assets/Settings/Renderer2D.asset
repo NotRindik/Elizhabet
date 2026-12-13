@@ -41,6 +41,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad9fe52e97c5f304298dd46934af26f9, type: 3}
   m_Name: PixelPerfectCompositeFeature
   m_EditorClassIdentifier: Assembly-CSharp::PixelPerfectCompositeFeature
+--- !u!114 &-1161077138275919800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d77bb103ba7d842868095585b54aae, type: 3}
+  m_Name: ImpactFrames
+  m_EditorClassIdentifier: Assembly-CSharp::ImpactFramesFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 1d5fdbbd7137f4741b77ae3a188902e5, type: 3}
+  passEvent: 500
+  onlyMainCamera: 1
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -68,7 +84,8 @@ MonoBehaviour:
   m_RendererFeatures:
   - {fileID: 3193389383210401342}
   - {fileID: 8444959385806248076}
-  m_RendererFeatureMap: 3e7ec287b932512c8c18956dd1853275
+  - {fileID: -1161077138275919800}
+  m_RendererFeatureMap: 3e7ec287b932512c8c18956dd185327548983c907e06e3ef
   m_UseNativeRenderPass: 0
   m_LayerMask:
     serializedVersion: 2

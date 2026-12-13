@@ -83,6 +83,18 @@ namespace Systems
             }
         }
         
+        public ObjectAudioMaterial _attackerMaterial, _targetMaterial;
+        public ObjectAudioMaterial AttackerMaterial => _attackerMaterial ? _attackerMaterial : _attackerMaterial = MaterialOf(Attacker);
+        public ObjectAudioMaterial TargetMaterial => _targetMaterial ? _targetMaterial : _targetMaterial = MaterialOf(Target);
+
+        private static ObjectAudioMaterial MaterialOf(AbstractEntity entity)
+        {
+            if (entity == null || entity.mono == null)
+                return null;
+            var setter = entity.mono.GetComponentInChildren<AudioMaterialSetter>();
+            return setter ? setter.AudioMaterial : null;
+        }
+
         public float finalDmg;
         public bool IsCrit;
         public bool dontPlayHitAnim;

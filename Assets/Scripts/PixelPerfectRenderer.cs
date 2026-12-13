@@ -240,6 +240,9 @@ public class PixelPerfectRenderer : MonoBehaviour
         _compositeCmd.SetViewport(uiCamera.pixelRect);
         _compositeCmd.Blit(lowResTexture, BuiltinRenderTextureType.CameraTarget, pixelPerfectMaterial);
         if(uiTexture != null && uiBlendMaterial != null) _compositeCmd.Blit(uiTexture, BuiltinRenderTextureType.CameraTarget, uiBlendMaterial);
+        if(uiBlendMaterial != null && UICamera.Instance != null)
+            foreach(var overlay in UICamera.Instance.overlays)
+                if(overlay != null && overlay.IsCreated()) _compositeCmd.Blit(overlay, BuiltinRenderTextureType.CameraTarget, uiBlendMaterial);
         Graphics.ExecuteCommandBuffer(_compositeCmd);
     }
 

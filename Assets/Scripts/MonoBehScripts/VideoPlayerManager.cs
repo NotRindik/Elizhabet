@@ -41,7 +41,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         EndHandle = c =>
         {
             Fill(Color.clear);
-            AutoSaveManager.Release(this);
+            SaveGate.Unblock(this);
             onEnd.Invoke();
         };
 
@@ -122,7 +122,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
             player.sendFrameReadyEvents = true;
             player.frameReady += OnFirstFrame;
         }
-        AutoSaveManager.Hold(this);
+        SaveGate.Block(this);
         Fill(Color.black);
         player.time = 0;
         player.Play();
@@ -134,7 +134,7 @@ public class VideoPlayerManager : SerializedMonoBehaviour
         player.loopPointReached -= EndHandle;
         player.started -= StartHandle;
         ReleaseTransition();
-        AutoSaveManager.Release(this);
+        SaveGate.Unblock(this);
     }
 
     private void OnDestroy()

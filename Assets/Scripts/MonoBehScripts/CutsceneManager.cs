@@ -27,12 +27,12 @@ public class CutsceneManager : MonoBehaviour
         director ??= GetComponent<PlayableDirector>();
         Endhandle = c =>
         {
-            AutoSaveManager.Release(this);
+            SaveGate.Unblock(this);
             onEnd.Invoke();
         };
         StartHandle = c =>
         {
-            AutoSaveManager.Hold(this);
+            SaveGate.Block(this);
             onStart.Invoke();
         };
     }
@@ -80,6 +80,6 @@ public class CutsceneManager : MonoBehaviour
         director.stopped -= Endhandle;
         director.played -= StartHandle;
         director.stopped -= SaveAfterEnd;
-        AutoSaveManager.Release(this);
+        SaveGate.Unblock(this);
     }
 }

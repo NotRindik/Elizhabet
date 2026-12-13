@@ -35,6 +35,7 @@ namespace Systems
         private bool _handsTaken;
         private float _speedScale = 1f;
         private readonly WorldProgressBar _bar = new();
+        private ThrowTrajectoryPreview _preview;
 
         public override void Initialize(AbstractEntity owner)
         {
@@ -49,6 +50,9 @@ namespace Systems
             _baseFields = owner.GetControllerComponent<ControllersBaseFields>();
             _input = owner.GetControllerSystem<IInputProvider>();
             _interaction = owner.GetControllerSystem<InteractionHandleSystem>();
+            var throwSettings = owner.GetControllerComponent<ItemThrowComponent>();
+            if (throwSettings != null)
+                _preview = new ThrowTrajectoryPreview(throwSettings);
 
             _onAttackStarted = _ => OnAttackStarted();
             _onAttackCanceled = _ => OnAttackCanceled();
@@ -97,6 +101,7 @@ namespace Systems
             _carry.phase = CarryPhase.None;
             _carry.isCharging = false;
             _bar.Hide();
+            _preview?.Hide();
 
             if (target) target.Release(velocity, angularVelocity, thrown ? owner : null);
             _move.speedMultiplierDynamic /= _speedScale;
@@ -186,6 +191,28 @@ namespace Systems
             if (held < _carry.tapTime) return;
             if (!_bar.IsShown) _bar.Show(target.transform, new Vector3(0f, target.HalfSize.y + _carry.barHeight, 0f));
             _bar.Set(held / _carry.chargeTime);
+            UpdatePreview(target, held);
+        }
+
+        private void UpdatePreview(Carryable target, float held)
+        {
+            if (_preview == null) return;
+            if (!_carry.showTrajectory)
+            {
+                _preview.Hide();
+                return;
+            }
+            var body = target.GetComponent<Rigidbody2D>();
+            float radius = Mathf.Min(target.HalfSize.x, target.HalfSize.y) * _carry.trajectoryRadiusScale;
+            _preview.ShowVelocity(body, target.transform.position, ThrowVelocity(target, held), radius);
+        }
+
+        private Vector2 ThrowVelocity(Carryable target, float held)
+        {
+            float power = Mathf.Lerp(_carry.minThrow, _carry.maxThrow, Mathf.Clamp01(held / _carry.chargeTime)) * target.throwMultiplier;
+            var velocity = _aimDir * power;
+            if (_baseFields?.rb) velocity += _baseFields.rb.linearVelocity * 0.5f;
+            return velocity;
         }
 
         private void Place(Carryable target)
@@ -260,6 +287,7 @@ namespace Systems
             if (!_carry.isCharging) return;
             _carry.isCharging = false;
             _bar.Hide();
+            _preview?.Hide();
 
             var target = _carry.held;
             if (target == null || _carry.phase != CarryPhase.Hold) return;
@@ -271,10 +299,7 @@ namespace Systems
                 return;
             }
 
-            float power = Mathf.Lerp(_carry.minThrow, _carry.maxThrow, Mathf.Clamp01(held / _carry.chargeTime)) * target.throwMultiplier;
-            var velocity = _aimDir * power;
-            if (_baseFields?.rb) velocity += _baseFields.rb.linearVelocity * 0.5f;
-            Drop(velocity, -Mathf.Sign(_aimDir.x) * _carry.throwSpin, true);
+            Drop(ThrowVelocity(target, held), -Mathf.Sign(_aimDir.x) * _carry.throwSpin, true);
         }
 
         private void BeginPlace(Carryable target)
@@ -373,6 +398,7 @@ namespace Systems
         public void Dispose()
         {
             _bar.Hide();
+            _preview?.Destroy();
             owner.OnLateUpdate -= Update;
             var state = _input?.GetState();
             if (state != null)
@@ -416,6 +442,8 @@ namespace Systems
         public float maxThrow = 14f;
         public float throwSpin = 90f;
         public float barHeight = 0.15f;
+        public bool showTrajectory = true;
+        [Range(0f, 1f)] public float trajectoryRadiusScale = 0.8f;
 
         [Header("Place")]
         public float placeTime = 0.2f;
