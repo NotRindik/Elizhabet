@@ -18,7 +18,6 @@ namespace MultiAnimator2
             if (config == null)
                 return null;
 
-            Undo.RecordObject(config, "Add State");
             var state = ScriptableObject.CreateInstance<AnimationStateConfig>();
             state.stateName = state.name = UniqueName(config, baseName);
             state.parts = new List<PartEntry>();
@@ -28,6 +27,8 @@ namespace MultiAnimator2
                     state.parts.Add(CopyPart(p));
 
             AssetDatabase.AddObjectToAsset(state, config);
+            Undo.RegisterCreatedObjectUndo(state, "Add State");
+            Undo.RecordObject(config, "Add State");
             config.states ??= new List<AnimationStateConfig>();
             config.states.Add(state);
             EditorUtility.SetDirty(config);
@@ -46,8 +47,8 @@ namespace MultiAnimator2
                 foreach (var layer in config.layers)
                     layer.states?.Remove(state);
 
-            AssetDatabase.RemoveObjectFromAsset(state);
             EditorUtility.SetDirty(config);
+            Undo.DestroyObjectImmediate(state);
             AssetDatabase.SaveAssets();
         }
 

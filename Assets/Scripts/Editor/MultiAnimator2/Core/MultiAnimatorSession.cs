@@ -46,7 +46,11 @@ namespace MultiAnimator2
         public AnimationStateConfig.PartEntry FocusedEntry =>
             FocusedPart >= 0 && FocusedPart < Parts.Count ? Parts[FocusedPart] : null;
 
-        public float Length
+        public bool HasExplicitEnd => !ComboMode && State != null && State.HasEndTime;
+
+        public float Length => HasExplicitEnd ? State.endTime : ClipsLength;
+
+        public float ClipsLength
         {
             get
             {

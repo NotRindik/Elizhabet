@@ -7110,6 +7110,69 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8376592597004437750, guid: c95122f89acb2744b9622da04c31555e, type: 3}
   m_PrefabInstance: {fileID: 531684004}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &534009599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 534009601}
+  - component: {fileID: 534009600}
+  m_Layer: 0
+  m_Name: FxForces
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &534009600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534009599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 323ba966dfc743543871fa55864945a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FxForceManager
+  playerCenter: {x: 0, y: 0.8}
+  playerRadius: 1.1
+  playerPush: 0.6
+  playerPresence: 0.1
+  playerFullSpeed: 12
+  wakeMinSpeed: 1.5
+  wakeInterval: 0.08
+  wakeRadius: 0.9
+  wakeStrength: 0.45
+  wakeLife: 1.2
+  hitRadius: 2.2
+  hitStrength: 1.2
+  hitLife: 0.6
+  finisherScale: 1.6
+  swingReach: 0.9
+  swingRadius: 1.6
+  swingStrength: 0.8
+  swingLife: 0.45
+  particleForce: 14
+--- !u!4 &534009601
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534009599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &558033560
 GameObject:
   m_ObjectHideFlags: 0
@@ -23112,6 +23175,21 @@ MonoBehaviour:
     zoomIn: 0.03
     zoomHold: 0.06
     zoomOut: 0.2
+  finisher:
+    duration: 0.12
+    slowdown: 0.03
+    recover: 0.1
+    shake:
+      frequency: 2.5
+      amplitude: 2.5
+    shakeTime: 0.3
+    rumbleLow: 0.45
+    rumbleHigh: 0.7
+    rumbleTime: 0.18
+    zoom: 0.04
+    zoomIn: 0.03
+    zoomHold: 0.08
+    zoomOut: 0.25
   kill:
     duration: 0.14
     slowdown: 0.02
@@ -29775,3 +29853,4 @@ SceneRoots:
   - {fileID: 1259652903}
   - {fileID: 386156319}
   - {fileID: 361040385}
+  - {fileID: 534009601}

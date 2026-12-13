@@ -116,6 +116,33 @@
     color: rgb(255, 190, 90);
 }
 
+.ma-section__warn {
+    color: rgb(255, 190, 90);
+    white-space: normal;
+}
+
+.ma-damage {
+    margin-top: 4px;
+    margin-bottom: 4px;
+}
+
+.ma-damage__field {
+    flex-grow: 1;
+    flex-basis: 0;
+}
+
+.ma-damage__field > Label {
+    min-width: 52px;
+}
+
+.ma-toolbar__speed {
+    min-width: 44px;
+}
+
+.ma-toolbar__speed--on {
+    color: rgb(255, 190, 90);
+}
+
 /* States */
 
 .ma-states {
@@ -329,6 +356,10 @@
 
 .ma-track__clip--empty {
     color: rgb(140, 140, 140);
+}
+
+.ma-track__clip--shared {
+    color: rgb(255, 190, 90);
 }
 
 .ma-track__glyph {

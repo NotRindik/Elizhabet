@@ -14,6 +14,8 @@ namespace MultiAnimator2
         private readonly ToolbarToggle _combo;
         private readonly ToolbarToggle _record;
         private readonly ToolbarToggle _colorPositioning;
+        private readonly ToolbarToggle _onion;
+        private readonly ToolbarMenu _speed;
         private readonly Image _playIcon;
         private readonly IntegerField _frame;
         private readonly Label _time;
@@ -78,6 +80,15 @@ namespace MultiAnimator2
             Add(IconButton("Animation.NextKey", "▶", "Следующий ключ (Alt+→)", () => _ctx.StepKey(1)));
             Add(IconButton("Animation.LastKey", "▶|", "В конец (End)", () => _ctx.Session.SetTime(_ctx.Session.Length)));
 
+            _speed = new ToolbarMenu { tooltip = "Скорость превью. В «Оружие» — attackSpeed оружия, у которого этот стейт в комбо" };
+            _speed.AddToClassList("ma-toolbar__speed");
+            _speed.RegisterCallback<PointerDownEvent>(_ => FillSpeedMenu(), TrickleDown.TrickleDown);
+            Add(_speed);
+
+            _onion = new ToolbarToggle { text = "Onion", focusable = false, tooltip = "Полупрозрачные позы соседних кадров в сцене: красная — прошлый, зелёная — следующий (O)" };
+            _onion.RegisterValueChangedCallback(e => _ctx.Preview.SetOnion(e.newValue));
+            Add(_onion);
+
             Add(new ToolbarSpacer());
 
             _frame = new IntegerField { isDelayed = true, tooltip = "Текущий кадр" };
@@ -116,6 +127,31 @@ namespace MultiAnimator2
 
         private void OnSessionChanged(SessionChange change) => Refresh();
 
+        private void FillSpeedMenu()
+        {
+            var menu = _speed.menu;
+            menu.ClearItems();
+            foreach (var s in new[] { 0.1f, 0.25f, 0.5f, 1f, 2f })
+            {
+                float value = s;
+                menu.AppendAction($"×{value:0.##}", _ => _ctx.Preview.SetSpeed(value),
+                    _ => Mathf.Approximately(_ctx.Preview.Speed, value) ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+            }
+
+            var weapons = _ctx.WeaponsUsingState();
+            if (weapons.Count == 0)
+            {
+                menu.AppendAction("Оружие/(нет оружия с этим стейтом)", null, DropdownMenuAction.Status.Disabled);
+                return;
+            }
+            foreach (var (name, speed) in weapons)
+            {
+                float value = speed;
+                menu.AppendAction($"Оружие/{name}  ×{value:0.##}", _ => _ctx.Preview.SetSpeed(value),
+                    _ => Mathf.Approximately(_ctx.Preview.Speed, value) ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+            }
+        }
+
         public void Refresh()
         {
             var session = _ctx.Session;
@@ -133,6 +169,11 @@ namespace MultiAnimator2
             _record.EnableInClassList("ma-toolbar__record--on", _ctx.Recorder.IsRecording);
             _preview.SetEnabled(hasState);
             _record.SetEnabled(hasState);
+
+            _onion.SetValueWithoutNotify(_ctx.Preview.Onion.Enabled);
+            _onion.SetEnabled(hasState);
+            _speed.text = $"×{_ctx.Preview.Speed:0.##}";
+            _speed.EnableInClassList("ma-toolbar__speed--on", !Mathf.Approximately(_ctx.Preview.Speed, 1f));
 
             _colorPositioning.style.display = _ctx.Preview.HasColorPositioning ? DisplayStyle.Flex : DisplayStyle.None;
             _colorPositioning.SetValueWithoutNotify(_ctx.Preview.UseColorPositioning);

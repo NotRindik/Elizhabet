@@ -159,6 +159,8 @@ namespace MultiAnimator2
                         layers.Add(l.layerName);
             section.Add(Info(layers.Count > 0 ? "Слои: " + string.Join(", ", layers) : "Не входит ни в один слой"));
             section.Add(Info($"Длина: {session.FrameCount} кадров, {session.Length:0.###} c"));
+            section.Add(BuildStateEnd());
+            section.Add(BuildDamageWindow());
 
             var parts = new VisualElement();
             parts.AddToClassList("ma-parts");
@@ -170,6 +172,80 @@ namespace MultiAnimator2
             add.AddToClassList("ma-section__button");
             section.Add(add);
             return section;
+        }
+
+        private VisualElement BuildStateEnd()
+        {
+            var session = _ctx.Session;
+            var box = new VisualElement();
+            box.AddToClassList("ma-damage");
+            float fps = session.FrameRate;
+
+            var toggle = new Toggle("Свой конец")
+            {
+                value = session.HasExplicitEnd,
+                tooltip = "Стейт кончается на этом кадре, хвосты клипов дальше обрезаются. Учитывается в игре: прогресс атаки и окно урона считаются от него. Оранжевый флажок на линейке, тянется мышкой"
+            };
+            toggle.RegisterValueChangedCallback(e =>
+            {
+                if (e.newValue)
+                    _ctx.SetStateEnd(session.ClipsLength);
+                else
+                    _ctx.ClearStateEnd();
+            });
+            box.Add(toggle);
+
+            if (!session.HasExplicitEnd)
+                return box;
+
+            var end = new IntegerField("кадр конца") { value = Mathf.RoundToInt(session.Length * fps), isDelayed = true };
+            end.AddToClassList("ma-damage__field");
+            end.RegisterValueChangedCallback(e => _ctx.SetStateEnd(Mathf.Max(1, e.newValue) / fps));
+            box.Add(end);
+            box.Add(Info($"Клипы длиной {Mathf.RoundToInt(session.ClipsLength * fps)} кадров"));
+            return box;
+        }
+
+        private VisualElement BuildDamageWindow()
+        {
+            var session = _ctx.Session;
+            var box = new VisualElement();
+            box.AddToClassList("ma-damage");
+            float fps = session.FrameRate;
+            bool has = _ctx.TryGetDamageWindow(out var w0, out var w1);
+
+            var toggle = new Toggle("Окно урона")
+            {
+                value = has,
+                tooltip = "Когда у атаки включён урон. Видно красной полосой на линейке, края можно тянуть"
+            };
+            toggle.RegisterValueChangedCallback(e =>
+            {
+                if (e.newValue)
+                    _ctx.SetDamageWindow(session.Length * 0.25f, session.Length * 0.7f);
+                else
+                    _ctx.ClearDamageWindow();
+            });
+            box.Add(toggle);
+
+            if (!has)
+                return box;
+
+            var row = new VisualElement();
+            row.AddToClassList("ma-section__row");
+            var from = new IntegerField("с кадра") { value = Mathf.RoundToInt(w0 * fps), isDelayed = true };
+            var to = new IntegerField("по кадр") { value = Mathf.RoundToInt(w1 * fps), isDelayed = true };
+            from.AddToClassList("ma-damage__field");
+            to.AddToClassList("ma-damage__field");
+            from.RegisterValueChangedCallback(e => _ctx.SetDamageWindow(Mathf.Clamp(e.newValue / fps, 0f, w1 - 1f / fps), w1));
+            to.RegisterValueChangedCallback(e => _ctx.SetDamageWindow(w0, Mathf.Clamp(e.newValue / fps, w0 + 1f / fps, session.Length)));
+            row.Add(from);
+            row.Add(to);
+            box.Add(row);
+
+            var state = session.State;
+            box.Add(Info($"В долях анимации: {state.damageWindow.x:0.00} – {state.damageWindow.y:0.00}"));
+            return box;
         }
 
         private VisualElement BuildPartLine(int index)
@@ -267,6 +343,15 @@ namespace MultiAnimator2
 
             section.Add(Info($"Длина: {Mathf.RoundToInt(clip.length * clip.frameRate)} кадров, {clip.length:0.###} c"));
             section.Add(Info($"Стейт в аниматоре: {part.AnimatorStateAlias}"));
+
+            var users = _ctx.StatesUsingClip(clip);
+            if (users.Count > 1)
+            {
+                var others = users.Where(n => session.State == null || n != session.State.stateName);
+                var warn = Info($"Клип общий, правка изменит и: {string.Join(", ", others)}");
+                warn.AddToClassList("ma-section__warn");
+                section.Add(warn);
+            }
 
             var info = ClipCache.Get(clip);
             section.Add(Info($"Анимируемых свойств: {info.Groups.Count}, ключевых моментов: {info.Times.Length}"));

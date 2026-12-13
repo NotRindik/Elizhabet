@@ -29,6 +29,12 @@ namespace MultiAnimator2
         public static readonly Color RulerText = new(0.7f, 0.7f, 0.7f);
         public static readonly Color Playhead = new(0.35f, 0.65f, 1f);
         public static readonly Color EndMarker = new(1f, 1f, 1f, 0.25f);
+        public static readonly Color DamageWindow = new(1f, 0.3f, 0.25f, 0.85f);
+        public static readonly Color DamageTint = new(1f, 0.3f, 0.25f, 0.06f);
+        public static readonly Color StateEnd = new(1f, 0.65f, 0.2f, 0.95f);
+        public static readonly Color LoopRange = new(0.4f, 0.9f, 0.5f, 0.8f);
+        public static readonly Color LabelBack = new(0f, 0f, 0f, 0.75f);
+        public static readonly Color LabelText = new(1f, 1f, 1f, 0.95f);
 
         public static Color ForPart(int index) => Tracks[Mathf.Abs(index) % Tracks.Length];
 

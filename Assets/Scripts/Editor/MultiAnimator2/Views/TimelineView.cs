@@ -71,6 +71,7 @@ namespace MultiAnimator2
             Add(_scroller);
 
             _lanes.RegisterCallback<GeometryChangedEvent>(_ => OnLanesResized());
+            _scroll.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => _lanes.SetMinHeight(_scroll.contentViewport.layout.height));
             RegisterCallback<AttachToPanelEvent>(_ => Subscribe());
             RegisterCallback<DetachFromPanelEvent>(_ => Unsubscribe());
         }
@@ -173,7 +174,7 @@ namespace MultiAnimator2
             UpdateScroller();
         }
 
-        private void FrameAll() => _ctx.Axis.Fit(_ctx.Session.Length, _lanes.layout.width);
+        private void FrameAll() => _ctx.Axis.Fit(Mathf.Max(_ctx.Session.Length, _ctx.Session.ClipsLength), _lanes.layout.width);
 
         private void UpdatePlayhead()
         {
@@ -187,7 +188,7 @@ namespace MultiAnimator2
 
         private void UpdateScroller()
         {
-            float content = _ctx.Session.Length * _ctx.Axis.PixelsPerSecond + 100f;
+            float content = Mathf.Max(_ctx.Session.Length, _ctx.Session.ClipsLength) * _ctx.Axis.PixelsPerSecond + 100f;
             float view = Mathf.Max(1f, _lanes.layout.width);
             float max = Mathf.Max(0f, content - view);
             _scroller.lowValue = 0f;

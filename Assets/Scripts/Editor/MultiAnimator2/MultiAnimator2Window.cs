@@ -196,6 +196,15 @@ namespace MultiAnimator2
                 case KeyCode.V when evt.actionKey:
                     _ctx.Paste();
                     return true;
+                case KeyCode.D when evt.actionKey:
+                    _ctx.DuplicateSelectedKeys();
+                    return true;
+                case KeyCode.A when evt.actionKey:
+                    _ctx.SelectAllKeys();
+                    return true;
+                case KeyCode.O when !evt.actionKey:
+                    _ctx.Preview.SetOnion(!_ctx.Preview.Onion.Enabled);
+                    return true;
                 case KeyCode.Delete:
                 case KeyCode.Backspace:
                     _ctx.DeleteSelectedKeys();

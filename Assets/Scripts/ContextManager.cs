@@ -54,6 +54,9 @@ public class ContextManager : MonoBehaviour
     }
     public void RegisterGlobalLight(Light2D globalLight) => GlobalLight = globalLight;
 
+    public FxForceManager FxForces { get; private set; }
+    public void RegisterFxForces(FxForceManager forces) => FxForces = forces;
+
     private void Awake()
     {
         if(Instance == null) 

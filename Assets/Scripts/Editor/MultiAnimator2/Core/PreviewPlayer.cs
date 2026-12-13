@@ -21,11 +21,18 @@ namespace MultiAnimator2
         public bool HasColorPositioning => _session.ColorPreview != null && _session.ColorPreview.IsAvailable;
         public bool ColorPositioningActive => UseColorPositioning && HasColorPositioning;
 
+        public float Speed { get; private set; } = 1f;
+        public float LoopStart { get; private set; } = -1f;
+        public float LoopEnd { get; private set; } = -1f;
+        public bool HasLoopRange => LoopEnd > LoopStart + 0.0001f && LoopStart >= 0f;
+        public OnionSkin Onion { get; }
+
         public event Action StateChanged;
 
         public PreviewPlayer(MultiAnimatorSession session)
         {
             _session = session;
+            Onion = new OnionSkin(session);
             _session.Changed += OnSessionChanged;
             EditorApplication.update += Tick;
         }
@@ -35,6 +42,35 @@ namespace MultiAnimator2
             _session.Changed -= OnSessionChanged;
             EditorApplication.update -= Tick;
             SetPreview(false);
+            Onion.Dispose();
+        }
+
+        public void SetSpeed(float speed)
+        {
+            Speed = Mathf.Clamp(speed, 0.05f, 4f);
+            StateChanged?.Invoke();
+        }
+
+        public void SetLoopRange(float start, float end)
+        {
+            LoopStart = Mathf.Max(0f, Mathf.Min(start, end));
+            LoopEnd = Mathf.Max(start, end);
+            StateChanged?.Invoke();
+        }
+
+        public void ClearLoopRange()
+        {
+            LoopStart = LoopEnd = -1f;
+            StateChanged?.Invoke();
+        }
+
+        public void SetOnion(bool on)
+        {
+            if (on)
+                SetPreview(true);
+            Onion.Enabled = on;
+            Sample();
+            StateChanged?.Invoke();
         }
 
         public void SetPreview(bool on)
@@ -71,6 +107,8 @@ namespace MultiAnimator2
             if (!_session.HasContent)
                 return;
             SetPreview(true);
+            if (HasLoopRange && (_session.Time < LoopStart || _session.Time > LoopEnd))
+                _session.SetTime(LoopStart);
             IsPlaying = true;
             _lastTick = EditorApplication.timeSinceStartup;
             StateChanged?.Invoke();
@@ -96,21 +134,45 @@ namespace MultiAnimator2
         public void Sample()
         {
             if (!IsPreviewing || !_session.HasContent)
+            {
+                Onion.Clear();
                 return;
+            }
 
+            Onion.Clear();
+            if (Onion.Enabled && !IsPlaying)
+            {
+                float step = 1f / Mathf.Max(1f, _session.FrameRate);
+                for (int i = -Onion.Frames; i <= Onion.Frames; i++)
+                {
+                    if (i == 0)
+                        continue;
+                    float t = _session.Time + i * step;
+                    if (t < -0.0001f || t > _session.Length + 0.0001f)
+                        continue;
+                    SampleAt(t);
+                    Onion.Capture(i);
+                }
+            }
+
+            SampleAt(_session.Time);
+            SceneView.RepaintAll();
+        }
+
+        private void SampleAt(float time)
+        {
             AnimationMode.BeginSampling();
             foreach (var part in _session.Parts)
             {
                 if (part.clip == null || !_session.TryGetAnimator(part, out var animator))
                     continue;
-                AnimationMode.SampleAnimationClip(animator.gameObject, part.clip, _session.Time);
+                AnimationMode.SampleAnimationClip(animator.gameObject, part.clip, time);
             }
             RegisterColorSetters();
             AnimationMode.EndSampling();
 
             if (UseColorPositioning && _session.ColorPreview != null)
                 _session.ColorPreview.Apply();
-            SceneView.RepaintAll();
         }
 
         private void StartMode()
@@ -136,6 +198,7 @@ namespace MultiAnimator2
                     target.localPosition = position;
             _originals.Clear();
             _registered.Clear();
+            Onion.Clear();
             AnimationMode.StopAnimationMode();
         }
 
@@ -196,7 +259,18 @@ namespace MultiAnimator2
             double now = EditorApplication.timeSinceStartup;
             float dt = (float)(now - _lastTick);
             _lastTick = now;
-            _session.SetTime(Mathf.Repeat(_session.Time + dt, _session.Length), false);
+            float next = _session.Time + dt * Speed;
+            if (HasLoopRange)
+            {
+                float end = Mathf.Min(LoopEnd, _session.Length);
+                float span = Mathf.Max(0.0001f, end - LoopStart);
+                next = _session.Time < LoopStart - 0.0001f || _session.Time > end + 0.0001f
+                    ? LoopStart
+                    : LoopStart + Mathf.Repeat(next - LoopStart, span);
+            }
+            else
+                next = Mathf.Repeat(next, _session.Length);
+            _session.SetTime(next, false);
         }
     }
 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: 7d7f5d473310d1f40afa0be5663e3f1b, type: 2}
     _animatorStateAlias: OneRightHandAttack2
-  damageWindow: {x: 0.05, y: 0.45}
+  damageWindow: {x: 0.11764706, y: 0.9411765}
 --- !u!114 &-8285269814680341545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -70,6 +70,9 @@ MonoBehaviour:
     _animatorStateAlias: 
   - partName: RightPivot
     clip: {fileID: 7400000, guid: 53cd2e141a5b3124faf964a0f01eed14, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 4c793c4cee7923d469a05ad22747e67e, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
 --- !u!114 &-2858970063850239138
@@ -384,7 +387,10 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: b3c7f9bfdc083584f938f388be41af91, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0.28, y: 0.7}
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.1904762, y: 0.7}
 --- !u!114 &3490443367843277645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -435,4 +441,4 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: fa982e1b64185b849918acb2b5ed3178, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0.1, y: 0.65}
+  damageWindow: {x: 0.25, y: 0.7}

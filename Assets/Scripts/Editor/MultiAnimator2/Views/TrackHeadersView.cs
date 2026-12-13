@@ -97,6 +97,12 @@ namespace MultiAnimator2
                 };
                 clipButton.AddToClassList("ma-track__clip");
                 clipButton.EnableInClassList("ma-track__clip--empty", part.clip == null);
+                var users = _ctx.StatesUsingClip(part.clip);
+                if (users.Count > 1)
+                {
+                    clipButton.EnableInClassList("ma-track__clip--shared", true);
+                    clipButton.tooltip += $"\nОбщий клип, ещё в: {string.Join(", ", users.FindAll(n => n != _ctx.Session.State?.stateName))}";
+                }
                 element.Add(clipButton);
             }
 

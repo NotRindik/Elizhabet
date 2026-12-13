@@ -48,7 +48,16 @@ namespace Systems
 
         bool IsAttacking() => !isAttacking;
 
-        private void WindowBegin() => WeaponSystem.BeginDamage();
+        private void WindowBegin()
+        {
+            WeaponSystem.BeginDamage();
+            var fx = ContextManager.Instance ? ContextManager.Instance.FxForces : null;
+            if (fx)
+            {
+                var ownerTransform = itemComponent.currentOwner.transform;
+                fx.Swing(ownerTransform.position, ownerTransform.FacingSign(), MeleeComponent.isFinisherSwing);
+            }
+        }
         private void WindowEnd() => WeaponSystem.EndDamage();
 
         private void BeginDamageUnlessWindow()

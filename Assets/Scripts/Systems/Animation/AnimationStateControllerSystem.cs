@@ -505,6 +505,7 @@ namespace Systems
                 return 0f;
 
             float minProgress = float.MaxValue;
+            float minElapsed = float.MaxValue;
             bool any = false;
 
             foreach (var part in cfg.parts)
@@ -516,9 +517,12 @@ namespace Systems
                 any = true;
                 float progress = anim.GetProgressRaw(animatorLayer);
                 if (progress < minProgress) minProgress = progress;
+                minElapsed = Mathf.Min(minElapsed, progress * part.clip.length);
             }
 
-            return any ? minProgress : 0f;
+            if (!any)
+                return 0f;
+            return cfg.HasEndTime ? minElapsed / cfg.endTime : minProgress;
         }
 
         // TakeControl/ReleaseControl теперь просто добавляют/убирают часть из

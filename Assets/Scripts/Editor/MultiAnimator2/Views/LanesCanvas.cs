@@ -9,8 +9,9 @@ namespace MultiAnimator2
     {
         private const float KeySize = 5f;
         private const float HitRadius = 7f;
+        private const float HandleWidth = 7f;
 
-        private enum DragMode { None, Keys, Box, Pan }
+        private enum DragMode { None, Keys, Box, Pan, Scale }
 
         private readonly MultiAnimatorContext _ctx;
         private List<TrackRow> _rows = new();
@@ -25,6 +26,11 @@ namespace MultiAnimator2
         private List<KeyRef> _dragKeys;
         private Dictionary<CurveId, CurveSnapshot> _dragOriginals;
         private int _undoGroup = -1;
+        private float _minHeight;
+        private float _scalePivot;
+        private float _scaleEdge;
+        private float _appliedScale;
+        private Vector2 _pointer;
 
         public LanesCanvas(MultiAnimatorContext ctx)
         {
@@ -41,8 +47,93 @@ namespace MultiAnimator2
         public void SetRows(List<TrackRow> rows)
         {
             _rows = rows;
-            style.height = rows.Count > 0 ? rows[^1].Bottom : 0f;
+            UpdateHeight();
             MarkDirtyRepaint();
+        }
+
+        public void SetMinHeight(float height)
+        {
+            if (Mathf.Approximately(height, _minHeight))
+                return;
+            _minHeight = height;
+            UpdateHeight();
+        }
+
+        private void UpdateHeight()
+        {
+            float rowsHeight = _rows.Count > 0 ? _rows[^1].Bottom : 0f;
+            style.height = Mathf.Max(rowsHeight, _minHeight);
+        }
+
+        private bool RowHasSelection(TrackRow row, AnimationClip clip, KeySelection keys)
+        {
+            foreach (var k in keys)
+            {
+                if (!ReferenceEquals(k.Clip, clip))
+                    continue;
+                if (!row.IsProperty)
+                    return true;
+                foreach (var b in row.Group.Bindings)
+                    if (b.Equals(k.Binding))
+                        return true;
+            }
+            return false;
+        }
+
+        private bool TryGetSelectionBounds(out Rect rect, out float tMin, out float tMax)
+        {
+            rect = default;
+            tMin = float.MaxValue;
+            tMax = float.MinValue;
+            var session = _ctx.Session;
+            if (session.Keys.Count < 2)
+                return false;
+
+            foreach (var k in session.Keys)
+            {
+                tMin = Mathf.Min(tMin, k.Time);
+                tMax = Mathf.Max(tMax, k.Time);
+            }
+            if (tMax - tMin < 0.0001f)
+                return false;
+
+            float yMin = float.MaxValue, yMax = float.MinValue;
+            foreach (var row in _rows)
+            {
+                var clip = session.Parts[row.Part].clip;
+                if (clip == null || !RowHasSelection(row, clip, session.Keys))
+                    continue;
+                yMin = Mathf.Min(yMin, row.Y);
+                yMax = Mathf.Max(yMax, row.Bottom);
+            }
+            if (yMin > yMax)
+                return false;
+
+            float x0 = _ctx.Axis.T2X(tMin);
+            float x1 = _ctx.Axis.T2X(tMax);
+            rect = new Rect(x0, yMin, x1 - x0, yMax - yMin);
+            return true;
+        }
+
+        private int HitScaleHandle(Vector2 pos, out float tMin, out float tMax)
+        {
+            if (!TryGetSelectionBounds(out var rect, out tMin, out tMax))
+                return 0;
+            if (pos.y < rect.yMin || pos.y > rect.yMax)
+                return 0;
+            if (pos.x >= rect.xMin - HandleWidth - 2f && pos.x < rect.xMin - 2f)
+                return -1;
+            if (pos.x > rect.xMax + 2f && pos.x <= rect.xMax + HandleWidth + 2f)
+                return 1;
+            return 0;
+        }
+
+        private bool InsideSelection(Vector2 pos, out float tMin)
+        {
+            tMin = 0f;
+            if (!TryGetSelectionBounds(out var rect, out tMin, out _))
+                return false;
+            return rect.Contains(pos);
         }
 
         private void Draw(MeshGenerationContext mgc)
@@ -66,6 +157,15 @@ namespace MultiAnimator2
             }
 
             DrawGrid(p, r);
+
+            if (_ctx.TryGetDamageWindow(out var dw0, out var dw1))
+            {
+                float wx0 = axis.T2X(dw0);
+                float wx1 = axis.T2X(dw1);
+                Paint.Rect(p, new Rect(wx0, 0f, wx1 - wx0, r.height), Palette.DamageTint);
+                Paint.VLine(p, wx0, 0f, r.height, Palette.WithAlpha(Palette.DamageWindow, 0.25f));
+                Paint.VLine(p, wx1, 0f, r.height, Palette.WithAlpha(Palette.DamageWindow, 0.25f));
+            }
 
             float endX = axis.T2X(session.Length);
             if (endX < r.width)
@@ -101,12 +201,46 @@ namespace MultiAnimator2
                 DrawRowKeys(p, r, row, clip, partColor, selectedClipTimes, selectedCurveTimes);
             }
 
+            if (_mode != DragMode.Box && TryGetSelectionBounds(out var sel, out _, out _))
+            {
+                Paint.Rect(p, sel, Palette.WithAlpha(Palette.BoxFill, 0.6f));
+                Paint.Outline(p, sel, Palette.WithAlpha(Palette.BoxStroke, 0.5f));
+                Paint.Rect(p, new Rect(sel.xMin - HandleWidth - 2f, sel.yMin, HandleWidth, sel.height), Palette.BoxStroke);
+                Paint.Rect(p, new Rect(sel.xMax + 2f, sel.yMin, HandleWidth, sel.height), Palette.BoxStroke);
+            }
+
             if (_mode == DragMode.Box)
             {
                 var box = BoxRect();
                 Paint.Rect(p, box, Palette.BoxFill);
                 Paint.Outline(p, box, Palette.BoxStroke);
             }
+
+            DrawDragLabel(mgc, p);
+        }
+
+        private void DrawDragLabel(MeshGenerationContext mgc, Painter2D p)
+        {
+            if (_dragOriginals == null || (_mode != DragMode.Keys && _mode != DragMode.Scale))
+                return;
+
+            float fps = _ctx.Session.FrameRate;
+            string text;
+            if (_mode == DragMode.Keys)
+            {
+                int frame = Mathf.RoundToInt((_minDragTime + _appliedDelta) * fps);
+                int delta = Mathf.RoundToInt(_appliedDelta * fps);
+                text = $"кадр {frame}  ({(delta >= 0 ? "+" : "")}{delta})";
+            }
+            else
+            {
+                int frames = Mathf.RoundToInt(Mathf.Abs(_scaleEdge - _scalePivot) * _appliedScale * fps);
+                text = $"×{_appliedScale:0.00}  ({frames} кадр.)";
+            }
+
+            var at = new Vector2(_pointer.x + 14f, Mathf.Max(2f, _pointer.y - 20f));
+            Paint.Rect(p, new Rect(at.x - 4f, at.y - 1f, text.Length * 6.2f + 8f, 16f), Palette.LabelBack);
+            mgc.DrawText(text, at, 11f, Palette.LabelText);
         }
 
         private void DrawGrid(Painter2D p, Rect r)
@@ -261,7 +395,13 @@ namespace MultiAnimator2
             if (evt.button != 0)
                 return;
 
-            if (HitKey(pos, out var keyRow, out var keyTime))
+            float selMin = 0f, selMax = 0f;
+            int handle = evt.shiftKey || evt.actionKey ? 0 : HitScaleHandle(pos, out selMin, out selMax);
+            if (handle != 0)
+            {
+                BeginScaleDrag(handle < 0 ? selMax : selMin, handle < 0 ? selMin : selMax);
+            }
+            else if (HitKey(pos, out var keyRow, out var keyTime))
             {
                 var keys = KeysAt(keyRow, keyTime);
                 bool selected = keys.Exists(session.Keys.Contains);
@@ -283,6 +423,10 @@ namespace MultiAnimator2
                 }
 
                 BeginKeyDrag(keyTime);
+            }
+            else if (!evt.shiftKey && !evt.actionKey && evt.clickCount == 1 && InsideSelection(pos, out _))
+            {
+                BeginKeyDrag(session.Snap(_ctx.Axis.X2T(pos.x)));
             }
             else if (evt.clickCount == 2)
             {
@@ -317,12 +461,54 @@ namespace MultiAnimator2
             _undoGroup = -1;
         }
 
+        private void BeginScaleDrag(float pivot, float edge)
+        {
+            _mode = DragMode.Scale;
+            _dragKeys = _ctx.Session.Keys.ToList();
+            _dragOriginals = null;
+            _scalePivot = pivot;
+            _scaleEdge = edge;
+            _appliedScale = 1f;
+            _undoGroup = -1;
+        }
+
+        private void ScaleKeys(Vector2 pos)
+        {
+            var session = _ctx.Session;
+            float frame = 1f / Mathf.Max(1f, session.FrameRate);
+            float span = _scaleEdge - _scalePivot;
+            float target = session.Snap(_ctx.Axis.X2T(pos.x));
+            float newSpan = target - _scalePivot;
+            if (Mathf.Sign(newSpan) != Mathf.Sign(span) || Mathf.Abs(newSpan) < frame)
+                newSpan = Mathf.Sign(span) * frame;
+            if (_scalePivot + newSpan < 0f)
+                newSpan = -_scalePivot;
+
+            float scale = newSpan / span;
+            if (Mathf.Approximately(scale, _appliedScale))
+                return;
+
+            if (_dragOriginals == null)
+            {
+                Undo.IncrementCurrentGroup();
+                Undo.SetCurrentGroupName("Scale Keys");
+                _undoGroup = Undo.GetCurrentGroup();
+                _dragOriginals = KeyOps.Snapshot(_dragKeys);
+            }
+
+            _appliedScale = scale;
+            var moved = KeyOps.ApplyScale(_dragOriginals, _dragKeys, _scalePivot, scale, session.Snap, "Scale Keys");
+            session.Keys.Set(moved);
+            session.Notify(SessionChange.Data | SessionChange.Selection);
+        }
+
         private void OnPointerMove(PointerMoveEvent evt)
         {
             if (!this.HasPointerCapture(evt.pointerId))
                 return;
 
             Vector2 pos = evt.localPosition;
+            _pointer = pos;
 
             switch (_mode)
             {
@@ -332,6 +518,10 @@ namespace MultiAnimator2
 
                 case DragMode.Keys:
                     DragKeys(pos);
+                    break;
+
+                case DragMode.Scale:
+                    ScaleKeys(pos);
                     break;
 
                 case DragMode.Box:
@@ -402,7 +592,7 @@ namespace MultiAnimator2
 
         private void FinishDrag()
         {
-            if (_mode == DragMode.Keys && _undoGroup >= 0)
+            if ((_mode == DragMode.Keys || _mode == DragMode.Scale) && _undoGroup >= 0)
                 Undo.CollapseUndoOperations(_undoGroup);
 
             _mode = DragMode.None;
@@ -447,12 +637,37 @@ namespace MultiAnimator2
             if (session.Keys.Count > 0)
             {
                 menu.AddItem(new GUIContent("Копировать ключи"), false, _ctx.CopySelectedKeys);
+                menu.AddItem(new GUIContent("Дублировать ключи (Ctrl+D)"), false, _ctx.DuplicateSelectedKeys);
                 menu.AddItem(new GUIContent("Удалить ключи"), false, _ctx.DeleteSelectedKeys);
+                if (TryGetSelectionBounds(out _, out _, out _))
+                    menu.AddItem(new GUIContent("Реверс ключей"), false, _ctx.ReverseSelectedKeys);
+                else
+                    menu.AddDisabledItem(new GUIContent("Реверс ключей"));
+                menu.AddItem(new GUIContent("Интерполяция/Constant (ступенька)"), false,
+                    () => _ctx.SetInterpolation(AnimationUtility.TangentMode.Constant));
+                menu.AddItem(new GUIContent("Интерполяция/Linear"), false,
+                    () => _ctx.SetInterpolation(AnimationUtility.TangentMode.Linear));
+                menu.AddItem(new GUIContent("Интерполяция/Плавная (Clamped Auto)"), false,
+                    () => _ctx.SetInterpolation(AnimationUtility.TangentMode.ClampedAuto));
             }
             else
             {
                 menu.AddDisabledItem(new GUIContent("Копировать ключи"));
+                menu.AddDisabledItem(new GUIContent("Дублировать ключи"));
+                menu.AddDisabledItem(new GUIContent("Реверс ключей"));
                 menu.AddDisabledItem(new GUIContent("Удалить ключи"));
+                menu.AddDisabledItem(new GUIContent("Интерполяция"));
+            }
+
+            if (_ctx.CanEditDamageWindow)
+            {
+                if (TryGetSelectionBounds(out _, out var selMin, out var selMax))
+                    menu.AddItem(new GUIContent("Окно урона/По выделенным ключам"), false,
+                        () => _ctx.SetDamageWindow(selMin, selMax));
+                else
+                    menu.AddDisabledItem(new GUIContent("Окно урона/По выделенным ключам"));
+                if (_ctx.TryGetDamageWindow(out _, out _))
+                    menu.AddItem(new GUIContent("Окно урона/Убрать"), false, _ctx.ClearDamageWindow);
             }
 
             if (clip != null && _ctx.Clipboard.Count > 0)
@@ -469,6 +684,14 @@ namespace MultiAnimator2
                     session.Keys.Set(added);
                     session.Notify(SessionChange.Data | SessionChange.Selection);
                 });
+            }
+
+            if (_ctx.CanEditEnd)
+            {
+                int frame = Mathf.RoundToInt(time * session.FrameRate);
+                menu.AddItem(new GUIContent($"Конец стейта здесь (кадр {frame})"), false, () => _ctx.SetStateEnd(time));
+                if (session.HasExplicitEnd)
+                    menu.AddItem(new GUIContent("Сбросить конец стейта"), false, _ctx.ClearStateEnd);
             }
 
             menu.AddSeparator("");

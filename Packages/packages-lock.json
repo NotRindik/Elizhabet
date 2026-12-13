@@ -7,6 +7,13 @@
       "dependencies": {},
       "url": "https://packages.unity.com"
     },
+    "com.jasonma.lwgui": {
+      "version": "https://github.com/JasonMa0012/LWGUI.git#1.41.0",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "0acba799ec7d582ebb667ea6db0aefd32fd8c2ef"
+    },
     "com.rin.dialoguesystem": {
       "version": "https://github.com/NotRindik/VisualNovelAsset.git?path=Packages/com.rin.dialoguesystem#v1.3.0",
       "depth": 0,

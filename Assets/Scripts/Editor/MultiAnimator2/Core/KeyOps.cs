@@ -118,7 +118,129 @@ namespace MultiAnimator2
         }
 
         public static List<KeyRef> ApplyMove(Dictionary<CurveId, CurveSnapshot> originals,
-            IEnumerable<KeyRef> keys, float delta, string undoName)
+            IEnumerable<KeyRef> keys, float delta, string undoName) =>
+            ApplyRemap(originals, keys, t => Mathf.Max(0f, t + delta), undoName);
+
+        public static List<KeyRef> ApplyScale(Dictionary<CurveId, CurveSnapshot> originals,
+            IEnumerable<KeyRef> keys, float pivot, float scale, Func<float, float> snap, string undoName) =>
+            ApplyRemap(originals, keys, t => Mathf.Max(0f, snap(pivot + (t - pivot) * scale)), undoName);
+
+        public static List<KeyRef> Reverse(IReadOnlyCollection<KeyRef> keys)
+        {
+            float min = float.MaxValue, max = float.MinValue;
+            foreach (var k in keys)
+            {
+                min = Mathf.Min(min, k.Time);
+                max = Mathf.Max(max, k.Time);
+            }
+            if (max - min < 0.0001f)
+                return new List<KeyRef>(keys);
+
+            var originals = Snapshot(keys);
+            var modes = new Dictionary<(CurveId, int), (AnimationUtility.TangentMode left, AnimationUtility.TangentMode right, bool broken)>();
+            foreach (var (id, snapshot) in originals)
+            {
+                if (id.IsObject || snapshot.Keys == null)
+                    continue;
+                var curve = new AnimationCurve(snapshot.Keys);
+                for (int i = 0; i < curve.length; i++)
+                {
+                    float mirrored = min + max - curve[i].time;
+                    modes[(id, TimeKeys.Of(mirrored))] = (AnimationUtility.GetKeyRightTangentMode(curve, i),
+                        AnimationUtility.GetKeyLeftTangentMode(curve, i), AnimationUtility.GetKeyBroken(curve, i));
+                }
+            }
+
+            var result = ApplyRemap(originals, keys, t => Mathf.Max(0f, min + max - t), "Reverse Keys", k =>
+            {
+                var r = k;
+                r.inTangent = -k.outTangent;
+                r.outTangent = -k.inTangent;
+                r.inWeight = k.outWeight;
+                r.outWeight = k.inWeight;
+                r.weightedMode = k.weightedMode switch
+                {
+                    WeightedMode.In => WeightedMode.Out,
+                    WeightedMode.Out => WeightedMode.In,
+                    _ => k.weightedMode
+                };
+                return r;
+            });
+
+            var touched = new HashSet<CurveId>();
+            foreach (var k in result)
+                if (!k.IsObject)
+                    touched.Add(k.Curve);
+
+            foreach (var id in touched)
+            {
+                var curve = AnimationUtility.GetEditorCurve(id.Clip, id.Binding);
+                if (curve == null)
+                    continue;
+                for (int i = 0; i < curve.length; i++)
+                {
+                    if (!modes.TryGetValue((id, TimeKeys.Of(curve[i].time)), out var m))
+                        continue;
+                    bool selected = false;
+                    foreach (var k in result)
+                        if (k.Curve.Equals(id) && k.TimeKey == TimeKeys.Of(curve[i].time))
+                        {
+                            selected = true;
+                            break;
+                        }
+                    if (!selected)
+                        continue;
+                    AnimationUtility.SetKeyBroken(curve, i, m.broken);
+                    AnimationUtility.SetKeyLeftTangentMode(curve, i, m.left);
+                    AnimationUtility.SetKeyRightTangentMode(curve, i, m.right);
+                }
+                FixReversedSteps(curve, result, id, min, max);
+                AnimationUtility.SetEditorCurve(id.Clip, id.Binding, curve);
+            }
+
+            return result;
+        }
+
+        private static void FixReversedSteps(AnimationCurve curve, List<KeyRef> reversed, CurveId id, float min, float max)
+        {
+            var selected = new HashSet<int>();
+            foreach (var k in reversed)
+                if (k.Curve.Equals(id))
+                    selected.Add(k.TimeKey);
+
+            float frame = 1f / Mathf.Max(1f, id.Clip.frameRate);
+            var constant = AnimationUtility.TangentMode.Constant;
+
+            for (int i = curve.length - 2; i >= 0; i--)
+            {
+                var a = curve[i];
+                var b = curve[i + 1];
+                if (!selected.Contains(TimeKeys.Of(a.time)) || !selected.Contains(TimeKeys.Of(b.time)))
+                    continue;
+                if (AnimationUtility.GetKeyLeftTangentMode(curve, i + 1) != constant &&
+                    AnimationUtility.GetKeyRightTangentMode(curve, i) != constant)
+                    continue;
+
+                AnimationUtility.SetKeyBroken(curve, i, true);
+                AnimationUtility.SetKeyRightTangentMode(curve, i, constant);
+                AnimationUtility.SetKeyBroken(curve, i + 1, true);
+                AnimationUtility.SetKeyLeftTangentMode(curve, i + 1, AnimationUtility.TangentMode.Linear);
+
+                if (b.time - a.time <= frame + 0.0001f)
+                    continue;
+
+                int added = curve.AddKey(new Keyframe(a.time + frame, b.value));
+                if (added < 0)
+                    continue;
+                AnimationUtility.SetKeyBroken(curve, added, true);
+                AnimationUtility.SetKeyLeftTangentMode(curve, added, constant);
+                AnimationUtility.SetKeyRightTangentMode(curve, added, constant);
+                reversed.Add(new KeyRef(id.Clip, id.Binding, a.time + frame, false));
+            }
+        }
+
+        public static List<KeyRef> ApplyRemap(Dictionary<CurveId, CurveSnapshot> originals,
+            IEnumerable<KeyRef> keys, Func<float, float> remap, string undoName, Func<Keyframe, Keyframe> adjust = null)
         {
             var moved = new List<KeyRef>();
 
@@ -132,44 +254,50 @@ namespace MultiAnimator2
                 if (id.IsObject)
                 {
                     var keep = new List<ObjectReferenceKeyframe>();
-                    var move = new List<ObjectReferenceKeyframe>();
+                    var move = new SortedDictionary<int, ObjectReferenceKeyframe>();
                     foreach (var k in snapshot.ObjectKeys)
-                        (times.Contains(TimeKeys.Of(k.time)) ? move : keep).Add(k);
-
-                    var targets = new HashSet<int>();
-                    for (int i = 0; i < move.Count; i++)
                     {
-                        var k = move[i];
-                        k.time = Mathf.Max(0f, k.time + delta);
-                        move[i] = k;
-                        targets.Add(TimeKeys.Of(k.time));
-                        moved.Add(new KeyRef(id.Clip, id.Binding, k.time, true));
+                        if (!times.Contains(TimeKeys.Of(k.time)))
+                        {
+                            keep.Add(k);
+                            continue;
+                        }
+                        var m = k;
+                        m.time = remap(k.time);
+                        move[TimeKeys.Of(m.time)] = m;
                     }
 
-                    keep.RemoveAll(k => targets.Contains(TimeKeys.Of(k.time)));
-                    keep.AddRange(move);
+                    keep.RemoveAll(k => move.ContainsKey(TimeKeys.Of(k.time)));
+                    foreach (var m in move.Values)
+                    {
+                        keep.Add(m);
+                        moved.Add(new KeyRef(id.Clip, id.Binding, m.time, true));
+                    }
                     keep.Sort((a, b) => a.time.CompareTo(b.time));
                     AnimationUtility.SetObjectReferenceCurve(id.Clip, id.Binding, keep.ToArray());
                 }
                 else
                 {
                     var keep = new List<Keyframe>();
-                    var move = new List<Keyframe>();
+                    var move = new SortedDictionary<int, Keyframe>();
                     foreach (var k in snapshot.Keys)
-                        (times.Contains(TimeKeys.Of(k.time)) ? move : keep).Add(k);
-
-                    var targets = new HashSet<int>();
-                    for (int i = 0; i < move.Count; i++)
                     {
-                        var k = move[i];
-                        k.time = Mathf.Max(0f, k.time + delta);
-                        move[i] = k;
-                        targets.Add(TimeKeys.Of(k.time));
-                        moved.Add(new KeyRef(id.Clip, id.Binding, k.time, false));
+                        if (!times.Contains(TimeKeys.Of(k.time)))
+                        {
+                            keep.Add(k);
+                            continue;
+                        }
+                        var m = adjust != null ? adjust(k) : k;
+                        m.time = remap(k.time);
+                        move[TimeKeys.Of(m.time)] = m;
                     }
 
-                    keep.RemoveAll(k => targets.Contains(TimeKeys.Of(k.time)));
-                    keep.AddRange(move);
+                    keep.RemoveAll(k => move.ContainsKey(TimeKeys.Of(k.time)));
+                    foreach (var m in move.Values)
+                    {
+                        keep.Add(m);
+                        moved.Add(new KeyRef(id.Clip, id.Binding, m.time, false));
+                    }
                     keep.Sort((a, b) => a.time.CompareTo(b.time));
                     var curve = new AnimationCurve(keep.ToArray())
                     {
@@ -183,6 +311,53 @@ namespace MultiAnimator2
             }
 
             return moved;
+        }
+
+        public static void SetTangents(IEnumerable<KeyRef> keys, AnimationUtility.TangentMode mode)
+        {
+            foreach (var (id, times) in GroupByCurve(keys))
+            {
+                if (id.IsObject)
+                    continue;
+                var curve = AnimationUtility.GetEditorCurve(id.Clip, id.Binding);
+                if (curve == null)
+                    continue;
+
+                Undo.RecordObject(id.Clip, "Key Interpolation");
+                for (int i = 0; i < curve.length; i++)
+                {
+                    if (!times.Contains(TimeKeys.Of(curve[i].time)))
+                        continue;
+                    AnimationUtility.SetKeyBroken(curve, i, mode != AnimationUtility.TangentMode.ClampedAuto);
+                    AnimationUtility.SetKeyLeftTangentMode(curve, i, mode);
+                    AnimationUtility.SetKeyRightTangentMode(curve, i, mode);
+                }
+                AnimationUtility.SetEditorCurve(id.Clip, id.Binding, curve);
+                EditorUtility.SetDirty(id.Clip);
+            }
+        }
+
+        public static List<KeyRef> Duplicate(IEnumerable<KeyRef> keys, float delta)
+        {
+            var result = new List<KeyRef>();
+            var byClip = new Dictionary<AnimationClip, List<KeyRef>>();
+            foreach (var k in keys)
+            {
+                if (k.Clip == null)
+                    continue;
+                if (!byClip.TryGetValue(k.Clip, out var list))
+                    byClip[k.Clip] = list = new List<KeyRef>();
+                list.Add(k);
+            }
+
+            foreach (var (clip, list) in byClip)
+            {
+                var entries = Copy(list);
+                if (entries.Count == 0)
+                    continue;
+                result.AddRange(Paste(entries, clip, entries[0].Time + delta));
+            }
+            return result;
         }
 
         public static void Delete(IEnumerable<KeyRef> keys)

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.jasonma.lwgui": "https://github.com/JasonMa0012/LWGUI.git#1.41.0",
     "com.rin.dialoguesystem": "https://github.com/NotRindik/VisualNovelAsset.git?path=Packages/com.rin.dialoguesystem#v1.3.0",
     "com.starasgames.tmpro-dynamic-data-cleaner": "https://github.com/STARasGAMES/tmpro-dynamic-data-cleaner.git#upm",
     "com.unity.2d.aseprite": "3.0.2",

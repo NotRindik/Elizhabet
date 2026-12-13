@@ -27,6 +27,11 @@ public class AnimationStateConfig : ScriptableObject
     [FoldoutGroup("Attack"), MinMaxSlider(0f, 1f, true)]
     public Vector2 damageWindow;
 
+    [Min(0f)]
+    public float endTime;
+
+    public bool HasEndTime => endTime > 0f;
+
     public bool HasDamageWindow => damageWindow.y > damageWindow.x;
 
 #if UNITY_EDITOR
