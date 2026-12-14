@@ -15,7 +15,7 @@ public class TextArchitect
 
     public string fullTargetText => preText + targetText;
 
-    public AudioClip characterVoice;
+    public EventSound characterVoice;
 
     public enum BuildMethod { instant, typewriter, fade }
     public BuildMethod buildMethod = BuildMethod.typewriter;
@@ -204,7 +204,7 @@ public class TextArchitect
         {
             tmpro.maxVisibleCharacters += hurryUp ? charactersPerCycle * 5 : charactersPerCycle;
             if(characterVoice)
-                AudioManager.instance.PlaySoundEffect(characterVoice);
+                AudioManager.instance.PlayEvent(characterVoice);
             yield return new WaitForSeconds(0.015f / speed);
         }
     }

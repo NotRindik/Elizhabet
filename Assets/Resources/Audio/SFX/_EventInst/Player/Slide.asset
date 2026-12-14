@@ -1,0 +1,124 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848b9e1389693fe479a2d259209e2d98, type: 3}
+  m_Name: Slide
+  m_EditorClassIdentifier: Assembly-CSharp::EventSound
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes: []
+  parameters:
+  - name: speed
+    preset: 
+    kind: 0
+    scope: 0
+    builtin: 0
+    min: 0
+    max: 1
+    defaultValue: 1
+    seekSpeed: 0
+    holdValue: 0
+    labels: []
+    fallbackSlot: 0
+    fromMaterial: 0
+  sheets:
+  - name: Timeline
+    axis: 0
+    parameter: 
+    loop: 0
+    loopStart: 0
+    loopEnd: 0
+    markers: []
+    tracks:
+    - name: Audio 1
+      volume: 1
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods: []
+      instruments:
+      - rid: 47898350717763697
+  eventMods: []
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 1
+    maxDistance: 20
+    rolloff: 1
+    spread: 0
+  volume: 1
+  pitch: 1
+  output: {fileID: 0}
+  timeScale: 0
+  stopManually: 1
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
+  references:
+    version: 2
+    RefIds:
+    - rid: 47898350717763697
+      type: {class: SingleInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: 
+        start: 0
+        length: 3600
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 1
+        playToEnd: 0
+        mods:
+        - rid: 47898350717763698
+        clip: {fileID: 8300000, guid: 856430177bb7553479f8822c3343169b, type: 3}
+        offset: 0
+    - rid: 47898350717763698
+      type: {class: ParameterCurveMod, ns: , asm: Assembly-CSharp}
+      data:
+        enabled: 1
+        parameter: speed
+        target: 1
+        outMin: 0
+        outMax: 1
+        curve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 1
+            inSlope: 1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4

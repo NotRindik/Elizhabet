@@ -1,0 +1,223 @@
+.lut-root {
+    flex-grow: 1;
+    background-color: rgb(40, 40, 40);
+}
+
+.lut-grow {
+    flex-grow: 1;
+}
+
+.lut-center {
+    flex-grow: 1;
+    flex-direction: column;
+}
+
+.lut-side {
+    padding: 6px;
+}
+
+.lut-header {
+    -unity-font-style: bold;
+    margin-top: 10px;
+    margin-bottom: 3px;
+    color: rgb(210, 210, 210);
+}
+
+.lut-dim {
+    color: rgb(150, 150, 150);
+    font-size: 11px;
+}
+
+.lut-wrap {
+    white-space: normal;
+}
+
+.lut-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.lut-pane {
+    flex-grow: 1;
+    flex-direction: column;
+    min-width: 120px;
+}
+
+.lut-pane__title {
+    padding: 3px 6px;
+    background-color: rgb(50, 50, 50);
+    color: rgb(200, 200, 200);
+}
+
+.lut-pixelview {
+    overflow: hidden;
+    background-color: rgb(30, 30, 30);
+}
+
+.lut-status {
+    padding: 3px 6px;
+    min-height: 20px;
+    background-color: rgb(34, 34, 34);
+    color: rgb(190, 190, 190);
+}
+
+.lut-strip {
+    height: 128px;
+    border-top-width: 1px;
+    border-top-color: rgb(20, 20, 20);
+}
+
+.lut-strip__scroll {
+    flex-grow: 1;
+}
+
+.lut-strip__scroll .unity-scroll-view__content-container {
+    flex-direction: row;
+}
+
+.lut-strip__cell {
+    margin: 4px 2px;
+    padding: 2px;
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 3px;
+    align-items: center;
+}
+
+.lut-strip__cell:hover {
+    border-color: rgb(90, 90, 90);
+}
+
+.lut-strip__cell--selected {
+    border-color: rgb(90, 160, 255);
+}
+
+.lut-strip__label {
+    font-size: 10px;
+    color: rgb(170, 170, 170);
+}
+
+.lut-strip__count {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 10px;
+    color: rgb(255, 215, 60);
+    -unity-font-style: bold;
+}
+
+.lut-preview__view {
+    height: 220px;
+    margin-top: 4px;
+}
+
+.lut-preview__flip {
+    margin-left: 6px;
+}
+
+.lut-preview__speed {
+    width: 50px;
+}
+
+.lut-tool {
+    flex-grow: 1;
+}
+
+.lut-tool--active {
+    background-color: rgb(60, 110, 180);
+    color: rgb(255, 255, 255);
+}
+
+.lut-swatch {
+    width: 22px;
+    height: 22px;
+    margin: 3px 6px 3px 3px;
+    border-width: 1px;
+    border-color: rgb(15, 15, 15);
+}
+
+.lut-save {
+    margin-top: 6px;
+    height: 24px;
+    -unity-font-style: bold;
+}
+
+.lut-recent {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin: 2px 3px 4px 3px;
+}
+
+.lut-recent__item {
+    width: 18px;
+    height: 18px;
+    margin: 1px;
+    border-width: 1px;
+    border-color: rgb(15, 15, 15);
+}
+
+.lut-tools {
+    flex-wrap: wrap;
+}
+
+.lut-tools .lut-tool {
+    min-width: 72px;
+}
+
+.lut-multi__to {
+    width: 70px;
+}
+
+.lut-multi__to > Label {
+    min-width: 20px;
+}
+
+.lut-group {
+    margin-top: 4px;
+}
+
+.lut-group > Toggle {
+    -unity-font-style: bold;
+}
+
+.lut-onion-next {
+    margin-left: 8px;
+}
+
+.lut-help {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    align-items: center;
+    justify-content: center;
+}
+
+.lut-help__panel {
+    background-color: rgb(40, 40, 40);
+    border-width: 1px;
+    border-color: rgb(90, 90, 90);
+    border-radius: 6px;
+    padding: 14px 18px;
+    max-height: 90%;
+    max-width: 90%;
+}
+
+.lut-help__row {
+    flex-direction: row;
+    margin: 1px 0;
+}
+
+.lut-help__key {
+    width: 190px;
+    -unity-font-style: bold;
+    color: rgb(140, 200, 255);
+}
+
+.lut-help__section {
+    -unity-font-style: bold;
+    margin-top: 8px;
+    font-size: 13px;
+}

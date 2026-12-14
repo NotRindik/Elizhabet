@@ -50,7 +50,7 @@ namespace Systems
             if (_dashComponent.DashProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null && _dashComponent.allowDash)
             {
                 _dashComponent.allowDash = false;
-                AudioManager.instance.PlaySoundEffect($"{FileManager.SFX}Dash");
+                AudioManager.instance.PlayEvent($"{FileManager.Events}Player/Dash");
                 _dashComponent.DashProcess = mono.StartCoroutine(DashProcess());
             }
         }

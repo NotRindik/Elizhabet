@@ -41,19 +41,21 @@ public class AudioManagerWrapper : MonoBehaviour
             // можно добавить `m<имя>` для миксера, если нужно
         }
 
-        AudioManager.instance.PlaySoundEffect(filepath, mixer, volume, pitch, loop);
+        AudioManager.instance.PlayEventOrClip(filepath, new AudioParams(mixer, volume, pitch, loop));
     }
 
     public void PlaySoundEvent(EventSound eventSound)
     {
         if(!enabled)
             return;
-        var inst = new EventSoundInstance(eventSound);
+        var inst = AudioManager.instance.CreateEvent(eventSound);
+        if (inst == null)
+            return;
         var providers = GetComponents<ISoundDataProvider>();
         for (int i = 0; i < providers.Length; i++)
         {
             providers[i].Provide(inst);
         }
-        AudioManager.instance.PlayEvent(inst);
+        inst.Start();
     }
 }

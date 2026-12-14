@@ -58,7 +58,7 @@ namespace Controllers
         public ProjectileComponent projectile;
         public ParticleSystem shotFireParticle, gilzaParticle, boomParticle;
 
-        public EventSoundInstance shootEvent;
+        public EventSound shootSound;
     }
 
     [Serializable]
@@ -84,10 +84,6 @@ namespace Controllers
             _weapon = owner.GetControllerComponent<WeaponComponent>();
             _health = owner.GetControllerSystem<HealthSystem>();
             _durability = owner.GetControllerComponent<HealthComponent>();
-
-            var sound = _shootable.shootEvent;
-            if (sound?.asset != null && (sound.sequence == null || sound.sequence.Length == 0))
-                sound.sequence = sound.asset.clipSequence;
 
             _onAttack = _ => TryShoot();
             _onTake = OnTake;
@@ -139,7 +135,7 @@ namespace Controllers
             var gravity = instance.GetControllerComponent<CustomGravityComponent>();
             gravity.gravityVector = dir * _shootable.projectileSpeed;
 
-            AudioManager.instance.PlayEvent(_shootable.shootEvent);
+            AudioManager.instance.PlayEvent(_shootable.shootSound);
 
             if (_shootable.shotFireParticle) _shootable.shotFireParticle.Emit(10);
             if (_shootable.gilzaParticle) _shootable.gilzaParticle.Emit(1);

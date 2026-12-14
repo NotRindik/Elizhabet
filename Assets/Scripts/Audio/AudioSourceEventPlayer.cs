@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class AudioSourceEventPlayer : MonoBehaviour
@@ -13,8 +12,7 @@ public class AudioSourceEventPlayer : MonoBehaviour
 
     public void Play()
     {
-        audioSource.clip = new EventSoundInstance(audioEvent).Init();
-        audioSource.Play();
+        var p = audioSource ? new AudioParams(audioSource.outputAudioMixerGroup, audioSource.volume, audioSource.pitch) : AudioParams.Default;
+        AudioManager.instance.PlayEvent(audioEvent, p, transform);
     }
-
 }

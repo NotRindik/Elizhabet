@@ -28,9 +28,9 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
     private HitState hitState;
     private StomachSawRobotChase chaseState;
     
-    private EventSoundInstance roboHitSound,enemyHitSound;
 
     private VisionComponent visionComponent;
+    private ObjectAudioMaterial _ownMaterial;
 
 
     public override void Initialize(AbstractEntity owner)
@@ -47,14 +47,8 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
         _moveComponent = owner.GetControllerComponent<SimpleMoveComponent>();
         visionComponent = owner.GetControllerComponent<VisionComponent>();
         
-        roboHitSound = new EventSoundInstance(_robotComponent.bladeHitEvent);
-        enemyHitSound = new EventSoundInstance(_robotComponent.hitSound);
         
-        roboHitSound.SetData(new MaterialData()
-        {
-            material = owner.GetComponent<AudioMaterialSetter>().AudioMaterial,
-            interaction = "hit"
-        });
+        _ownMaterial = owner.GetComponent<AudioMaterialSetter>().AudioMaterial;
         
         idle = new WanderingIdle(owner);
         hitState = new HitState(owner);
@@ -153,7 +147,16 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
             _robotComponent.hitPs.transform.position = hit.point;
             _robotComponent.hitPs.Emit(10);
 
-            AudioManager.instance.PlayEvent(roboHitSound);
+            var bladeHit = AudioManager.instance.CreateEvent(_robotComponent.bladeHitEvent);
+            if (bladeHit != null)
+            {
+                bladeHit.SetData(new MaterialData
+                {
+                    material = _ownMaterial,
+                    interaction = "hit"
+                });
+                bladeHit.Start();
+            }
             
             if (!_attackComponent.attackLayer.Contains(hit.collider.gameObject.layer))
                 break;
@@ -163,14 +166,18 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
                 var material = entity.TryGetComponent<AudioMaterialSetter>(out var setter) ? setter.AudioMaterial : null;
                 if (material != null)
                 {
-                    enemyHitSound.SetData(
-                        new MaterialData
-                        {
-                            material = material,
-                            interaction = "hit"
-                        }
-                    );
-                    AudioManager.instance.PlayEvent(enemyHitSound);
+                    var enemyHit = AudioManager.instance.CreateEvent(_robotComponent.hitSound);
+                    if (enemyHit != null)
+                    {
+                        enemyHit.SetData(
+                            new MaterialData
+                            {
+                                material = material,
+                                interaction = "hit"
+                            }
+                        );
+                        enemyHit.Start();
+                    }
                 }
                 
                 var hp = entity.GetControllerSystem<HealthSystem>();

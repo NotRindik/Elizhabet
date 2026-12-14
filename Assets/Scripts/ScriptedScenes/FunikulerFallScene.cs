@@ -10,7 +10,7 @@ public class FunikulerFallScene : MonoBehaviour
     public Coroutine _c;
     public SpriteRenderer Dver;
 
-    public AudioClip CloseSound,Grohot,Ehanie,fallSound;
+    public EventSound closeEvent, grohotEvent, ehanieEvent, fallEvent;
     
     [Header("Fake Physics")]
     public Transform funikulerVisual;
@@ -72,13 +72,12 @@ public class FunikulerFallScene : MonoBehaviour
 
     public IEnumerator Sequence()
     {
-        if(CloseSound)
-            AudioManager.instance.PlaySoundEffect(CloseSound);
+        AudioManager.instance.PlayEvent(closeEvent);
 
         Dver.transform.DOScaleX(10.5f,0.2f);
         Dver.transform.DOLocalMoveX(-0.2797f,0.2f);
         
-        var grohot = AudioManager.instance.PlaySoundEffect(Grohot,volume:0.8f);
+        var grohot = AudioManager.instance.PlayEvent(grohotEvent);
         
         PlayerCamShake.Instance.SetShake(new ShakeData(3,3));
         
@@ -89,7 +88,7 @@ public class FunikulerFallScene : MonoBehaviour
         
         PlayerCamShake.Instance.SetShake(default);
         
-        AudioManager.instance.StopSoundEffect(grohot);
+        grohot?.Stop();
         
         
         
@@ -100,15 +99,15 @@ public class FunikulerFallScene : MonoBehaviour
         
         PlayerCamShake.Instance.SetShake(new ShakeData(3,3));
         
-        grohot = AudioManager.instance.PlaySoundEffect(Grohot,volume:0.8f);
+        grohot = AudioManager.instance.PlayEvent(grohotEvent);
         
         StartCoroutine(ShakePressure(0.001f,6,4f));
         StartCoroutine(AnimateWeightForce(2, 4.4f));
         yield return new WaitForSeconds(4.4f);
         
         PlayerCamShake.Instance.SetShake(default);
-        AudioManager.instance.StopSoundEffect(grohot);
-        AudioManager.instance.PlaySoundEffect(fallSound,volume:0.5f);
+        grohot?.Stop();
+        AudioManager.instance.PlayEvent(fallEvent);
         cableRenderer.BreakCable();
         funik.CableRenderer = null;
         
@@ -142,7 +141,7 @@ public class FunikulerFallScene : MonoBehaviour
             {
                 soundTimer = 0f;
 
-                AudioManager.instance.PlaySoundEffect(Ehanie);
+                AudioManager.instance.PlayEvent(ehanieEvent);
             }
             
             float t = Mathf.Clamp01(time / duration);

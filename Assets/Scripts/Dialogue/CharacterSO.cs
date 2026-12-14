@@ -24,7 +24,7 @@ namespace CHARACTERS
         public float nameFontScale = 1f;
         public float dialogueFontScale = 1f;
 
-        public AudioClip voice;
+        public EventSound voice;
 
         public CharacterLanguage language = CharacterLanguage.Readable;
 

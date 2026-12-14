@@ -25,8 +25,20 @@ public class AudioChannel
 
     public AudioTrack PlayTrack(AudioClip clip, bool loop, float startingVolume,float volumeCap,float pitch,string filePath)
     {
+        return PlayTrack(clip, loop, startingVolume, volumeCap, pitch, filePath, AudioManager.instance.musicMixer, TimeScaleReaction.Default);
+    }
+
+    public void ApplyTimeScale(float scale)
+    {
+        foreach (var track in tracks)
+            track.ApplyTimeScale(scale);
+    }
+
+    public AudioTrack PlayTrack(AudioClip clip, bool loop, float startingVolume, float volumeCap, float pitch, string filePath, UnityEngine.Audio.AudioMixerGroup mixer, TimeScaleReaction timeScale)
+    {
         if(TryGetTrack(clip.name,out AudioTrack existingTrack))
         {
+            existingTrack.SetTimeScaleReaction(timeScale);
             if (!existingTrack.isPlaying)
                 existingTrack.Play();
 
@@ -35,8 +47,9 @@ public class AudioChannel
             return existingTrack;
         }
 
-        AudioTrack track = new AudioTrack(clip,loop,startingVolume,volumeCap, pitch, this,AudioManager.instance.musicMixer,filePath);
+        AudioTrack track = new AudioTrack(clip,loop,startingVolume,volumeCap, pitch, this,mixer,filePath);
         track.Play();
+        track.SetTimeScaleReaction(timeScale);
 
         SetAsActiveTrack(track);
 

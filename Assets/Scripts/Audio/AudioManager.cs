@@ -4,11 +4,14 @@ using UnityEngine.Audio;
 
 
 
-public class AudioManager : MonoBehaviour, IGameService
+public class AudioManager : MonoBehaviour, IGameService, ISoundHost
 {
-    private struct ActiveSound
+    private sealed class ActiveSound
     {
         public AudioSource source;
+        public float basePitch;
+        public bool scaled;
+        public bool paused;
         public float endTime;
     }
     
@@ -20,10 +23,15 @@ public class AudioManager : MonoBehaviour, IGameService
 
     private Dictionary<int, AudioChannel> _channels = new Dictionary<int, AudioChannel>();
     
-    private List<ActiveSound> _timed = new List<ActiveSound>();
-    
     private Queue<AudioSource> _pool = new Queue<AudioSource>();
-    private List<AudioSource> _active = new List<AudioSource>();
+    private List<ActiveSound> _active = new List<ActiveSound>();
+    private readonly SoundHostCore _core = new SoundHostCore();
+    private readonly Dictionary<string, EventSound> _eventsByPath = new Dictionary<string, EventSound>();
+    private AudioListener _listener;
+    private float _listenerSearch;
+
+    public AudioParameterBank parameterBank;
+    public IReadOnlyList<EventInstance> ActiveEvents => _core.Instances;
 
     [SerializeField] private int initialPoolSize = 10;
 
@@ -56,6 +64,11 @@ public class AudioManager : MonoBehaviour, IGameService
         }
     }
     
+    private void OnDestroy()
+    {
+        TimeManager.OnTimeScaleChange -= OnTimeScaleChange;
+    }
+
     private AudioSource CreateNewSource()
     {
         GameObject go = new GameObject("SFX_Pooled");
@@ -75,84 +88,208 @@ public class AudioManager : MonoBehaviour, IGameService
 
         AudioSource src = _pool.Dequeue();
         src.gameObject.SetActive(true);
-        _active.Add(src);
 
         return src;
+    }
+
+    public static bool Follows(TimeScaleReaction reaction, bool byDefault) =>
+        reaction == TimeScaleReaction.Follow || (reaction == TimeScaleReaction.Default && byDefault && Time.timeScale > 0f);
+
+    private void Launch(AudioSource src, AudioMixerGroup mixer, float pitch, bool loop, TimeScaleReaction reaction)
+    {
+        float scale = Time.timeScale;
+        bool scaled = Follows(reaction, mixer != voicesMixer);
+        float length = src.clip != null ? src.clip.length / Mathf.Max(0.01f, Mathf.Abs(pitch)) : 0f;
+
+        src.pitch = scaled ? pitch * scale : pitch;
+        src.Play();
+        bool paused = scaled && scale <= 0f;
+        if (paused)
+            src.Pause();
+
+        _active.Add(new ActiveSound
+        {
+            source = src,
+            basePitch = pitch,
+            scaled = scaled,
+            paused = paused,
+            endTime = loop ? float.PositiveInfinity : (scaled ? Time.time : Time.unscaledTime) + length
+        });
     }
     
     void Update()
     {
         float time = Time.time;
+        float unscaled = Time.unscaledTime;
 
-        for (int i = _timed.Count - 1; i >= 0; i--)
+        float udt = Time.unscaledDeltaTime;
+        float scale = Time.timeScale;
+        if (parameterBank != null)
+            _core.Bank = parameterBank;
+        _core.Tick(udt, scale);
+
+        for (int i = _active.Count - 1; i >= 0; i--)
         {
-            if (time >= _timed[i].endTime)
+            var s = _active[i];
+            if (s.source == null)
             {
-                ReturnSource(_timed[i].source);
-                _timed.RemoveAt(i);
+                _active.RemoveAt(i);
+                continue;
             }
+            if ((s.scaled ? time : unscaled) >= s.endTime)
+                ReturnSource(s.source);
         }
     }
-    private void OnTimeScaleChange(float time)
-    {
-        for (int i = _timed.Count - 1; i >= 0; i--)
-        {
-            var src = _timed[i].source;
 
-            if (src == null)
+    private void OnTimeScaleChange(float scale)
+    {
+        for (int i = _active.Count - 1; i >= 0; i--)
+        {
+            var s = _active[i];
+            if (s.source == null)
             {
-                _timed.RemoveAt(i);
+                _active.RemoveAt(i);
+                continue;
+            }
+            if (!s.scaled)
+                continue;
+
+            if (scale <= 0f)
+            {
+                if (!s.paused)
+                {
+                    s.source.Pause();
+                    s.paused = true;
+                }
                 continue;
             }
 
-            src.pitch = time;
+            s.source.pitch = s.basePitch * scale;
+            if (s.paused)
+            {
+                s.source.UnPause();
+                s.paused = false;
+            }
         }
 
         foreach (var channel in _channels.Values)
+            channel?.ApplyTimeScale(scale);
+    }
+
+    AudioMixerGroup ISoundHost.DefaultOutput => sfxMixer;
+
+    AudioSource ISoundHost.Rent()
+    {
+        var src = GetSource();
+        src.transform.SetParent(sfxRoot);
+        src.transform.position = sfxRoot.position;
+        return src;
+    }
+
+    void ISoundHost.Return(AudioSource source)
+    {
+        if (source == null)
+            return;
+        source.spatialBlend = 0f;
+        source.panStereo = 0f;
+        ReturnSource(source);
+    }
+
+    void ISoundHost.Attach(EventInstance instance)
+    {
+        _core.Attach(instance);
+    }
+
+    bool ISoundHost.Admit(EventInstance instance) => _core.Admit(instance, Time.unscaledTime, TryGetListener(out var lp) ? lp : null);
+
+    public bool TryGetGlobal(string name, out float value) => _core.TryGetGlobal(name, out value);
+
+    public void SetGlobal(string name, float value) => _core.SetGlobal(name, value);
+
+    public void SetGlobalParameter(string name, float value) => _core.SetGlobal(name, value);
+
+    public bool SetGlobalParameter(string name, string label) => _core.SetGlobal(name, label);
+
+    public float GetGlobalParameter(string name) => _core.TryGetGlobal(name, out var v) ? v : 0f;
+
+    public bool TryGetListener(out Vector3 position)
+    {
+        if (_listener == null && Time.unscaledTime >= _listenerSearch)
         {
-            if (channel != null && channel.activeTrack != null && channel.activeTrack != null)
-            {
-                channel.activeTrack.pitch = time;
-            }
+            _listenerSearch = Time.unscaledTime + 1f;
+            _listener = FindFirstObjectByType<AudioListener>();
         }
+        position = _listener != null ? _listener.transform.position : Vector3.zero;
+        return _listener != null;
+    }
+
+    void ISoundHost.SetSnapshot(object owner, AudioMixerSnapshot snapshot, float weight) => _core.SetSnapshot(owner, snapshot, weight);
+
+    public PlaylistState Playlist(Instrument instrument) => _core.Playlist(instrument);
+
+    public EventInstance CreateEvent(EventSound sound) => sound != null ? new EventInstance(sound, this) : null;
+
+    public EventInstance PlayEvent(EventSound sound) => PlayEvent(sound, AudioParams.Default);
+
+    public EventSound LoadEvent(string path)
+    {
+        if (string.IsNullOrEmpty(path))
+            return null;
+        if (!_eventsByPath.TryGetValue(path, out var sound))
+            _eventsByPath[path] = sound = Resources.Load<EventSound>(path);
+        return sound;
+    }
+
+    public EventInstance PlayEvent(string path) => PlayEvent(path, AudioParams.Default);
+
+    public EventInstance PlayEvent(string path, AudioParams p)
+    {
+        var sound = LoadEvent(path);
+        if (sound == null)
+        {
+            Debug.LogError($"Could not load audio event '{path}'.");
+            return null;
+        }
+        return PlayEvent(sound, p);
+    }
+
+    public void PlayEventOrClip(string path, AudioParams p)
+    {
+        if (LoadEvent(path) != null)
+            PlayEvent(path, p);
+        else
+            PlaySoundEffect(path, p);
+    }
+
+    public EventInstance PlayEvent(EventSound sound, AudioParams p)
+    {
+        if (sound == null || !sound.IsModern)
+            return null;
+        return CreateEvent(sound).Start(p);
+    }
+
+    public EventInstance PlayEvent(EventSound sound, AudioParams p, Vector3 position)
+    {
+        if (sound == null || !sound.IsModern)
+            return null;
+        return CreateEvent(sound).SetPosition(position).Start(p);
+    }
+
+    public EventInstance PlayEvent(EventSound sound, AudioParams p, Transform follow)
+    {
+        if (sound == null || !sound.IsModern)
+            return null;
+        return CreateEvent(sound).Follow(follow).Start(p);
+    }
+
+    public void StopAllEvents()
+    {
+        _core.StopAll();
     }
 
     public void PlayAudioClip(AudioClip audioClip)
     {
         PlaySoundEffect(audioClip);
-    }
-
-    public AudioSource PlayEvent(EventSoundInstance @event)
-    {
-        @event.Init();
-        
-        AudioSource effectSource = GetSource();
-
-        if (@event.clip == null)
-            return null;
-
-        effectSource.transform.SetParent(sfxRoot);
-        effectSource.transform.position = sfxRoot.position;
-
-        effectSource.clip = @event.clip;
-
-        if (@event.mixer == null)
-            @event.mixer = sfxMixer;
-
-        effectSource.outputAudioMixerGroup = @event.mixer;
-        effectSource.volume = @event.volume;
-        effectSource.spatialBlend = 0;
-        effectSource.pitch = @event.pitch;
-
-        effectSource.Play();
-        
-        _timed.Add(new ActiveSound
-        {
-            source = effectSource,
-            endTime = Time.time + (@event.clip.length / @event.pitch)
-        });
-
-        return effectSource;
     }
 
     public void PlayMusic(AudioClip audioClip)
@@ -174,6 +311,11 @@ public class AudioManager : MonoBehaviour, IGameService
     }
     public AudioSource PlaySoundEffect(string filepath,AudioMixerGroup mixer = null,float volume = 1,float pitch = 1,bool loop = false)
     {
+        return PlaySoundEffect(filepath, new AudioParams(mixer, volume, pitch, loop));
+    }
+
+    public AudioSource PlaySoundEffect(string filepath, AudioParams p)
+    {
         AudioClip clip = Resources.Load<AudioClip>(filepath);
 
         if (clip == null)
@@ -182,7 +324,7 @@ public class AudioManager : MonoBehaviour, IGameService
             return null;
         }
 
-        return PlaySoundEffect(clip,mixer,volume,pitch,loop);
+        return PlaySoundEffect(clip, p);
     }
     private void ReturnSource(AudioSource src)
     {
@@ -191,15 +333,32 @@ public class AudioManager : MonoBehaviour, IGameService
         src.Stop();
         src.clip = null;
         src.loop = false;
+        src.pitch = 1f;
 
         src.gameObject.SetActive(false);
 
-        _active.Remove(src);
+        for (int i = _active.Count - 1; i >= 0; i--)
+        {
+            if (_active[i].source == src)
+            {
+                _active.RemoveAt(i);
+                break;
+            }
+        }
         _pool.Enqueue(src);
     }
     public AudioSource PlaySoundEffect(AudioClip clip, AudioMixerGroup mixer = null, float volume = 1, float pitch = 1, bool loop = false)
     {
+        return PlaySoundEffect(clip, new AudioParams(mixer, volume, pitch, loop));
+    }
+
+    public AudioSource PlaySoundEffect(AudioClip clip, AudioParams p)
+    {
+        if (clip == null)
+            return null;
+
         AudioSource effectSource = GetSource();
+        var mixer = p.mixer;
 
         effectSource.transform.SetParent(sfxRoot);
         effectSource.transform.position = sfxRoot.position;
@@ -210,20 +369,11 @@ public class AudioManager : MonoBehaviour, IGameService
             mixer = sfxMixer;
 
         effectSource.outputAudioMixerGroup = mixer;
-        effectSource.volume = volume;
+        effectSource.volume = p.volume;
         effectSource.spatialBlend = 0;
-        effectSource.pitch = pitch;
-        effectSource.loop = loop;
+        effectSource.loop = p.loop;
 
-        effectSource.Play();
-        if (!loop)
-        {
-            _timed.Add(new ActiveSound
-            {
-                source = effectSource,
-                endTime = Time.time + (clip.length / pitch)
-            });
-        }
+        Launch(effectSource, mixer, p.pitch, p.loop, p.timeScale);
 
         return effectSource;
     }
@@ -237,6 +387,12 @@ public class AudioManager : MonoBehaviour, IGameService
         return PlaySoundEffect(clip, voicesMixer, volume, pitch, loop);
     }
 
+    public AudioSource PlayVoice(AudioClip clip, AudioParams p)
+    {
+        p.mixer = voicesMixer;
+        return PlaySoundEffect(clip, p);
+    }
+
     public void StopSoundEffect(AudioClip clip)
     {
         if (clip == null) return;
@@ -245,12 +401,11 @@ public class AudioManager : MonoBehaviour, IGameService
     }
     public void StopAllSFX()
     {
+        StopAllEvents();
         for (int i = _active.Count - 1; i >= 0; i--)
         {
-            ReturnSource(_active[i]);
+            ReturnSource(_active[i].source);
         }
-
-        _timed.Clear();
     }
     public void StopSoundEffect(string soundName)
     {
@@ -260,11 +415,10 @@ public class AudioManager : MonoBehaviour, IGameService
 
         for (int i = _active.Count - 1; i >= 0; i--)
         {
-            var src = _active[i];
+            var src = _active[i].source;
 
-            if (src.clip != null && src.clip.name.ToLower() == soundName)
+            if (src != null && src.clip != null && src.clip.name.ToLower() == soundName)
             {
-                RemoveFromTimed(src);
                 ReturnSource(src);
                 return;
             }
@@ -275,21 +429,7 @@ public class AudioManager : MonoBehaviour, IGameService
     {
         if (s == null) return;
 
-        RemoveFromTimed(s);
         ReturnSource(s);
-    }
-    
-    
-    private void RemoveFromTimed(AudioSource src)
-    {
-        for (int i = _timed.Count - 1; i >= 0; i--)
-        {
-            if (_timed[i].source == src)
-            {
-                _timed.RemoveAt(i);
-                return;
-            }
-        }
     }
     
     public AudioTrack PlayTrack(string filePath, int channel = 0, bool loop = true,float startingVolume = 0f,float volumeCap = 1f,float pitch = 1f)
@@ -307,9 +447,15 @@ public class AudioManager : MonoBehaviour, IGameService
 
     public AudioTrack PlayTrack(AudioClip clip, int channel = 0, bool loop = true, float startingVolume = 0f, float volumeCap = 1f,float pitch = 1f,string filePath = "")
     {
+        return PlayTrack(clip, new AudioParams(null, volumeCap, pitch, loop), channel, startingVolume, filePath);
+    }
+
+    public AudioTrack PlayTrack(AudioClip clip, AudioParams p, int channel = 0, float startingVolume = 0f, string filePath = "")
+    {
+        if (clip == null)
+            return null;
         AudioChannel audioChannel = TryGetChannel(channel, createIfNotExists:true);
-        AudioTrack track = audioChannel.PlayTrack(clip, loop, startingVolume, volumeCap, pitch, filePath);
-        return track;
+        return audioChannel.PlayTrack(clip, p.loop, startingVolume, p.volume, p.pitch, filePath, p.mixer != null ? p.mixer : musicMixer, p.timeScale);
     }
 
     public void StopTrack(int channel)

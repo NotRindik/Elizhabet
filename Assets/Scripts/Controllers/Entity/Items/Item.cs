@@ -202,7 +202,7 @@ public class Item : OptimizedController, IInteractable
     protected virtual void OnBreak()
     {
         if (itemComponent.breakSound)
-            AudioManager.instance.PlayEvent(new EventSoundInstance(itemComponent.breakSound));
+            AudioManager.instance.PlayEvent(itemComponent.breakSound);
         
         OnBreakRequest?.Invoke(this);
     }

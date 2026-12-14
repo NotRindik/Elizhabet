@@ -15,7 +15,7 @@ public class TileDataProvider : MonoBehaviour, ISoundDataProvider
         tile = entity.GetControllerComponent<TileDetectionComponent>();
     }
 
-    public void Provide(EventSoundInstance instance)
+    public void Provide(EventInstance instance)
     {
         instance.TryGetData<MaterialData>(out var data);
 
@@ -35,5 +35,5 @@ public class TileDataProvider : MonoBehaviour, ISoundDataProvider
 
 public interface ISoundDataProvider
 {
-    void Provide(EventSoundInstance instance);
+    void Provide(EventInstance instance);
 }

@@ -180,21 +180,21 @@ AnimationClip:
   m_Events:
   - time: 0
     functionName: PlaySFX
-    data: Audio/SFX/Step -p0.5
+    data: Audio/SFX/_EventInst/Player/Step -p0.5
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.083333336
     functionName: PlaySFX
-    data: Audio/SFX/Step -p0.8
+    data: Audio/SFX/_EventInst/Player/Step -p0.8
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
   - time: 0.15
     functionName: PlaySFX
-    data: Audio/SFX/Step -p0.5
+    data: Audio/SFX/_EventInst/Player/Step -p0.5
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
     intParameter: 0

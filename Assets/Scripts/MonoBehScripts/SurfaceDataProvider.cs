@@ -13,7 +13,7 @@ public class SurfaceDataProvider : MonoBehaviour, ISoundDataProvider
         surfDetect = entity.GetControllerComponent<SurfaceDetectionComponent>();
     }
 
-    public void Provide(EventSoundInstance instance)
+    public void Provide(EventInstance instance)
     {
         if (!surfDetect.CurrObject)
             return;

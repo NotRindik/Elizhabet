@@ -674,13 +674,7 @@ MonoBehaviour:
     shotFireParticle: {fileID: 1502702871475703688}
     gilzaParticle: {fileID: 3898241789030656770}
     boomParticle: {fileID: 1462041207961602380}
-    shootEvent:
-      asset: {fileID: 11400000, guid: bef787e842e1f3648a732ee1621bb944, type: 2}
-      clip: {fileID: 0}
-      mixer: {fileID: 0}
-      pitch: 1
-      volume: 0.3
-      sequence: []
+    shootSound: {fileID: 11400000, guid: bef787e842e1f3648a732ee1621bb944, type: 2}
   projectileComponent:
     lifetime: 0.5
     destroyLayer:

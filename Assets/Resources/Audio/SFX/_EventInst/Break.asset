@@ -21,24 +21,70 @@ MonoBehaviour:
     PrefabModificationsReferencedUnityObjects: []
     PrefabModifications: []
     SerializationNodes: []
-  clipSequence:
-  - {fileID: 8300000, guid: 5b02f251bad124c4aa70dad06ee17bba, type: 3}
-  mods:
-  - rid: 2592810415343534186
-  - rid: 2592810415343534185
-  - rid: 2592810415343534187
+  parameters: []
+  sheets:
+  - name: Timeline
+    axis: 0
+    parameter: 
+    loop: 0
+    loopStart: 0
+    loopEnd: 0
+    markers: []
+    tracks:
+    - name: Audio 1
+      volume: 1
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods: []
+      instruments:
+      - rid: 47898339914809565
+  eventMods: []
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 1
+    maxDistance: 20
+    rolloff: 1
+    spread: 0
+  volume: 1
+  pitch: 1
+  output: {fileID: 0}
+  timeScale: 0
+  stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
   references:
     version: 2
     RefIds:
-    - rid: 2592810415343534185
-      type: {class: PitchRange, ns: , asm: Assembly-CSharp}
+    - rid: 47898339914809565
+      type: {class: SingleInstrument, ns: , asm: Assembly-CSharp}
       data:
-        pitch: {x: 0.96296287, y: 1.1111113}
-    - rid: 2592810415343534186
-      type: {class: PlayIndex, ns: , asm: Assembly-CSharp}
+        name: 
+        start: 0
+        length: 0.25480726
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods:
+        - rid: 47898339914809566
+        - rid: 47898339914809567
+        clip: {fileID: 8300000, guid: 5b02f251bad124c4aa70dad06ee17bba, type: 3}
+        offset: 0
+    - rid: 47898339914809566
+      type: {class: RandomPitchMod, ns: , asm: Assembly-CSharp}
       data:
-        index: 0
-    - rid: 2592810415343534187
-      type: {class: VolumeRange, ns: , asm: Assembly-CSharp}
+        enabled: 1
+        range: {x: 0.96296287, y: 1.1111113}
+    - rid: 47898339914809567
+      type: {class: RandomVolumeMod, ns: , asm: Assembly-CSharp}
       data:
-        vol: {x: 0.8765432, y: 1}
+        enabled: 1
+        range: {x: 0.8765432, y: 1}

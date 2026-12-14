@@ -13,6 +13,7 @@ namespace Assets.Scripts
         public static string TransitionEffects = "Transition Effects/";
         public static string Prefabs = "Prefabs/";
         public static string SFX = $"{Audio}SFX/";
+        public static string Events = $"{Audio}SFX/_EventInst/";
         public static string WeaponsSFX = $"{Audio}SFX/WeaponsSFX/";
         public static string Music = $"{Audio}Music/";
         public static string Fonts = $"Fonts/";

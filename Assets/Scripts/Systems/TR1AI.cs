@@ -73,7 +73,7 @@ public class TR1AI : BaseAI
         int len = tr1.RotAnimation.Length;
         
         _animationComponent.SetAnimationSpeed(1);
-        AudioManager.instance.PlayEvent(new EventSoundInstance(tr1.attackSound));
+        AudioManager.instance.PlayEvent(tr1.attackSound);
         // Расширение линии вверх
         while (t < 1f)
         {

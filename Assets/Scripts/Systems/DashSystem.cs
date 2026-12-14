@@ -48,7 +48,7 @@ namespace Systems
             if (_dashComponent.DashProcess == null)
             {
                 _dashComponent.allowDash = false;
-                AudioManager.instance.PlaySoundEffect($"{FileManager.SFX}Dash");
+                AudioManager.instance.PlayEvent($"{FileManager.Events}Player/Dash");
                 _dashComponent.DashProcess = mono.StartCoroutine(DashProcess());
             }
         }

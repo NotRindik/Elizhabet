@@ -59,7 +59,7 @@ public class Penguino : EntityController, IPoolAble
 
     [NonSerialized] private AnimationRules _animationRules;
 
-    private AudioClip _jetClip;
+    private EventSound _jetSound;
 
     private Coroutine JetSoundProcess;
     private bool _isPool;
@@ -75,7 +75,7 @@ public class Penguino : EntityController, IPoolAble
 
     public void Start()
     {
-        _jetClip = Resources.Load<AudioClip>($"{FileManager.SFX}jet");
+        _jetSound = Resources.Load<EventSound>($"{FileManager.Events}Enemies/Penguino/Jet");
 
         inputProvider.GetState().Move.performed +=  c => {
             var val = c.ReadValue<Vector2>();
@@ -148,7 +148,7 @@ public class Penguino : EntityController, IPoolAble
                 transform.SetZRotation(smoothAngle);
 
                 if(JetSoundProcess == null)
-                    JetSoundProcess = StartCoroutine(std.Utilities.InvokeRepeatedly(() => AudioManager.instance.PlaySoundEffect(_jetClip),0.07f));
+                    JetSoundProcess = StartCoroutine(std.Utilities.InvokeRepeatedly(() => AudioManager.instance.PlayEvent(_jetSound),0.07f));
 
                 customGravityComponent.gravityVector = dir;
 

@@ -16,7 +16,7 @@ namespace States
             _jumpSystem = player.GetControllerSystem<JumpSystem>();
             _moveSystem = player.GetControllerSystem<MoveSystem>();
 
-            AudioManager.instance.PlaySoundEffect($"{FileManager.SFX}Jump");
+            AudioManager.instance.PlayEvent($"{FileManager.Events}Player/Jump");
             
             _jumpSystem.Jump();
         }

@@ -4879,10 +4879,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4357ffd3784be854a82268e0b9818485, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  sound:
-    asset: {fileID: 11400000, guid: 11d011cc4b746494bb9bf6b4a8c5df01, type: 2}
-    clip: {fileID: 0}
-    mixer: {fileID: 0}
-    pitch: 1
-    volume: 0.2
-    sequence: []
+  sound: {fileID: 11400000, guid: 11d011cc4b746494bb9bf6b4a8c5df01, type: 2}

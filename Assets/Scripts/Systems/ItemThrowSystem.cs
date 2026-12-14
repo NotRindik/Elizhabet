@@ -22,7 +22,6 @@ namespace Systems
         private Vector2 pointPos;
         private float time { get => throwComponent.chargingTime; set => throwComponent.chargingTime = value; }
 
-        private EventSoundInstance _charge,_charged,_throw;
         private readonly WorldProgressBar _bar = new();
         private ThrowTrajectoryPreview _preview;
         private InventoryComponent _inventory;
@@ -41,10 +40,6 @@ namespace Systems
             pointHandler = c => pointPos = c.ReadValue<Vector2>();
             owner.OnGizmosUpdate += OnDrawGizmos;
             inputProvider.GetState().Point.performed += pointHandler;
-            
-            _charge = new EventSoundInstance(throwComponent.charge);
-            _throw = new EventSoundInstance(throwComponent.@throw);
-            _charged = new EventSoundInstance(throwComponent.charged);
         }
 
         public override void OnUpdate()
@@ -98,7 +93,7 @@ namespace Systems
                     Vector3 worldPos = Camera.main.ScreenToWorldPoint(pointPos);
                     Vector2 origin = handsRotatoningComponent.handRotatoning[Side.Right].transform.position;
                     Vector2 toTarget = (Vector2)worldPos - origin;
-                    AudioManager.instance.PlayEvent(_throw);
+                    AudioManager.instance.PlayEvent(throwComponent.@throw);
                     inventorySystem.ThrowItem(toTarget, power, throwComponent.power, throwComponent.torque);
                 }
                 yield return null;
@@ -124,7 +119,7 @@ namespace Systems
             composer.animations["RightPivot"].animator.enabled = false;
             composer.TakeControl("RightPivot");
             startPos = handsRotatoningComponent.handRotatoning[Side.Right].transform.position;
-            AudioManager.instance.PlayEvent(_charge);
+            AudioManager.instance.PlayEvent(throwComponent.charge);
             _bar.Show(handsRotatoningComponent.handRotatoning[Side.Right].handTip, throwComponent.barOffset);
             bool isCharged = false;
             while (throwComponent.isCharging)
@@ -136,7 +131,7 @@ namespace Systems
                 UpdatePreview(throwComponent.timeToMax - time);
                 if (!isCharged && time <= 0)
                 {
-                    AudioManager.instance.PlayEvent(_charged);
+                    AudioManager.instance.PlayEvent(throwComponent.charged);
                     throwComponent.chargedParticle.Emit(1);
                     isCharged = true;
                 }

@@ -106,16 +106,18 @@ namespace Systems
         
         private void OnFirstHit(HitInfo hit)
         {
-            var inst = new EventSoundInstance(_meleeEffectComponent.hitSound);
+            var inst = AudioManager.instance.CreateEvent(_meleeEffectComponent.hitSound);
             var enemy = hit.Target;
             
-            inst.SetData(new MaterialData()
+            if (inst != null)
             {
-                interaction = "hit",
-                material = enemy.TryGetComponent<AudioMaterialSetter>(out var setter) ? setter.AudioMaterial : null
-            });
-            
-            AudioManager.instance.PlayEvent(inst);
+                inst.SetData(new MaterialData()
+                {
+                    interaction = "hit",
+                    material = enemy.TryGetComponent<AudioMaterialSetter>(out var setter) ? setter.AudioMaterial : null
+                });
+                inst.Start();
+            }
             
             TimeManager.StartHitStop(_meleeEffectComponent.duration, _meleeEffectComponent.slowdownFactor);
             

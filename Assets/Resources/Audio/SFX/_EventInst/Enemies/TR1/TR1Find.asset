@@ -21,19 +21,73 @@ MonoBehaviour:
     PrefabModificationsReferencedUnityObjects: []
     PrefabModifications: []
     SerializationNodes: []
-  clipSequence:
-  - {fileID: 8300000, guid: c495c204cf221d34e971eb207372e396, type: 3}
-  mods:
-  - rid: 2592810172265005145
-  - rid: 2592810172265005146
+  parameters: []
+  sheets:
+  - name: Timeline
+    axis: 0
+    parameter: 
+    loop: 0
+    loopStart: 0
+    loopEnd: 0
+    markers: []
+    tracks:
+    - name: Audio 1
+      volume: 1
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods: []
+      instruments:
+      - rid: 47898339914809563
+  eventMods: []
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 1
+    maxDistance: 20
+    rolloff: 1
+    spread: 0
+  volume: 1
+  pitch: 1
+  output: {fileID: 0}
+  timeScale: 0
+  stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
   references:
     version: 2
     RefIds:
-    - rid: 2592810172265005145
-      type: {class: PlayOrdered, ns: , asm: Assembly-CSharp}
+    - rid: 47898339914809563
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
       data:
-        index: 0
-    - rid: 2592810172265005146
-      type: {class: PitchRange, ns: , asm: Assembly-CSharp}
+        name: 
+        start: 0
+        length: 0.15199547
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods:
+        - rid: 47898339914809564
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: c495c204cf221d34e971eb207372e396, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        clips: []
+        interaction: 
+        mode: 2
+        avoidRepeat: 0
+        startIndex: 0
+    - rid: 47898339914809564
+      type: {class: RandomPitchMod, ns: , asm: Assembly-CSharp}
       data:
-        pitch: {x: 0.6367347, y: 1.0040814}
+        enabled: 1
+        range: {x: 0.6367347, y: 1.0040814}

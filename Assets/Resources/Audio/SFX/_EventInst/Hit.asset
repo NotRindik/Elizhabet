@@ -21,22 +21,186 @@ MonoBehaviour:
     PrefabModificationsReferencedUnityObjects: []
     PrefabModifications: []
     SerializationNodes: []
-  clipSequence:
-  - {fileID: 8300000, guid: 5bf39a17bd516754b912fcafa9910a3b, type: 3}
-  mods:
-  - rid: 3099290670028292188
-  - rid: 3099290559919947934
-  - rid: 3099290620987965527
+  parameters:
+  - name: surface
+    preset: surface
+    kind: 1
+    scope: 0
+    builtin: 0
+    min: 0
+    max: 1
+    defaultValue: -1
+    seekSpeed: 0
+    holdValue: 0
+    labels:
+    - Bloody
+    - Ceramic
+    - Concrete
+    - Metal
+    - ScrapMetal
+    - Wooden
+    fallbackSlot: 1
+    fromMaterial: 1
+  sheets:
+  - name: surface
+    axis: 1
+    parameter: surface
+    loop: 0
+    loopStart: 0
+    loopEnd: 0
+    markers: []
+    tracks:
+    - name: hit
+      volume: 1
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods:
+      - rid: 47898339914809713
+      instruments:
+      - rid: 47898339914809714
+      - rid: 47898339914809715
+      - rid: 47898339914809716
+      - rid: 47898339914809717
+  eventMods: []
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 1
+    maxDistance: 20
+    rolloff: 1
+    spread: 0
+  volume: 1
+  pitch: 1
+  output: {fileID: 0}
+  timeScale: 0
+  stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
   references:
     version: 2
     RefIds:
-    - rid: 3099290559919947934
-      type: {class: PitchRange, ns: , asm: Assembly-CSharp}
+    - rid: 47898339914809713
+      type: {class: RandomPitchMod, ns: , asm: Assembly-CSharp}
       data:
-        pitch: {x: 0.7527363, y: 1.1333334}
-    - rid: 3099290620987965527
-      type: {class: RandomIndex, ns: , asm: Assembly-CSharp}
-      data: 
-    - rid: 3099290670028292188
-      type: {class: SoundByMaterial, ns: , asm: Assembly-CSharp}
-      data: 
+        enabled: 1
+        range: {x: 0.7527363, y: 1.1333334}
+    - rid: 47898339914809714
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: "\u043F\u043E \u0443\u043C\u043E\u043B\u0447\u0430\u043D\u0438\u044E"
+        start: -1
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 5bf39a17bd516754b912fcafa9910a3b, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        clips: []
+        interaction: 
+        mode: 0
+        avoidRepeat: 0
+        startIndex: 0
+    - rid: 47898339914809715
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Bloody
+        start: 0
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: bccf127669657d1469ca31b4630aba88, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 172fe491c033eaf4380d8de8eb3c2653, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        clips: []
+        interaction: 
+        mode: 0
+        avoidRepeat: 0
+        startIndex: 0
+    - rid: 47898339914809716
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Metal
+        start: 3
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 973c2850503248f47851d13e4acbc75d, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 665d11c6b3432244088f09846278c8db, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: a502f409b24acd141becd4883ae4fb97, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        clips: []
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898339914809717
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Wooden
+        start: 5
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 2c73d285efde2a14ea798d006d47cf78, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 7f31fa00274873a44b5443fcca2acb05, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        clips: []
+        interaction: 
+        mode: 0
+        avoidRepeat: 0
+        startIndex: 0

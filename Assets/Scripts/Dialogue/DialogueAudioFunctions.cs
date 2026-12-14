@@ -14,7 +14,7 @@ public static class DialogueAudioFunctions
         system.RegisterValueFunction("PlaySfx", args =>
         {
             var audio = AudioManager.instance;
-            if (audio) audio.PlaySoundEffect(SfxRoot + Text(args, 0), audio.sfxMixer, Number(args, 1, 1f), Number(args, 2, 1f), Flag(args, 3));
+            if (audio) audio.PlayEventOrClip(SfxRoot + Text(args, 0), new AudioParams(null, Number(args, 1, 1f), Number(args, 2, 1f), Flag(args, 3)));
             return null;
         });
         system.RegisterValueFunction("StopSfx", args =>

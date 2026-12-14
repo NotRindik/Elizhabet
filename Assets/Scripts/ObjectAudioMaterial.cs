@@ -11,4 +11,10 @@ public class ObjectAudioMaterial : SerializedScriptableObject
     {
         return clips[matInteraction];
     }
+
+    public bool TryGetSequence(string matInteraction, out AudioClip[] sequence)
+    {
+        sequence = null;
+        return clips != null && matInteraction != null && clips.TryGetValue(matInteraction, out sequence) && sequence != null && sequence.Length > 0;
+    }
 }

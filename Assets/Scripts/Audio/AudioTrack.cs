@@ -18,13 +18,54 @@ public class AudioTrack
     public bool loop => source.loop;
     public float volumeCap { get; private set;}
 
+    private float basePitch = 1f;
+    private bool followsTimeScale;
+    private bool pausedByTime;
+
     public float pitch
     {
-        get => source != null ? source.pitch : 1f;
+        get => basePitch;
         set
         {
-            if (source != null && source.gameObject != null)
-                source.pitch = value;
+            basePitch = value;
+            ApplyTimeScale(Time.timeScale);
+        }
+    }
+
+    public void SetTimeScaleReaction(TimeScaleReaction reaction)
+    {
+        followsTimeScale = AudioManager.Follows(reaction, false);
+        ApplyTimeScale(Time.timeScale);
+    }
+
+    public void ApplyTimeScale(float scale)
+    {
+        if (source == null)
+            return;
+        if (!followsTimeScale)
+        {
+            source.pitch = basePitch;
+            if (pausedByTime)
+            {
+                source.UnPause();
+                pausedByTime = false;
+            }
+            return;
+        }
+        if (scale <= 0f)
+        {
+            if (!pausedByTime && source.isPlaying)
+            {
+                source.Pause();
+                pausedByTime = true;
+            }
+            return;
+        }
+        source.pitch = basePitch * scale;
+        if (pausedByTime)
+        {
+            source.UnPause();
+            pausedByTime = false;
         }
     }
 
@@ -43,6 +84,7 @@ public class AudioTrack
         source.clip = clip;
         source.loop = loop;
         source.volume = startingVolume;
+        basePitch = pitch;
         source.pitch = pitch;
 
         source.outputAudioMixerGroup = mixer;

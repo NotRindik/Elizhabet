@@ -4,7 +4,7 @@ using UnityEngine;
 public class SoundEmiter : MonoBehaviour
 {
     [Header("Клипы")]
-    public EventSoundInstance sound;
+    public EventSound sound;
 
     public void Play()
     {
