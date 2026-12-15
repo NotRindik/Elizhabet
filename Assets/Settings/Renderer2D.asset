@@ -65,6 +65,9 @@ MonoBehaviour:
     tint: {r: 1, g: 1, b: 1, a: 1}
     useOcclusion: 0
     occludeAboveSortingLayer: Default
+    union: 1
+    unionSharpness: 4
+    dust: 1
     distortion: 1
     snapToPixels: 1
     distortionScale: 0.5

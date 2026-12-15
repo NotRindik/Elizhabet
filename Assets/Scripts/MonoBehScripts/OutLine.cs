@@ -10,15 +10,37 @@ public class OutLine : MonoBehaviour
     static readonly int ColorId = Shader.PropertyToID("_OutlineColor");
     static readonly int ThicknessId = Shader.PropertyToID("_OutlineThickness");
 
+    const string OutlineKeyword = "_OUTLINE_ON";
+    const string CornersKeyword = "CORNERS_ON";
+
     MaterialPropertyBlock _mpb;
+    Material _own;
     public bool isOutlineEnable;
 
     void Awake()
     {
         if (sr == null) sr = GetComponent<SpriteRenderer>();
         _mpb = new MaterialPropertyBlock();
-        sr.sharedMaterial = outlineMat;
+        sr.sharedMaterial = OutlineFor(sr.sharedMaterial);
         Apply(0f);
+    }
+
+    Material OutlineFor(Material current)
+    {
+        if (!current || !outlineMat || current == outlineMat || current.shader != outlineMat.shader)
+            return outlineMat;
+        if (current.IsKeywordEnabled(OutlineKeyword))
+            return current;
+        _own = new Material(current) { name = current.name + " (Outline)" };
+        _own.EnableKeyword(OutlineKeyword);
+        _own.SetFloat("_UseOutline", 1f);
+        if (outlineMat.IsKeywordEnabled(CornersKeyword)) _own.EnableKeyword(CornersKeyword);
+        return _own;
+    }
+
+    void OnDestroy()
+    {
+        if (_own) Destroy(_own);
     }
 
     public void Setup(SpriteRenderer renderer, Material material)

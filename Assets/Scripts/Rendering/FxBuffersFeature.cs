@@ -27,6 +27,10 @@ public class FxBuffersFeature : ScriptableRendererFeature
         [Tooltip("1 = плотности складываются, 4 = мягкий максимум, 16 = почти чистый максимум")]
         [Range(1f, 16f)] public float unionSharpness = 4f;
 
+        [Header("Dust")]
+        [Tooltip("Маска твёрдого для пыли на верхних гранях (материалы Eliza/Sprite Lit с галочкой Dust)")]
+        public bool dust = true;
+
         [Header("Distortion")]
         public bool distortion = true;
         public bool snapToPixels = true;
@@ -39,9 +43,17 @@ public class FxBuffersFeature : ScriptableRendererFeature
     private Material _material;
     private FxPass _pass;
     private UnionPass _unionPass;
+    private SolidPass _solidPass;
 
     public override void Create()
     {
+        _solidPass?.Release();
+        _solidPass = new SolidPass
+        {
+            renderPassEvent = RenderPassEvent.BeforeRenderingOpaques,
+            requiresIntermediateTexture = true
+        };
+
         _unionPass?.Release();
         _unionPass = new UnionPass
         {
@@ -71,6 +83,10 @@ public class FxBuffersFeature : ScriptableRendererFeature
 
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
+        if (settings.dust)
+            renderer.EnqueuePass(_solidPass);
+        else
+            Shader.SetGlobalVector(SolidPass.ParamsId, Vector4.zero);
         if (settings.union)
             renderer.EnqueuePass(_unionPass);
         else
@@ -83,7 +99,61 @@ public class FxBuffersFeature : ScriptableRendererFeature
     {
         CoreUtils.Destroy(_material);
         _unionPass?.Release();
+        _solidPass?.Release();
         Shader.SetGlobalVector(UnionPass.ParamsId, Vector4.zero);
+        Shader.SetGlobalVector(SolidPass.ParamsId, Vector4.zero);
+    }
+
+    private class SolidPass : ScriptableRenderPass
+    {
+        public static readonly int ParamsId = Shader.PropertyToID("_FxSolidParams");
+        private static readonly int TexId = Shader.PropertyToID("_FxSolidTex");
+        private static readonly List<ShaderTagId> Tags = new() { new ShaderTagId("FxSolid") };
+
+        private readonly Dictionary<Camera, RTHandle> _handles = new();
+
+        private class PassData
+        {
+            public RendererListHandle list;
+        }
+
+        public void Release()
+        {
+            foreach (var handle in _handles.Values)
+                handle?.Release();
+            _handles.Clear();
+        }
+
+        public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
+        {
+            var cameraData = frameData.Get<UniversalCameraData>();
+            var renderingData = frameData.Get<UniversalRenderingData>();
+            var lightData = frameData.Get<UniversalLightData>();
+
+            var camera = cameraData.camera;
+            var desc = cameraData.cameraTargetDescriptor;
+            var rtDesc = new RenderTextureDescriptor(desc.width, desc.height, GraphicsFormat.R8_UNorm, 0);
+            _handles.TryGetValue(camera, out var handle);
+            RenderingUtils.ReAllocateHandleIfNeeded(ref handle, rtDesc, FilterMode.Point, TextureWrapMode.Clamp, name: "_FxSolid");
+            _handles[camera] = handle;
+            var target = renderGraph.ImportTexture(handle);
+
+            var drawing = RenderingUtils.CreateDrawingSettings(Tags, renderingData, cameraData, lightData, SortingCriteria.CommonTransparent);
+            var list = renderGraph.CreateRendererList(new RendererListParams(renderingData.cullResults, drawing, new FilteringSettings(RenderQueueRange.all)));
+
+            using var builder = renderGraph.AddRasterRenderPass<PassData>("FxSolid Draw", out var data);
+            data.list = list;
+            builder.UseRendererList(list);
+            builder.SetRenderAttachment(target, 0);
+            builder.AllowGlobalStateModification(true);
+            builder.SetGlobalTextureAfterPass(target, TexId);
+            builder.SetRenderFunc(static (PassData d, RasterGraphContext ctx) =>
+            {
+                ctx.cmd.ClearRenderTarget(false, true, Color.clear);
+                ctx.cmd.SetGlobalVector(ParamsId, new Vector4(1f, 0f, 0f, 0f));
+                ctx.cmd.DrawRendererList(d.list);
+            });
+        }
     }
 
     private class UnionPass : ScriptableRenderPass

@@ -2,42 +2,46 @@ Shader "Eliza/Sprite Lit"
 {
     Properties
     {
-        [NoScaleOffset] _MainTex ("Main", 2D) = "white" {}
+        [NoScaleOffset] _MainTex ("Спрайт", 2D) = "white" {}
 
-        [Header(LUT)]
-        [Toggle(_LUT_ON)] _UseLut ("Enable", Float) = 0
-        [NoScaleOffset] _LUT ("LUT", 2D) = "black" {}
-        [NoScaleOffset] _LUT1 ("LUT1", 2D) = "black" {}
-        [NoScaleOffset] _LUT2 ("LUT2", 2D) = "black" {}
-        [NoScaleOffset] _LUT3 ("LUT3", 2D) = "black" {}
+        [Main(Lut, _LUT_ON, off, off)] _UseLut ("LUT#Перекраска по UV-карте кадра: R/G пикселя — координата в LUT", Float) = 0
+        [Sub(Lut)][NoScaleOffset] _LUT ("Base", 2D) = "black" {}
+        [Sub(Lut)][NoScaleOffset] _LUT1 ("Слой 1 (резерв)", 2D) = "black" {}
+        [Sub(Lut)][NoScaleOffset] _LUT2 ("Броня#Подставляет ArmorSystem", 2D) = "black" {}
+        [Sub(Lut)][NoScaleOffset] _LUT3 ("Слой 3 (резерв)", 2D) = "black" {}
 
-        [Header(Outline)]
-        [Toggle(_OUTLINE_ON)] _UseOutline ("Enable", Float) = 0
-        [Toggle(CORNERS_ON)] _SampleCorners ("Sample Corners", Float) = 0
-        _OutlineThickness ("Thickness", Float) = 1
-        _OutlineColor ("Color", Color) = (0, 0, 0, 1)
+        [Main(Outline, _OUTLINE_ON, off, off)] _UseOutline ("Обводка#Пиксельная обводка по альфе спрайта", Float) = 0
+        [SubToggle(Outline, CORNERS_ON)] _SampleCorners ("Углы#Учитывать диагональных соседей", Float) = 0
+        [Sub(Outline)] _OutlineThickness ("Толщина (тексели)", Float) = 1
+        [Sub(Outline)] _OutlineColor ("Цвет", Color) = (0, 0, 0, 1)
 
-        [Header(Correction)]
-        [Toggle(_CORRECTION_ON)] _UseCorrection ("Enable", Float) = 0
-        [NoScaleOffset] _CorrectionLut ("Correction LUT", 3D) = "" {}
-        _CorrectionLutSize ("Correction LUT Size", Float) = 32
+        [Main(Correction, _CORRECTION_ON, off, off)] _UseCorrection ("Коррекция цвета#3D LUT как в PixelDrawer", Float) = 0
+        [Sub(Correction)][NoScaleOffset] _CorrectionLut ("Correction LUT", 3D) = "" {}
+        [Sub(Correction)] _CorrectionLutSize ("Размер LUT", Float) = 32
         [HideInInspector] _CorrectionOn ("Correction On", Float) = 1
 
-        [Header(Emission)]
-        [Toggle(_EMISSION_ON)] _UseEmission ("Enable", Float) = 0
-        [NoScaleOffset] _EmissionTex ("Emission (R)", 2D) = "black" {}
-        _EmissionIntensity ("Emission Intensity", Float) = 1
-        _EmissionColor ("Emission Color (A = replace sprite color)", Color) = (1, 1, 1, 0)
+        [Main(Emission, _EMISSION_ON, off, off)] _UseEmission ("Свечение#Светится поверх освещения по R-каналу маски", Float) = 0
+        [Sub(Emission)][NoScaleOffset] _EmissionTex ("Маска (R)", 2D) = "black" {}
+        [Sub(Emission)] _EmissionIntensity ("Сила", Float) = 1
+        [Sub(Emission)] _EmissionColor ("Цвет#Альфа = насколько заменить цвет спрайта этим цветом", Color) = (1, 1, 1, 0)
 
-        [Header(Damage Flash)]
-        _FlashAmount ("Flash Amount", Range(0, 1)) = 0
+        [Main(Dust, _DUST_ON, off, off)][PassSwitch(FxSolid)] _UseDust ("Пыль#Пыль на верхних гранях: пиксель становится пылью, если над ним пусто. Объект с пылью сам закрывает пыль под собой. Нужен FxBuffersFeature (галочка Dust)", Float) = 0
+        [Sub(Dust)] _DustColor ("Цвет#Альфа = сила", Color) = (0.62, 0.58, 0.52, 0.9)
+        [Sub(Dust)] _DustThickness ("Толщина (px)#Максимальная толщина слоя в пикселях игры", Range(1, 4)) = 2
+        [Sub(Dust)] _DustNoiseScale ("Ширина волн (px)#Как плавно меняется толщина вдоль поверхности", Float) = 5
+        [Sub(Dust)] _DustBreakup ("Рваность#Проплешины и рваный нижний край", Range(0, 1)) = 0.4
+        [Sub(Dust)] _DustPixels ("Пикселей на юнит", Float) = 32
+        [HideInInspector] _DustAmount ("Dust Amount", Float) = 1
+        [SubToggle(Dust, _)] _DustLocal ("По пикселям спрайта#Для качающихся и вращающихся объектов: пыль лежит на верхе самого спрайта и поворачивается вместе с ним. Чужие объекты сверху её не закрывают", Float) = 0
+        [SubToggle(Dust, _)] _DustTracks ("Следы#Пыль стирается шагами и приземлениями (DustField на сцене). Для подвижных предметов выключать: маска привязана к миру", Float) = 1
 
-        [Header(Dissolve)]
-        _Dissolve ("Dissolve", Range(0, 1)) = 0
-        _DissolveEdge ("Edge Width", Range(0, 0.5)) = 0.15
-        [HDR] _DissolveColor ("Edge Color", Color) = (0.6, 0.9, 1, 1)
-        _DissolvePixel ("Noise Cell (texels)", Float) = 1
-        _SplitPlane ("Split Plane (normal xy, offset, side)", Vector) = (0, 0, 0, 0)
+        [Main(Hit, _, off, off)] _HitGroup ("Удар и смерть#Задаются в рантайме через MPB", Float) = 0
+        [Sub(Hit)] _FlashAmount ("Вспышка", Range(0, 1)) = 0
+        [Sub(Hit)] _Dissolve ("Растворение", Range(0, 1)) = 0
+        [Sub(Hit)] _DissolveEdge ("Край растворения", Range(0, 0.5)) = 0.15
+        [Sub(Hit)][HDR] _DissolveColor ("Цвет края", Color) = (0.6, 0.9, 1, 1)
+        [Sub(Hit)] _DissolvePixel ("Клетка шума (тексели)", Float) = 1
+        [Sub(Hit)] _SplitPlane ("Разрез (нормаль xy, сдвиг, сторона)", Vector) = (0, 0, 0, 0)
 
         [HideInInspector] _RevealRadius ("Radius", Float) = 2.5
         [HideInInspector] _RevealSoftness ("Softness", Float) = 0.75
@@ -46,9 +50,11 @@ Shader "Eliza/Sprite Lit"
         [HideInInspector] _RevealCenter ("Center", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RevealAmount ("Amount", Range(0, 1)) = 0
 
-        [Header(Render)]
-        _Cutoff ("Alpha Clip", Range(0, 1)) = 0
-        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
+        [Main(Render, _, off, off)] _RenderGroup ("Render", Float) = 0
+        [Sub(Render)] _Cutoff ("Alpha Clip", Range(0, 1)) = 0
+        [SubEnum(Render, UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
+
+        [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
     }
 
     HLSLINCLUDE
@@ -60,6 +66,7 @@ Shader "Eliza/Sprite Lit"
     #pragma shader_feature_local CORNERS_ON
     #pragma shader_feature_local _CORRECTION_ON
     #pragma shader_feature_local _EMISSION_ON
+    #pragma shader_feature_local _DUST_ON
 
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
     TEXTURE2D(_LUT);   SAMPLER(sampler_LUT);
@@ -68,6 +75,10 @@ Shader "Eliza/Sprite Lit"
     TEXTURE2D(_LUT3);  SAMPLER(sampler_LUT3);
     TEXTURE3D(_CorrectionLut); SAMPLER(sampler_CorrectionLut);
     TEXTURE2D(_EmissionTex); SAMPLER(sampler_EmissionTex);
+    TEXTURE2D(_FxSolidTex);
+    float4 _FxSolidParams;
+    TEXTURE2D(_DustDisturbTex);
+    float4 _DustFieldRect;
 
     CBUFFER_START(UnityPerMaterial)
         float4 _MainTex_ST;
@@ -90,6 +101,14 @@ Shader "Eliza/Sprite Lit"
         float _RevealPixels;
         float4 _RevealCenter;
         float _RevealAmount;
+        float4 _DustColor;
+        float _DustThickness;
+        float _DustNoiseScale;
+        float _DustBreakup;
+        float _DustPixels;
+        float _DustTracks;
+        float _DustAmount;
+        float _DustLocal;
     CBUFFER_END
 
     half3 ApplyCorrection(half3 rgb)
@@ -246,6 +265,87 @@ Shader "Eliza/Sprite Lit"
 
     #include "Assets/Resources/Shaders/HLSL/ForegroundReveal.hlsl"
 
+    float DustHash(float2 p)
+    {
+        return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
+    }
+
+    float DustSolid(float3 world)
+    {
+        float4 screen = ComputeScreenPos(TransformWorldToHClip(world));
+        return SAMPLE_TEXTURE2D_LOD(_FxSolidTex, sampler_PointClamp, screen.xy / screen.w, 0).r;
+    }
+
+    float DustDisturbed(float2 world)
+    {
+        if (_DustFieldRect.z <= 0)
+            return 0;
+        float2 uv = (world - _DustFieldRect.xy) * _DustFieldRect.zw;
+        if (any(uv < 0) || any(uv > 1))
+            return 0;
+        return SAMPLE_TEXTURE2D_LOD(_DustDisturbTex, sampler_PointClamp, uv, 0).r;
+    }
+
+    float DustAbove(float3 center, float2 uv, float2 texel, float ppu, float k)
+    {
+        if (_DustLocal > 0.5)
+            return SAMPLE_TEXTURE2D_LOD(_MainTex, sampler_PointClamp, uv + float2(0, k * texel.y), 0).a;
+        return DustSolid(center + float3(0, k / ppu, 0));
+    }
+
+    float4 ApplyDust(float4 color, float3 world, float2 uv)
+    {
+#if defined(_DUST_ON)
+        if (color.a < 0.5)
+            return color;
+        bool local = _DustLocal > 0.5;
+        if (!local && _FxSolidParams.x < 0.5)
+            return color;
+
+        float ppu = max(_DustPixels, 1.0);
+        float width;
+        float height;
+        _MainTex.GetDimensions(width, height);
+        float2 texel = 1.0 / float2(width, height);
+        float2 cell = local ? floor(uv / texel) : floor(world.xy * ppu);
+        float3 center = float3((cell + 0.5) / ppu, world.z);
+        if (local)
+            uv = (cell + 0.5) * texel;
+        else if (DustSolid(center) < 0.5)
+            return color;
+
+        float scale = max(_DustNoiseScale, 1.0);
+        float column = cell.x / scale;
+        float i = floor(column);
+        float f = frac(column);
+        float wave = lerp(DustHash(float2(i, 7.0)), DustHash(float2(i + 1.0, 7.0)), f * f * (3.0 - 2.0 * f));
+        float thickness = max(1.0, ceil(wave * _DustThickness));
+        if (DustHash(float2(cell.x, 3.0)) < _DustBreakup * 0.35)
+            thickness -= 1.0;
+        if (_DustTracks > 0.5 && !local)
+            thickness = min(thickness, floor((1.0 - DustDisturbed(center.xy)) * (_DustThickness + 0.999)));
+        thickness = min(thickness, floor(saturate(_DustAmount) * (_DustThickness + 0.999)));
+        if (thickness < 1.0)
+            return color;
+
+        float depth = 0;
+        [unroll]
+        for (int k = 1; k <= 4; k++)
+        {
+            if (depth == 0 && k <= thickness && DustAbove(center, uv, texel, ppu, k) < 0.5)
+                depth = k;
+        }
+        if (depth == 0)
+            return color;
+        if (depth == thickness && thickness > 1.0 && DustHash(cell) < _DustBreakup)
+            return color;
+
+        float strength = _DustColor.a * (depth == 1 ? 1.0 : 0.7);
+        color.rgb = lerp(color.rgb, _DustColor.rgb, strength);
+#endif
+        return color;
+    }
+
     float4 ApplyReveal(float4 color, float2 worldPos)
     {
         color.a *= RevealAlpha(worldPos, _RevealCenter, _RevealAmount, _RevealRadius, _RevealSoftness, _RevealInsideAlpha, _RevealPixels);
@@ -298,7 +398,7 @@ Shader "Eliza/Sprite Lit"
                 COMMON_2D_OUTPUTS
                 float4 screenPosition : TEXCOORD1;
                 float2 spritePos : TEXCOORD6;
-                float2 worldPos : TEXCOORD7;
+                float3 worldPos : TEXCOORD7;
                 half4 color : COLOR;
             };
 
@@ -315,7 +415,7 @@ Shader "Eliza/Sprite Lit"
                 SetUpSpriteInstanceProperties();
                 o.spritePos = input.positionOS.xy;
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
-                o.worldPos = TransformObjectToWorld(input.positionOS).xy;
+                o.worldPos = TransformObjectToWorld(input.positionOS);
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
 #if defined(DEBUG_DISPLAY)
@@ -334,7 +434,7 @@ Shader "Eliza/Sprite Lit"
 
                 half3 normalTS;
                 half3 glow;
-                half4 color = (half4)ApplyReveal(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos);
+                half4 color = (half4)ApplyReveal(ApplyDust(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos, input.uv), input.worldPos.xy);
                 clip(color.a - _Cutoff);
                 color *= input.color;
 
@@ -448,7 +548,7 @@ Shader "Eliza/Sprite Lit"
             {
                 COMMON_2D_OUTPUTS
                 float2 spritePos : TEXCOORD6;
-                float2 worldPos : TEXCOORD7;
+                float3 worldPos : TEXCOORD7;
                 half4 color : COLOR;
             };
 
@@ -463,7 +563,7 @@ Shader "Eliza/Sprite Lit"
                 SetUpSpriteInstanceProperties();
                 o.spritePos = input.positionOS.xy;
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
-                o.worldPos = TransformObjectToWorld(input.positionOS).xy;
+                o.worldPos = TransformObjectToWorld(input.positionOS);
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
 #if defined(DEBUG_DISPLAY)
@@ -480,12 +580,77 @@ Shader "Eliza/Sprite Lit"
 
                 half3 normalTS;
                 half3 glow;
-                half4 color = (half4)ApplyReveal(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos);
+                half4 color = (half4)ApplyReveal(ApplyDust(ApplyDeath(SpriteSurface(input.uv, normalTS), input.uv, input.spritePos, glow), input.worldPos, input.uv), input.worldPos.xy);
                 color *= input.color;
                 color.rgb += glow * input.color.a;
                 return color;
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Tags { "LightMode" = "FxSolid" }
+
+            Cull Off
+            ZWrite Off
+            ZTest Always
+            BlendOp Max
+            Blend One One
+
+            HLSLPROGRAM
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+
+            #pragma vertex SolidVertex
+            #pragma fragment SolidFragment
+
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ SKINNED_SPRITE
+
+            struct Attributes
+            {
+                COMMON_2D_INPUTS
+                half4 color : COLOR;
+                UNITY_SKINNED_VERTEX_INPUTS
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                half4 color : COLOR;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            half4 _RendererColor;
+
+            Varyings SolidVertex(Attributes input)
+            {
+                Varyings o = (Varyings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+#if defined(_DUST_ON)
+                UNITY_SKINNED_VERTEX_COMPUTE(input);
+                SetUpSpriteInstanceProperties();
+                input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+                o.positionCS = TransformObjectToHClip(input.positionOS);
+#else
+                o.positionCS = float4(0, 0, -2, 1);
+#endif
+                o.uv = input.uv;
+                o.color = input.color * _RendererColor * unity_SpriteColor;
+                return o;
+            }
+
+            half4 SolidFragment(Varyings input) : SV_Target
+            {
+                half a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, input.uv).a * input.color.a;
+                clip(a - 0.5);
+                return half4(1, 1, 1, 1);
+            }
+            ENDHLSL
+        }
     }
+
+    CustomEditor "LWGUI.LWGUI"
 }

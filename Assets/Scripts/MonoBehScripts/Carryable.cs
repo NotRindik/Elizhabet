@@ -61,6 +61,8 @@ public class Carryable : MonoBehaviour
     private AbstractEntity _thrower;
     private AbstractEntity _carrier;
     private bool _separating;
+    private DustDisturber _disturber;
+    private DustCoat _coat;
     private float _thrownUntil;
     private float _nextSelfDamage;
     private Vector2 _lastVelocity;
@@ -100,6 +102,14 @@ public class Carryable : MonoBehaviour
         _renderer = outlineRenderer ? outlineRenderer : GetComponentInChildren<SpriteRenderer>();
         _damageFilter = new ContactFilter2D { useLayerMask = true, layerMask = damageMask, useTriggers = false };
         CreateHandle();
+        _disturber = GetComponent<DustDisturber>();
+        if (!_disturber)
+        {
+            _disturber = gameObject.AddComponent<DustDisturber>();
+            _disturber.width = HalfSize.x * 2f;
+        }
+        _coat = GetComponent<DustCoat>();
+        if (!_coat) _coat = gameObject.AddComponent<DustCoat>();
     }
 
     private void CreateHandle()
@@ -166,12 +176,14 @@ public class Carryable : MonoBehaviour
         Physics2D.SyncTransforms();
         _heldHalf = HalfSize;
         IsHeld = true;
+        if (_disturber) _disturber.enabled = false;
         if (_separating) SetIgnore(false);
         _separating = false;
         _carrier = by;
         _carrierColliders = CarrierColliders(by);
         SetIgnore(true);
         PlaySound(grabSound);
+        if (_coat) _coat.Shake(0.35f);
     }
 
     private void PlaySound(EventSound sound)
@@ -244,6 +256,7 @@ public class Carryable : MonoBehaviour
         _lastVelocity = velocity;
         HideVisual();
         _separating = true;
+        if (_disturber) _disturber.enabled = true;
         PlaySound(thrower ? throwSound : releaseSound);
     }
 
@@ -400,7 +413,11 @@ public class Carryable : MonoBehaviour
         if (IsHeld) return;
         if (IsCarrierSide(other.collider.GetComponentInParent<AbstractEntity>())) return;
         float speed = _lastVelocity.magnitude;
-        if (speed >= minSoundSpeed) PlaySound(impactSound);
+        if (speed >= minSoundSpeed)
+        {
+            PlaySound(impactSound);
+            if (_coat) _coat.Shake(Mathf.Clamp01(speed / (minImpactSpeed * 2f)) * 0.5f);
+        }
         if (speed < minImpactSpeed) return;
 
         var target = other.collider.GetComponentInParent<AbstractEntity>();

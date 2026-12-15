@@ -57,6 +57,9 @@ public class ContextManager : MonoBehaviour
     public FxForceManager FxForces { get; private set; }
     public void RegisterFxForces(FxForceManager forces) => FxForces = forces;
 
+    public DustField DustField { get; private set; }
+    public void RegisterDustField(DustField field) => DustField = field;
+
     private void Awake()
     {
         if(Instance == null) 

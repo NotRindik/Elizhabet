@@ -28,6 +28,7 @@ GameObject:
   - component: {fileID: 1158548536814062966}
   - component: {fileID: 9216772259841912547}
   - component: {fileID: 4719305528610374823}
+  - component: {fileID: 5731964025118842113}
   m_Layer: 8
   m_Name: '& Eizhabethth'
   m_TagString: Untagged
@@ -5251,3 +5252,25 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3977794713260914533, guid: 8e055a3eff0a7a343abe2c7585f6bcbc, type: 3}
   m_PrefabInstance: {fileID: 8728228172834557695}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5731964025118842113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006618339421295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cea255932c2ad664b8c58f3925b0ee6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.3
+  stepDistance: 0.3
+  stepStrength: 0.35
+  landStrength: 0.7
+  minLandSpeed: 4
+  landWidthPerSpeed: 0.04
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  probe: 0.1
