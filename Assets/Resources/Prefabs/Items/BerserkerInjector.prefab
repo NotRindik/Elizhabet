@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7080348457157683398}
   - component: {fileID: 6569782693137310905}
   - component: {fileID: 7664437842204180553}
+  - component: {fileID: 8200701941357312382}
   m_Layer: 7
   m_Name: BerserkerInjector
   m_TagString: Untagged
@@ -302,3 +303,16 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+--- !u!114 &8200701941357312382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 315041296391448366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dd3574355a5e634192e0792188f2f84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveId
+  id: 315041296391448366_2038992375

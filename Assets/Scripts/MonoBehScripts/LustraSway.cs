@@ -36,6 +36,7 @@ public class LustraSway : MonoBehaviour
     private bool _fallen;
     private Vector3[] _targetPos = { };
     private int _fallFrame = -1;
+    private float _phase;
 
     private void Start()
     {
@@ -43,6 +44,7 @@ public class LustraSway : MonoBehaviour
         _baseRot = transform.rotation;
         _pivot = Pivot();
         _angle = tilt;
+        _phase = Random.value * period;
         _nextJolt = Time.time + Random.Range(joltInterval.x, joltInterval.y);
         _targetPos = new Vector3[breakTargets.Length];
         for (int i = 0; i < breakTargets.Length; i++)
@@ -83,7 +85,7 @@ public class LustraSway : MonoBehaviour
         }
 
         float dt = Mathf.Min(Time.deltaTime, 1f / 30f);
-        float target = tilt + Mathf.Sin(Time.time * Mathf.PI * 2f / period) * amplitude;
+        float target = tilt + Mathf.Sin((Time.time + _phase) * Mathf.PI * 2f / period) * amplitude;
         _velocity += ((target - _angle) * stiffness - _velocity * damping) * dt;
         _angle += _velocity * dt;
 

@@ -7,6 +7,8 @@ namespace Systems
     public class CarrySystem : BaseSystem, IDisposable
     {
         private static readonly string[] Pivots = { "LeftPivot", "RightPivot" };
+        private static readonly string[] RightPivots = { "RightPivot" };
+        private static readonly string[] LeftPivots = { "LeftPivot" };
 
         private CarryComponent _carry;
         private HandsRotatoningSystem _hands;
@@ -16,6 +18,7 @@ namespace Systems
         private MoveComponent _move;
         private HealthComponent _health;
         private ControllersBaseFields _baseFields;
+        private InventoryComponent _inventory;
         private IInputProvider _input;
         private InteractionHandleSystem _interaction;
         private bool _interactionWasActive;
@@ -29,10 +32,15 @@ namespace Systems
         private Vector2 _boxPos;
         private Vector2 _boxLocal;
         private float _side = 1f;
+        private float _boxAngle;
+        private float _placeAngle;
         private Vector2 _placeFrom;
         private Vector2 _placeTo;
         private float _phaseTime;
         private bool _handsTaken;
+        private bool _oneHand;
+        private Side _handSide = Side.Right;
+        private string[] HeldPivots => !_oneHand ? Pivots : _handSide == Side.Right ? RightPivots : LeftPivots;
         private readonly WorldProgressBar _bar = new();
         private ThrowTrajectoryPreview _preview;
 
@@ -47,6 +55,7 @@ namespace Systems
             _move = owner.GetControllerComponent<MoveComponent>();
             _health = owner.GetControllerComponent<HealthComponent>();
             _baseFields = owner.GetControllerComponent<ControllersBaseFields>();
+            _inventory = owner.GetControllerComponent<InventoryComponent>();
             _input = owner.GetControllerSystem<IInputProvider>();
             _interaction = owner.GetControllerSystem<InteractionHandleSystem>();
             var throwSettings = owner.GetControllerComponent<ItemThrowComponent>();
@@ -77,6 +86,8 @@ namespace Systems
             if (!CanPickUp(target)) return;
 
             _carry.held = target;
+            _oneHand = target.grip == CarryGrip.OneHand;
+            _handSide = FreeHand();
             _carry.phase = CarryPhase.Reach;
             _carry.isCharging = false;
             _phaseTime = 0f;
@@ -84,12 +95,14 @@ namespace Systems
             _validDir = _aimDir;
             _boxPos = target.transform.position;
             _boxLocal = _boxPos - (Vector2)transform.position;
+            _boxAngle = 0f;
             _side = _boxPos.x >= ShoulderCenter().x ? 1f : -1f;
 
             target.Grab(owner);
+            target.FaceSide(_side);
             ShowBetweenArms(target);
             TakeHands();
-            _move.SetSpeedMultiplier("Carry", target.speedMultiplier);
+            if (!_oneHand) _move.SetSpeedMultiplier("Carry", target.speedMultiplier);
         }
 
         public void Drop(Vector2 velocity, float angularVelocity = 0f, bool thrown = false)
@@ -132,12 +145,25 @@ namespace Systems
                     Lift(target);
                     break;
                 case CarryPhase.Hold:
+                    SwitchHand();
                     Hold(target);
                     break;
                 case CarryPhase.Place:
                     Place(target);
                     break;
             }
+        }
+
+        private Side FreeHand() => _inventory?.ActiveItem ? Side.Left : Side.Right;
+
+        private void SwitchHand()
+        {
+            if (!_oneHand) return;
+            var hand = FreeHand();
+            if (hand == _handSide) return;
+            ReleaseHands();
+            _handSide = hand;
+            TakeHands();
         }
 
         private void Reach(Carryable target)
@@ -156,8 +182,9 @@ namespace Systems
             float t = Smooth(_phaseTime / _carry.liftTime);
             UpdateSide(_validDir);
             _boxPos = Vector2.Lerp(target.GrabbedFrom, HoldCenter(target, _validDir), t);
+            _boxAngle = Mathf.Lerp(0f, HoldAngle(target, _validDir), t);
             _boxLocal = _boxPos - (Vector2)transform.position;
-            target.MoveTo(_boxPos);
+            target.MoveTo(_boxPos, _boxAngle);
             GripHands(target, _boxPos);
 
             if (_phaseTime >= _carry.liftTime)
@@ -167,7 +194,7 @@ namespace Systems
         private void Hold(Carryable target)
         {
             var pos = HoldCenter(target, _aimDir);
-            if (target.Blocked(pos))
+            if (target.Blocked(pos, HoldAngle(target, _aimDir)))
                 pos = HoldCenter(target, _validDir);
             else
                 _validDir = _aimDir;
@@ -178,7 +205,8 @@ namespace Systems
             var k = 1f - Mathf.Exp(-_carry.followSharpness * Time.deltaTime);
             _boxLocal = Vector2.Lerp(_boxLocal, pos - body, k);
             _boxPos = body + _boxLocal;
-            target.MoveTo(_boxPos);
+            _boxAngle = Mathf.Lerp(_boxAngle, HoldAngle(target, _validDir), k);
+            target.MoveTo(_boxPos, _boxAngle);
             GripHands(target, _boxPos);
             UpdateBar(target);
         }
@@ -218,7 +246,8 @@ namespace Systems
         {
             float t = Smooth(_phaseTime / _carry.placeTime);
             _boxPos = Vector2.Lerp(_placeFrom, _placeTo, t);
-            target.MoveTo(_boxPos);
+            _boxAngle = Mathf.Lerp(_placeAngle, 0f, t);
+            target.MoveTo(_boxPos, _boxAngle);
             GripHands(target, _boxPos);
 
             if (_phaseTime >= _carry.placeTime)
@@ -232,10 +261,17 @@ namespace Systems
                 reach = Mathf.Lerp(reach, _carry.chargeReach, Mathf.Clamp01((Time.time - _carry.chargeStart) / _carry.chargeTime));
 
             var shoulder = ShoulderCenter();
-            float arm = (ArmLength(Side.Left) + ArmLength(Side.Right)) * 0.5f;
+            float arm = _oneHand ? ArmLength(_handSide) : (ArmLength(Side.Left) + ArmLength(Side.Right)) * 0.5f;
             var anchor = shoulder + dir * (arm * reach);
-            var offsets = target.GripOffsets(_side);
+            var offsets = target.GripOffsets(_side, HoldAngle(target, dir));
             return anchor - (offsets.left + offsets.right) * 0.5f;
+        }
+
+        private float HoldAngle(Carryable target, Vector2 dir)
+        {
+            if (!target.rotateWithHand) return 0f;
+            float angle = Mathf.Atan2(dir.y, Mathf.Abs(dir.x)) * Mathf.Rad2Deg;
+            return Mathf.Clamp(angle, -target.maxHoldAngle, target.maxHoldAngle) * _side;
         }
 
         private void UpdateSide(Vector2 dir)
@@ -246,7 +282,8 @@ namespace Systems
 
         private void GripHands(Carryable target, Vector2 center)
         {
-            var offsets = target.GripOffsets(_side);
+            target.FaceSide(_side);
+            var offsets = target.GripOffsets(_side, _boxAngle);
             RotateHand(Side.Left, center + offsets.left);
             RotateHand(Side.Right, center + offsets.right);
         }
@@ -304,6 +341,7 @@ namespace Systems
         private void BeginPlace(Carryable target)
         {
             _placeFrom = _boxPos;
+            _placeAngle = _boxAngle;
             float side = Mathf.Abs(_boxPos.x - transform.position.x) > 0.05f ? Mathf.Sign(_boxPos.x - transform.position.x) : transform.FacingSign();
             _placeTo = target.FindPlace(transform.position, side, _carry.placeDistance);
             _carry.phase = CarryPhase.Place;
@@ -328,10 +366,10 @@ namespace Systems
                 _interaction.IsActive = false;
             }
             if (_composer == null) return;
-            foreach (var p in Pivots)
+            foreach (var p in HeldPivots)
                 if (_composer.animations.TryGetValue(p, out var anim) && anim.animator)
                     anim.animator.enabled = false;
-            _composer.TakeControl(Pivots);
+            _composer.TakeControl(HeldPivots);
         }
 
         private void ReleaseHands()
@@ -340,16 +378,20 @@ namespace Systems
             _handsTaken = false;
             if (_composer != null)
             {
-                foreach (var p in Pivots)
+                foreach (var p in HeldPivots)
                     if (_composer.animations.TryGetValue(p, out var anim) && anim.animator)
                         anim.animator.enabled = true;
-                _composer.ReleaseControl(Pivots);
+                _composer.ReleaseControl(HeldPivots);
             }
             _attack?.SetPlayersTakeControl(false);
             if (_interaction != null) _interaction.IsActive = _interactionWasActive;
         }
 
-        private void RotateHand(Side side, Vector2 pos) => _hands?.RotateHand(side, pos);
+        private void RotateHand(Side side, Vector2 pos)
+        {
+            if (_oneHand && side != _handSide) return;
+            _hands?.RotateHand(side, pos);
+        }
 
         private void ShowBetweenArms(Carryable target)
         {
@@ -386,7 +428,7 @@ namespace Systems
 
         private Vector2 Shoulder(Side side) => _hands != null ? _hands.GetShoulderPos(side) : (Vector2)transform.position;
 
-        private Vector2 ShoulderCenter() => (Shoulder(Side.Left) + Shoulder(Side.Right)) * 0.5f;
+        private Vector2 ShoulderCenter() => _oneHand ? Shoulder(_handSide) : (Shoulder(Side.Left) + Shoulder(Side.Right)) * 0.5f;
 
         public override void OnDisable()
         {

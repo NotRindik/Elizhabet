@@ -31,13 +31,13 @@ public class SceneEntryRegistry : MonoBehaviour, IGameService
 
     public void Init()
     {
-        if(Instance == null) 
-            Instance = this;
+        Instance = this;
     }
 
     private void OnDestroy()
     {
-        Instance = null;
+        if (Instance == this)
+            Instance = null;
     }
 }
 

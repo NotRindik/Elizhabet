@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 544082003054926070}
   - component: {fileID: 7293610819191139809}
   - component: {fileID: -6911489178218186458}
+  - component: {fileID: 2592716666458908323}
   m_Layer: 15
   m_Name: TableHigher
   m_TagString: Untagged
@@ -39,6 +40,8 @@ Transform:
   m_Children:
   - {fileID: 1121482490407991128}
   - {fileID: 7448831472609194391}
+  - {fileID: 2652440016064821535}
+  - {fileID: 8872510778256848945}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &4012391237220404066
@@ -141,11 +144,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   components:
   - rid: 5163348854668001280
+  - rid: 47898375406747781
   systems:
   - rid: 5163348854668001281
   references:
     version: 2
     RefIds:
+    - rid: 47898375406747781
+      type: {class: ControllersBaseFields, ns: Controllers, asm: Assembly-CSharp}
+      data:
+        rb: {fileID: 7885604901974964483}
+        collider:
+        - {fileID: 3216395721659095464}
+        - {fileID: 544082003054926070}
     - rid: 5163348854668001280
       type: {class: HealthComponent, ns: Systems, asm: Assembly-CSharp}
       data:
@@ -368,6 +379,47 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BodyTypeTag
   bodyType: {fileID: 11400000, guid: 93126d90c5b17b245b5f82f67e5b1b8e, type: 2}
+--- !u!114 &2592716666458908323
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 21488165559781202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11ad95edeee6fb84292b5d6fcf07f4c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Carryable
+  grip: 0
+  gripUpper: {fileID: 2652440016064821535}
+  gripLower: {fileID: 8872510778256848945}
+  gripSpread: 0.8
+  gripInset: 0.03
+  speedMultiplier: 0.75
+  throwMultiplier: 1
+  rotateWithHand: 0
+  maxHoldAngle: 60
+  blockMask:
+    serializedVersion: 2
+    m_Bits: 4160
+  handlePadding: 0.1
+  standTolerance: 0.1
+  outlineMaterial: {fileID: 0}
+  outlineRenderer: {fileID: 0}
+  damageMask:
+    serializedVersion: 2
+    m_Bits: 50688
+  minImpactSpeed: 5
+  damagePerSpeed: 1
+  selfDamagePerSpeed: 0.25
+  selfDamageCooldown: 0.25
+  thrownTime: 2
+  grabSound: {fileID: 11400000, guid: 4cfea4bbb3090cb4cbf40181b34aed3f, type: 2}
+  releaseSound: {fileID: 11400000, guid: e29f30835951ca042bf627ba626d5c77, type: 2}
+  throwSound: {fileID: 11400000, guid: 17e11fde37e727944b94927f1d874d5e, type: 2}
+  impactSound: {fileID: 11400000, guid: ab4329dd288c18e4b85fcdf0ce09ecad, type: 2}
+  minSoundSpeed: 2
 --- !u!1 &1623917458397447667
 GameObject:
   m_ObjectHideFlags: 0
@@ -5374,3 +5426,65 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!1 &5078381408872901481
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8872510778256848945}
+  m_Layer: 0
+  m_Name: GripLower
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8872510778256848945
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5078381408872901481}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.15625, y: 0.21875, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1235343876214662085}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8669968010813979433
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2652440016064821535}
+  m_Layer: 0
+  m_Name: GripUpper
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2652440016064821535
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8669968010813979433}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.375, y: 0.25, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1235343876214662085}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

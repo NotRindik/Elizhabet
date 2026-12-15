@@ -2,10 +2,17 @@ using System.Collections.Generic;
 using Systems;
 using UnityEngine;
 
+public enum CarryGrip
+{
+    TwoHands,
+    OneHand
+}
+
 [RequireComponent(typeof(Rigidbody2D))]
 public class Carryable : MonoBehaviour
 {
     [Header("Grip")]
+    public CarryGrip grip = CarryGrip.TwoHands;
     public Transform gripUpper;
     public Transform gripLower;
     [Range(0f, 1f)] public float gripSpread = 0.8f;
@@ -14,6 +21,8 @@ public class Carryable : MonoBehaviour
     [Header("Carry")]
     [Range(0.1f, 1f)] public float speedMultiplier = 0.75f;
     public float throwMultiplier = 1f;
+    public bool rotateWithHand;
+    [Range(0f, 90f)] public float maxHoldAngle = 60f;
     public LayerMask blockMask;
 
     [Header("Interact")]
@@ -50,9 +59,12 @@ public class Carryable : MonoBehaviour
     private CollisionDetectionMode2D _detection;
     private Collider2D[] _carrierColliders = { };
     private AbstractEntity _thrower;
+    private AbstractEntity _carrier;
+    private bool _separating;
     private float _thrownUntil;
     private float _nextSelfDamage;
     private Vector2 _lastVelocity;
+    private Vector2 _heldHalf;
     private readonly HashSet<AbstractEntity> _hitThisFlight = new();
     private readonly List<Collider2D> _overlaps = new();
     private readonly List<RaycastHit2D> _hits = new();
@@ -60,7 +72,16 @@ public class Carryable : MonoBehaviour
 
     public Vector2 GrabbedFrom { get; private set; }
     public bool IsHeld { get; private set; }
-    public Vector2 HalfSize => _collider ? (Vector2)_collider.bounds.extents : Vector2.one * 0.25f;
+    public Vector2 HalfSize => IsHeld ? _heldHalf : _collider ? (Vector2)SolidBounds().extents : Vector2.one * 0.25f;
+
+    private Bounds SolidBounds()
+    {
+        var b = _collider.bounds;
+        foreach (var c in _solids)
+            if (c && c.enabled)
+                b.Encapsulate(c.bounds);
+        return b;
+    }
 
     private void Reset()
     {
@@ -88,9 +109,10 @@ public class Carryable : MonoBehaviour
         go.transform.SetParent(transform, false);
         var box = go.AddComponent<BoxCollider2D>();
         box.isTrigger = true;
-        var local = (Vector2)transform.InverseTransformVector(_collider.bounds.size);
+        var bounds = SolidBounds();
+        var local = (Vector2)transform.InverseTransformVector(bounds.size);
         box.size = new Vector2(Mathf.Abs(local.x), Mathf.Abs(local.y)) + Vector2.one * handlePadding;
-        box.offset = transform.InverseTransformPoint(_collider.bounds.center);
+        box.offset = transform.InverseTransformPoint(bounds.center);
         go.AddComponent<CarryHandle>().target = this;
 
         var source = GetComponent<OutLine>();
@@ -129,7 +151,6 @@ public class Carryable : MonoBehaviour
 
     public void Grab(AbstractEntity by)
     {
-        IsHeld = true;
         GrabbedFrom = transform.position;
         _thrower = null;
         _bodyType = _body.bodyType;
@@ -142,7 +163,13 @@ public class Carryable : MonoBehaviour
         _body.angularVelocity = 0f;
         _body.rotation = 0f;
         transform.rotation = Quaternion.identity;
-        _carrierColliders = by.GetComponentsInChildren<Collider2D>();
+        Physics2D.SyncTransforms();
+        _heldHalf = HalfSize;
+        IsHeld = true;
+        if (_separating) SetIgnore(false);
+        _separating = false;
+        _carrier = by;
+        _carrierColliders = CarrierColliders(by);
         SetIgnore(true);
         PlaySound(grabSound);
     }
@@ -153,10 +180,11 @@ public class Carryable : MonoBehaviour
             AudioManager.instance.PlayEvent(sound, AudioParams.Default, transform.position);
     }
 
-    public void MoveTo(Vector2 pos)
+    public void MoveTo(Vector2 pos, float angle)
     {
         _body.position = pos;
-        transform.position = new Vector3(pos.x, pos.y, transform.position.z);
+        _body.rotation = angle;
+        transform.SetPositionAndRotation(new Vector3(pos.x, pos.y, transform.position.z), Quaternion.Euler(0f, 0f, angle));
         SyncVisual();
     }
 
@@ -215,8 +243,31 @@ public class Carryable : MonoBehaviour
         _hitThisFlight.Clear();
         _lastVelocity = velocity;
         HideVisual();
-        SetIgnore(false);
+        _separating = true;
         PlaySound(thrower ? throwSound : releaseSound);
+    }
+
+    private static Collider2D[] CarrierColliders(AbstractEntity by)
+    {
+        var list = new List<Collider2D>(by.mono.GetComponentsInChildren<Collider2D>(true));
+        var active = by.GetControllerComponent<InventoryComponent>()?.ActiveItem;
+        if (active) list.AddRange(active.GetComponentsInChildren<Collider2D>(true));
+        return list.ToArray();
+    }
+
+    private bool IsCarrierSide(AbstractEntity e) =>
+        e != null && _carrier != null && (e == _carrier || e is Item item && item.itemComponent != null && item.itemComponent.currentOwner == _carrier);
+
+    private bool TouchesCarrier()
+    {
+        foreach (var own in _solids)
+        {
+            if (!own || !own.enabled) continue;
+            foreach (var c in _carrierColliders)
+                if (c && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy && own.Distance(c).isOverlapped)
+                    return true;
+        }
+        return false;
     }
 
     private void SetIgnore(bool ignore)
@@ -241,14 +292,43 @@ public class Carryable : MonoBehaviour
     public (Vector2 left, Vector2 right) GripOffsets(Vector2 from, Vector2 center) =>
         GripOffsets(from.x < center.x ? 1f : -1f);
 
-    public (Vector2 left, Vector2 right) GripOffsets(float boxSide)
+    public (Vector2 left, Vector2 right) GripOffsets(float boxSide, float angle = 0f)
     {
         var half = HalfSize;
-        Vector2 upper = gripUpper ? (Vector2)(gripUpper.position - transform.position) : new Vector2(gripInset - half.x, half.y * gripSpread);
-        Vector2 lower = gripLower ? (Vector2)(gripLower.position - transform.position) : new Vector2(gripInset - half.x, -half.y * gripSpread);
-        upper.x *= boxSide;
-        lower.x *= boxSide;
-        return (lower, upper);
+        var rotation = Quaternion.Euler(0f, 0f, angle);
+        float mirror = Mirror(boxSide);
+        if (grip == CarryGrip.OneHand)
+        {
+            Vector2 hand = gripUpper ? LocalOffset(gripUpper) : new Vector2(gripInset - half.x, 0f);
+            hand.x *= mirror;
+            hand = rotation * hand;
+            return (hand, hand);
+        }
+        Vector2 upper = gripUpper ? LocalOffset(gripUpper) : new Vector2(gripInset - half.x, half.y * gripSpread);
+        Vector2 lower = gripLower ? LocalOffset(gripLower) : new Vector2(gripInset - half.x, -half.y * gripSpread);
+        upper.x *= mirror;
+        lower.x *= mirror;
+        return (rotation * lower, rotation * upper);
+    }
+
+    private float Mirror(float boxSide) => gripUpper && LocalOffset(gripUpper).x > 0f ? -boxSide : boxSide;
+
+    public void FaceSide(float boxSide)
+    {
+        if (!gripUpper) return;
+        var scale = transform.localScale;
+        float sign = Mirror(boxSide) < 0f ? -1f : 1f;
+        if (Mathf.Approximately(Mathf.Sign(scale.x), sign)) return;
+        scale.x = Mathf.Abs(scale.x) * sign;
+        transform.localScale = scale;
+        SyncVisual();
+    }
+
+    private Vector2 LocalOffset(Transform point)
+    {
+        var local = transform.InverseTransformPoint(point.position);
+        var scale = transform.lossyScale;
+        return new Vector2(local.x * Mathf.Abs(scale.x), local.y * Mathf.Abs(scale.y));
     }
 
     public float ExtentAlong(Vector2 dir)
@@ -257,13 +337,13 @@ public class Carryable : MonoBehaviour
         return Mathf.Abs(dir.x) * half.x + Mathf.Abs(dir.y) * half.y;
     }
 
-    public bool Blocked(Vector2 pos)
+    public bool Blocked(Vector2 pos, float angle = 0f)
     {
         if (blockMask.value == 0) return false;
         var size = HalfSize * 1.9f;
         var filter = new ContactFilter2D { useLayerMask = true, layerMask = blockMask, useTriggers = false };
         _overlaps.Clear();
-        Physics2D.OverlapBox(pos, size, 0f, filter, _overlaps);
+        Physics2D.OverlapBox(pos, size, angle, filter, _overlaps);
         foreach (var col in _overlaps)
             if (col && !col.transform.IsChildOf(transform))
                 return true;
@@ -289,6 +369,11 @@ public class Carryable : MonoBehaviour
     private void FixedUpdate()
     {
         if (IsHeld) return;
+        if (_separating && !TouchesCarrier())
+        {
+            _separating = false;
+            SetIgnore(false);
+        }
         var v = _body.linearVelocity;
         if (_thrower && Time.time < _thrownUntil && v.magnitude >= minImpactSpeed)
             HitOverlaps(v);
@@ -303,7 +388,7 @@ public class Carryable : MonoBehaviour
         foreach (var col in _overlaps)
         {
             var target = col.GetComponentInParent<AbstractEntity>();
-            if (target == null || target == _entity || target == _thrower || _hitThisFlight.Contains(target)) continue;
+            if (target == null || target == _entity || IsCarrierSide(target) || _hitThisFlight.Contains(target)) continue;
             _hitThisFlight.Add(target);
             Damage(target, velocity, col.ClosestPoint(transform.position), damagePerSpeed);
             SelfDamage(velocity, transform.position);
@@ -313,13 +398,14 @@ public class Carryable : MonoBehaviour
     private void OnCollisionEnter2D(Collision2D other)
     {
         if (IsHeld) return;
+        if (IsCarrierSide(other.collider.GetComponentInParent<AbstractEntity>())) return;
         float speed = _lastVelocity.magnitude;
         if (speed >= minSoundSpeed) PlaySound(impactSound);
         if (speed < minImpactSpeed) return;
 
         var target = other.collider.GetComponentInParent<AbstractEntity>();
         var point = other.contactCount > 0 ? other.GetContact(0).point : (Vector2)transform.position;
-        if (target != null && target != _entity && target != _thrower && !_hitThisFlight.Contains(target))
+        if (target != null && target != _entity && !IsCarrierSide(target) && !_hitThisFlight.Contains(target))
         {
             _hitThisFlight.Add(target);
             Damage(target, _lastVelocity, point, damagePerSpeed);
@@ -354,7 +440,8 @@ public class Carryable : MonoBehaviour
 
     private void OnDisable()
     {
-        if (IsHeld) SetIgnore(false);
+        if (IsHeld || _separating) SetIgnore(false);
+        _separating = false;
         HideVisual();
     }
 }
