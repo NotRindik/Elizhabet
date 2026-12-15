@@ -168,7 +168,7 @@ public class ChaseState : BasicState
         _self = entity.transform;
     }
 
-    public override void Enter() { }
+    public override void Enter() => entity.PlaySound(EntitySoundKeys.Alert);
 
     public override void Exit() { }
 

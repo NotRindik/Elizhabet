@@ -147,20 +147,6 @@ public class ModDescriptor
     }
 }
 
-public class LuckyModificator : ISystem
-{
-
-    public void Initialize(AbstractEntity owner)
-    {
-        throw new NotImplementedException();
-    }
-    public void OnUpdate()
-    {
-        throw new NotImplementedException();
-    }
-}
-
-
 [Serializable]
 public class ModificatorItemComponent : IComponent,ISaveSerialize
 {

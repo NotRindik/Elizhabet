@@ -18,7 +18,11 @@ public class MenuBackGuard
     {
         if (_escape != null || InputManager.Instance == null)
             return;
-        _escape = InputManager.Instance.Escape.Push(onBack);
+        _escape = InputManager.Instance.Escape.Push(() =>
+        {
+            UISound.Play(UISound.Back);
+            onBack?.Invoke();
+        });
     }
 
     public void Release()

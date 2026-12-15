@@ -148,7 +148,7 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
             _robotComponent.hitPs.Emit(10);
 
             var bladeHit = AudioManager.instance.CreateEvent(_robotComponent.bladeHitEvent);
-            if (bladeHit != null)
+            if (bladeHit.IsValid)
             {
                 bladeHit.SetData(new MaterialData
                 {
@@ -158,16 +158,22 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
                 bladeHit.Start();
             }
             
-            if (!_attackComponent.attackLayer.Contains(hit.collider.gameObject.layer))
+            var entity = hit.collider.GetComponentInParent<AbstractEntity>();
+            if (entity == owner)
+                entity = null;
+
+            bool attackable = _attackComponent.attackLayer.Contains(hit.collider.gameObject.layer) ||
+                              (entity != null && _attackComponent.attackLayer.Contains(entity.gameObject.layer));
+            if (!attackable)
                 break;
 
-            if (hit.collider.TryGetComponent<AbstractEntity>(out var entity))
+            if (entity != null)
             {
                 var material = entity.TryGetComponent<AudioMaterialSetter>(out var setter) ? setter.AudioMaterial : null;
                 if (material != null)
                 {
                     var enemyHit = AudioManager.instance.CreateEvent(_robotComponent.hitSound);
-                    if (enemyHit != null)
+                    if (enemyHit.IsValid)
                     {
                         enemyHit.SetData(
                             new MaterialData
@@ -181,14 +187,20 @@ public class StomachSawRobotBrain : BaseAI,IDisposable
                 }
                 
                 var hp = entity.GetControllerSystem<HealthSystem>();
-                var bs = entity.GetControllerComponent<ControllersBaseFields>();
-                
-                bs.rb.linearVelocity = Vector2.zero;
-                Vector2 knockDir = ((Vector2)entity.transform.position - hit.point).normalized;
-                knockDir.Normalize();
-                    
-                bs.rb.AddForce(new Vector2(knockDir.x * _attackComponent.knockBackForce,knockDir.y * _attackComponent.knockBackForceVertical), ForceMode2D.Impulse);
-                
+                var rb = entity.GetControllerComponent<ControllersBaseFields>()?.rb;
+                if (rb == null)
+                    rb = hit.rigidbody;
+
+                if (rb != null && rb.bodyType == RigidbodyType2D.Dynamic)
+                {
+                    rb.linearVelocity = Vector2.zero;
+                    Vector2 knockDir = ((Vector2)entity.transform.position - hit.point).normalized;
+                    rb.AddForce(new Vector2(knockDir.x * _attackComponent.knockBackForce, knockDir.y * _attackComponent.knockBackForceVertical), ForceMode2D.Impulse);
+                }
+
+                if (hp == null)
+                    break;
+
                 var info = new HitInfo
                 {
                     Attacker = owner,

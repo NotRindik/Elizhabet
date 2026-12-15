@@ -49,7 +49,7 @@ MonoBehaviour:
     spread: 0
   volume: 1
   pitch: 1
-  output: {fileID: 0}
+  output: {fileID: 3480507718776503623, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
   timeScale: 0
   stopManually: 0
   maxInstances: 0
@@ -81,7 +81,6 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
         interaction: 
         mode: 2
         avoidRepeat: 0

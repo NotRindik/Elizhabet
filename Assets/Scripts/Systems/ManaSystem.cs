@@ -11,7 +11,7 @@ namespace Systems
         {
             if (NotEnoughMana(takingMana))
             {
-                Debug.Log("Недостаточно маны");
+                owner.PlaySound(EntitySoundKeys.NoMana);
                 return;
             }
             _manaComponent.CurrMana -= takingMana;

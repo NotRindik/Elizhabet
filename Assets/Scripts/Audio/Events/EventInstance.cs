@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
-public sealed class EventInstance : ISoundContext
+public class EventInstanceData : ISoundContext
 {
-    private sealed class Grain
+    private struct Grain
     {
         public AudioSource source;
         public Vector3 offset;
@@ -14,28 +14,30 @@ public sealed class EventInstance : ISoundContext
         public float pan;
     }
 
-    private sealed class Voice
+    private struct Voice
     {
+        public int id;
         public int sheet;
         public int track;
         public Instrument instrument;
         public AudioSource source;
-        public EventInstance child;
+        public EventInstanceData child;
         public int seed;
         public float age;
         public float delay;
-        public float stopAge = -1f;
+        public float stopAge;
         public float tail;
         public bool started;
-        public int entry = -1;
-        public float entryVolume = 1f;
-        public float entryPitch = 1f;
+        public int entry;
+        public float entryVolume;
+        public float entryPitch;
         public List<Grain> grains;
         public float nextGrain;
         public int grainCount;
     }
 
-    public EventSound Sound { get; }
+    public int Generation { get; private set; }
+    public EventSound Sound { get; private set; }
     public bool IsStarted { get; private set; }
     public bool IsDone { get; private set; }
     public bool IsRejected { get; private set; }
@@ -45,9 +47,9 @@ public sealed class EventInstance : ISoundContext
     public float Age { get; private set; }
     public float VolumeScale { get; set; } = 1f;
     public float PitchScale { get; set; } = 1f;
-    public int VoiceCount => _voices.Count;
+    public int VoiceCount => _voiceCount;
     public Vector3 Position => _hasPosition ? _position : Vector3.zero;
-    public event Action<EventInstance> Finished;
+    public event Action<EventInstanceData> Finished;
 
     public bool IsSustaining
     {
@@ -64,9 +66,9 @@ public sealed class EventInstance : ISoundContext
     {
         get
         {
-            foreach (var v in _voices)
-                if (v.source != null)
-                    return v.source;
+            for (int i = 0; i < _voiceCount; i++)
+                if (_voices[i].source != null)
+                    return _voices[i].source;
             return null;
         }
     }
@@ -76,8 +78,9 @@ public sealed class EventInstance : ISoundContext
         get
         {
             float max = 0f;
-            foreach (var v in _voices)
+            for (int i = 0; i < _voiceCount; i++)
             {
+                ref var v = ref _voices[i];
                 if (v.source != null)
                     max = Mathf.Max(max, v.source.volume);
                 if (v.child != null)
@@ -87,13 +90,16 @@ public sealed class EventInstance : ISoundContext
         }
     }
 
-    private readonly ISoundHost _host;
-    private readonly float[] _values;
-    private readonly float[] _targets;
-    private readonly float[] _playheads;
-    private readonly bool[] _held;
-    private readonly float[] _released;
-    private readonly List<Voice> _voices = new();
+    private ISoundHost _host;
+    private float[] _values;
+    private float[] _targets;
+    private float[] _playheads;
+    private bool[] _held;
+    private float[] _released;
+    private Voice[] _voices = new Voice[4];
+    private int _voiceCount;
+    private int _nextVoiceId;
+    private readonly Stack<List<Grain>> _grainLists = new();
     private readonly HashSet<Instrument> _latched = new();
     private Dictionary<Type, ISoundData> _data;
     private AudioParams _params = AudioParams.Default;
@@ -110,28 +116,84 @@ public sealed class EventInstance : ISoundContext
     private float _stopFade;
     private bool _keyOff;
     private bool _pendingStop;
-    private readonly int _seed;
-    private readonly bool _persistent;
+    private int _seed;
+    private bool _persistent;
 
-    public EventInstance(EventSound sound, ISoundHost host)
+    public void Setup(EventSound sound, ISoundHost host)
     {
         Sound = sound;
         _host = host;
         int pc = sound.parameters?.Count ?? 0;
-        _values = new float[pc];
-        _targets = new float[pc];
+        _values = Fit(_values, pc);
+        _targets = Fit(_targets, pc);
         for (int i = 0; i < pc; i++)
             _values[i] = _targets[i] = sound.parameters[i].Default;
         int sc = sound.sheets?.Count ?? 0;
-        _playheads = new float[sc];
-        _held = new bool[sc];
-        _released = new float[sc];
+        _playheads = Fit(_playheads, sc);
+        _held = Fit(_held, sc);
+        _released = Fit(_released, sc);
+        Array.Clear(_playheads, 0, sc);
+        Array.Clear(_held, 0, sc);
         for (int i = 0; i < sc; i++)
             _released[i] = float.NaN;
         _seed = UnityEngine.Random.Range(int.MinValue, int.MaxValue);
         _persistent = sound.stopManually || sound.HasLoopingParameterInstrument;
+        IsStarted = false;
+        IsDone = false;
+        IsRejected = false;
+        Paused = false;
+        Age = 0f;
+        VolumeScale = 1f;
+        PitchScale = 1f;
+        _params = AudioParams.Default;
+        _follows = false;
+        _pausedByTime = false;
+        _sourcesPaused = false;
+        _follow = null;
+        _position = default;
+        _hasPosition = false;
+        _prevPosition = default;
+        _hasPrev = false;
+        _speed = 0f;
+        _stopAge = -1f;
+        _stopFade = 0f;
+        _keyOff = false;
+        _pendingStop = false;
+        _voiceCount = 0;
+        _latched.Clear();
+        _data?.Clear();
         ReadGlobals(true);
     }
+
+    public void Release()
+    {
+        Generation++;
+        for (int i = _voiceCount - 1; i >= 0; i--)
+            Kill(i);
+        Finished = null;
+        _follow = null;
+        _data?.Clear();
+        _latched.Clear();
+    }
+
+    private static T[] Fit<T>(T[] array, int length) => array != null && array.Length == length ? array : new T[length];
+
+    private void AddVoice(in Voice v)
+    {
+        if (_voiceCount == _voices.Length)
+            Array.Resize(ref _voices, _voices.Length * 2);
+        _voices[_voiceCount++] = v;
+    }
+
+    private void RemoveVoiceAt(int index)
+    {
+        _voiceCount--;
+        if (index < _voiceCount)
+            Array.Copy(_voices, index + 1, _voices, index, _voiceCount - index);
+        _voices[_voiceCount] = default;
+    }
+
+    private List<Grain> RentGrains() => _grainLists.Count > 0 ? _grainLists.Pop() : new List<Grain>();
 
     public float Playhead(int sheet) => sheet >= 0 && sheet < _playheads.Length ? _playheads[sheet] : 0f;
     public bool IsHeld(int sheet) => sheet >= 0 && sheet < _held.Length && _held[sheet];
@@ -225,40 +287,35 @@ public sealed class EventInstance : ISoundContext
             _keyOff = true;
     }
 
-    public EventInstance Follow(Transform target)
+    public void Follow(Transform target)
     {
         _follow = target;
         _hasPosition = target != null;
         if (target != null)
             _position = target.position;
-        return this;
     }
 
-    public EventInstance SetPosition(Vector3 position)
+    public void SetPosition(Vector3 position)
     {
         _follow = null;
         _position = position;
         _hasPosition = true;
-        return this;
     }
 
-    public EventInstance Start() => Start(AudioParams.Default);
-
-    public EventInstance Start(AudioParams p)
+    public void Start(AudioParams p)
     {
         if (IsStarted)
-            return this;
+            return;
         Begin(p);
         if (!_host.Admit(this))
         {
             IsRejected = true;
             IsDone = true;
             Finished?.Invoke(this);
-            return this;
+            return;
         }
         _host.Attach(this);
         Step(0f, _follows ? Time.timeScale : 1f);
-        return this;
     }
 
     private void Begin(AudioParams p)
@@ -277,10 +334,10 @@ public sealed class EventInstance : ISoundContext
             return;
         _stopAge = 0f;
         _stopFade = Mathf.Max(0f, fade);
-        for (int i = _voices.Count - 1; i >= 0; i--)
-            if (i < _voices.Count)
-                BeginVoiceStop(_voices[i], _stopFade);
-        if (!IsStarted || _voices.Count == 0)
+        for (int i = _voiceCount - 1; i >= 0; i--)
+            if (i < _voiceCount)
+                BeginVoiceStop(i, _stopFade);
+        if (!IsStarted || _voiceCount == 0)
             Finish();
     }
 
@@ -288,7 +345,7 @@ public sealed class EventInstance : ISoundContext
     {
         if (IsDone)
             return;
-        for (int i = _voices.Count - 1; i >= 0; i--)
+        for (int i = _voiceCount - 1; i >= 0; i--)
             Kill(i);
         Finish();
     }
@@ -315,8 +372,9 @@ public sealed class EventInstance : ISoundContext
         if (_sourcesPaused == paused)
             return;
         _sourcesPaused = paused;
-        foreach (var v in _voices)
+        for (int i = 0; i < _voiceCount; i++)
         {
+            ref var v = ref _voices[i];
             if (v.started && v.source != null)
             {
                 if (paused)
@@ -343,8 +401,9 @@ public sealed class EventInstance : ISoundContext
 
     public void GetVoices(List<VoiceView> into)
     {
-        foreach (var v in _voices)
+        for (int i = 0; i < _voiceCount; i++)
         {
+            ref var v = ref _voices[i];
             if (v.source != null && v.source.clip != null)
                 into.Add(new VoiceView
                 {
@@ -471,14 +530,14 @@ public sealed class EventInstance : ISoundContext
                     {
                         _latched.Remove(inst);
                         if (vi >= 0 && !inst.playToEnd && _voices[vi].stopAge < 0f)
-                            BeginVoiceStop(_voices[vi], 0f);
+                            BeginVoiceStop(vi, 0f);
                     }
                 }
             }
         }
 
-        for (int i = _voices.Count - 1; i >= 0; i--)
-            if (i < _voices.Count)
+        for (int i = _voiceCount - 1; i >= 0; i--)
+            if (i < _voiceCount)
                 UpdateVoice(i, dt, timeFactor);
 
         if (_pendingStop)
@@ -487,7 +546,7 @@ public sealed class EventInstance : ISoundContext
             Stop();
         }
 
-        if (!IsDone && _voices.Count == 0 && (IsStopping || !Alive()))
+        if (!IsDone && _voiceCount == 0 && (IsStopping || !Alive()))
             Finish();
     }
 
@@ -506,7 +565,7 @@ public sealed class EventInstance : ISoundContext
         return fallback && !covered && axis >= 0f && inst.End <= 0.001f;
     }
 
-    private bool Inside(Voice v, float axis)
+    private bool Inside(in Voice v, float axis)
     {
         var sheet = Sound.sheets[v.sheet];
         if (sheet.axis == SheetAxis.Timeline)
@@ -602,7 +661,7 @@ public sealed class EventInstance : ISoundContext
 
     private void JumpTo(int s, float time, bool hard)
     {
-        for (int i = _voices.Count - 1; i >= 0; i--)
+        for (int i = _voiceCount - 1; i >= 0; i--)
             if (_voices[i].sheet == s && (hard || !_voices[i].instrument.playToEnd))
                 Kill(i);
         foreach (var track in Sound.sheets[s].tracks)
@@ -635,13 +694,13 @@ public sealed class EventInstance : ISoundContext
 
     private int FindVoice(Instrument inst)
     {
-        for (int i = 0; i < _voices.Count; i++)
+        for (int i = 0; i < _voiceCount; i++)
             if (_voices[i].instrument == inst)
                 return i;
         return -1;
     }
 
-    private SoundValues Evaluate(Voice v)
+    private SoundValues Evaluate(in Voice v)
     {
         var values = SoundValues.Identity;
         var sheet = Sound.sheets[v.sheet];
@@ -656,7 +715,7 @@ public sealed class EventInstance : ISoundContext
         return values;
     }
 
-    private float ChainTail(Voice v) =>
+    private float ChainTail(in Voice v) =>
         Mathf.Max(ModContext.Tail(Sound.eventMods), ModContext.Tail(Sound.sheets[v.sheet].tracks[v.track].mods), ModContext.Tail(v.instrument.mods));
 
     private void Trigger(int sheet, int track, Instrument inst, float axis, bool timeline)
@@ -674,8 +733,13 @@ public sealed class EventInstance : ISoundContext
         {
             sheet = sheet,
             track = track,
+            id = _nextVoiceId++,
             instrument = inst,
-            seed = UnityEngine.Random.Range(int.MinValue, int.MaxValue)
+            seed = UnityEngine.Random.Range(int.MinValue, int.MaxValue),
+            stopAge = -1f,
+            entry = -1,
+            entryVolume = 1f,
+            entryPitch = 1f
         };
         v.delay = Evaluate(v).delay;
 
@@ -684,20 +748,20 @@ public sealed class EventInstance : ISoundContext
             case NestedEventInstrument nested:
                 if (nested.sound == null || nested.sound == Sound || !nested.sound.IsModern)
                     return;
-                v.child = new EventInstance(nested.sound, _host);
+                v.child = _host.RentInstance(nested.sound);
                 if (_data != null)
                     foreach (var kv in _data)
                         v.child.SetData(kv.Key, kv.Value);
                 if (_hasPosition)
                     v.child.SetPosition(_position);
-                _voices.Add(v);
+                AddVoice(v);
                 return;
             case SnapshotInstrument:
-                _voices.Add(v);
+                AddVoice(v);
                 return;
             case ScattererInstrument:
-                v.grains = new List<Grain>();
-                _voices.Add(v);
+                v.grains = RentGrains();
+                AddVoice(v);
                 return;
         }
 
@@ -727,7 +791,7 @@ public sealed class EventInstance : ISoundContext
         v.entry = pick.index;
         v.entryVolume = pick.volume;
         v.entryPitch = pick.pitch;
-        _voices.Add(v);
+        AddVoice(v);
     }
 
     private void Execute(CommandInstrument command)
@@ -765,7 +829,7 @@ public sealed class EventInstance : ISoundContext
 
     private void UpdateVoice(int index, float dt, float timeFactor)
     {
-        var v = _voices[index];
+        ref var v = ref _voices[index];
         if (v.sheet >= Sound.sheets.Count || v.track >= Sound.sheets[v.sheet].tracks.Count || !Sound.sheets[v.sheet].tracks[v.track].instruments.Contains(v.instrument))
         {
             Kill(index);
@@ -798,7 +862,7 @@ public sealed class EventInstance : ISoundContext
         if (v.instrument is SnapshotInstrument snap)
         {
             float weight = inside || v.stopAge >= 0f ? snap.intensity * values.volume * v.instrument.volume * edge * stopFade * VolumeScale : 0f;
-            _host.SetSnapshot(v, snap.snapshot, weight);
+            _host.SetSnapshot(this, v.id, snap.snapshot, weight);
             if (!inside && v.stopAge < 0f)
                 Kill(index);
             return;
@@ -826,7 +890,7 @@ public sealed class EventInstance : ISoundContext
 
         if (v.grains != null)
         {
-            UpdateScatter(v, inside, volume, pitch, timeFactor, values);
+            UpdateScatter(ref v, inside, volume, pitch, timeFactor, values);
             if (v.grains.Count == 0 && (!inside || v.stopAge >= 0f || IsStopping || ((ScattererInstrument)v.instrument).total > 0 && v.grainCount >= ((ScattererInstrument)v.instrument).total))
                 Kill(index);
             return;
@@ -857,7 +921,7 @@ public sealed class EventInstance : ISoundContext
             Kill(index);
     }
 
-    private void UpdateScatter(Voice v, bool inside, float volume, float pitch, float timeFactor, SoundValues values)
+    private void UpdateScatter(ref Voice v, bool inside, float volume, float pitch, float timeFactor, SoundValues values)
     {
         var sc = (ScattererInstrument)v.instrument;
         for (int g = v.grains.Count - 1; g >= 0; g--)
@@ -935,16 +999,15 @@ public sealed class EventInstance : ISoundContext
         }
     }
 
-    private void BeginVoiceStop(Voice v, float fade)
+    private void BeginVoiceStop(int index, float fade)
     {
+        ref var v = ref _voices[index];
         if (v.stopAge >= 0f)
             return;
         v.tail = Mathf.Max(fade, ChainTail(v));
         if (v.tail <= 0f || !v.started && !(v.instrument is SnapshotInstrument))
         {
-            int i = _voices.IndexOf(v);
-            if (i >= 0)
-                Kill(i);
+            Kill(index);
             return;
         }
         v.stopAge = 0f;
@@ -960,7 +1023,7 @@ public sealed class EventInstance : ISoundContext
 
     private void Kill(int index)
     {
-        var v = _voices[index];
+        ref var v = ref _voices[index];
         if (v.source != null)
         {
             ReturnSource(v.source);
@@ -972,11 +1035,19 @@ public sealed class EventInstance : ISoundContext
                 if (g.source != null)
                     ReturnSource(g.source);
             v.grains.Clear();
+            _grainLists.Push(v.grains);
+            v.grains = null;
         }
         if (v.instrument is SnapshotInstrument)
-            _host.SetSnapshot(v, null, 0f);
-        v.child?.StopImmediate();
-        _voices.RemoveAt(index);
+            _host.SetSnapshot(this, v.id, null, 0f);
+        var child = v.child;
+        v.child = null;
+        RemoveVoiceAt(index);
+        if (child != null)
+        {
+            child.StopImmediate();
+            _host.ReleaseInstance(child);
+        }
     }
 
     private void Finish()
@@ -984,8 +1055,144 @@ public sealed class EventInstance : ISoundContext
         if (IsDone)
             return;
         IsDone = true;
-        for (int i = _voices.Count - 1; i >= 0; i--)
+        for (int i = _voiceCount - 1; i >= 0; i--)
             Kill(i);
         Finished?.Invoke(this);
     }
+}
+
+public struct EventInstance
+{
+    private readonly EventInstanceData _data;
+    private readonly int _generation;
+
+    public EventInstance(EventInstanceData data)
+    {
+        _data = data;
+        _generation = data != null ? data.Generation : 0;
+    }
+
+    public bool IsValid => _data != null && _data.Generation == _generation;
+    public EventInstanceData Data => IsValid ? _data : null;
+    public EventSound Sound => IsValid ? _data.Sound : null;
+    public bool IsStarted => IsValid && _data.IsStarted;
+    public bool IsDone => !IsValid || _data.IsDone;
+    public bool IsRejected => IsValid && _data.IsRejected;
+    public bool IsStopping => IsValid && _data.IsStopping;
+    public bool IsPaused => IsValid && _data.IsPaused;
+    public bool IsSustaining => IsValid && _data.IsSustaining;
+    public float Age => IsValid ? _data.Age : 0f;
+    public int VoiceCount => IsValid ? _data.VoiceCount : 0;
+    public Vector3 Position => IsValid ? _data.Position : Vector3.zero;
+    public AudioSource FirstSource => IsValid ? _data.FirstSource : null;
+    public float CurrentVolume => IsValid ? _data.CurrentVolume : 0f;
+
+    public bool Paused
+    {
+        get => IsValid && _data.Paused;
+        set { if (IsValid) _data.Paused = value; }
+    }
+
+    public float VolumeScale
+    {
+        get => IsValid ? _data.VolumeScale : 0f;
+        set { if (IsValid) _data.VolumeScale = value; }
+    }
+
+    public float PitchScale
+    {
+        get => IsValid ? _data.PitchScale : 0f;
+        set { if (IsValid) _data.PitchScale = value; }
+    }
+
+    public float Playhead(int sheet) => IsValid ? _data.Playhead(sheet) : 0f;
+    public bool IsHeld(int sheet) => IsValid && _data.IsHeld(sheet);
+
+    public void SetData<T>(T data) where T : ISoundData
+    {
+        if (IsValid) _data.SetData(data);
+    }
+
+    public void SetData(Type type, ISoundData data)
+    {
+        if (IsValid) _data.SetData(type, data);
+    }
+
+    public void ApplyMaterial(ObjectAudioMaterial material)
+    {
+        if (IsValid) _data.ApplyMaterial(material);
+    }
+
+    public bool TryGetData<T>(out T data) where T : ISoundData
+    {
+        data = default;
+        return IsValid && _data.TryGetData(out data);
+    }
+
+    public float GetParameter(string name) => IsValid ? _data.GetParameter(name) : 0f;
+
+    public void SetParameter(string name, string label)
+    {
+        if (IsValid) _data.SetParameter(name, label);
+    }
+
+    public void SetParameter(string name, float value, bool instant = false)
+    {
+        if (IsValid) _data.SetParameter(name, value, instant);
+    }
+
+    public void ForceParameter(string name, float value)
+    {
+        if (IsValid) _data.ForceParameter(name, value);
+    }
+
+    public void Seek(int sheet, float time)
+    {
+        if (IsValid) _data.Seek(sheet, time);
+    }
+
+    public void KeyOff()
+    {
+        if (IsValid) _data.KeyOff();
+    }
+
+    public EventInstance Follow(Transform target)
+    {
+        if (IsValid) _data.Follow(target);
+        return this;
+    }
+
+    public EventInstance SetPosition(Vector3 position)
+    {
+        if (IsValid) _data.SetPosition(position);
+        return this;
+    }
+
+    public EventInstance Start() => Start(AudioParams.Default);
+
+    public EventInstance Start(AudioParams p)
+    {
+        if (IsValid) _data.Start(p);
+        return this;
+    }
+
+    public void Stop(float fade = 0f)
+    {
+        if (IsValid) _data.Stop(fade);
+    }
+
+    public void StopImmediate()
+    {
+        if (IsValid) _data.StopImmediate();
+    }
+
+    public void GetVoices(List<VoiceView> into)
+    {
+        if (IsValid) _data.GetVoices(into);
+    }
+
+    public static bool operator ==(EventInstance a, EventInstance b) => a._data == b._data && a._generation == b._generation;
+    public static bool operator !=(EventInstance a, EventInstance b) => !(a == b);
+    public override bool Equals(object obj) => obj is EventInstance other && this == other;
+    public override int GetHashCode() => HashCode.Combine(_data, _generation);
 }

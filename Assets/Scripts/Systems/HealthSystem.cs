@@ -12,10 +12,13 @@ namespace Systems
     {
         private HealthComponent _healthComponent;
         
-        public void TakeHit(in HitInfo who)
+        public void TakeHit(in HitInfo info)
         {
             if(!IsActive)
                 return;
+
+            var who = info;
+            _healthComponent.BeforeTakeHit?.Invoke(ref who);
 
             var wasAlive = _healthComponent.currHealth > 0;
             _healthComponent.currHealth = Mathf.Max(_healthComponent.currHealth - who.finalDmg,0);
@@ -24,7 +27,10 @@ namespace Systems
 
             if (who.Target != null)
                 EventBus.OnDamageApplied?.Invoke(who);
-            if (wasAlive && _healthComponent.currHealth <= 0)
+            bool died = wasAlive && _healthComponent.currHealth <= 0;
+            if (wasAlive)
+                owner.PlaySound(died ? EntitySoundKeys.Death : EntitySoundKeys.Hurt);
+            if (died)
             {
                 _healthComponent.OnDie?.Invoke(owner);
                 _healthComponent.OnDieSerialized?.Invoke();
@@ -46,6 +52,8 @@ namespace Systems
         }
         public void Heal(float heal)
         {
+            if (heal > 0f && _healthComponent.currHealth < _healthComponent.maxHealth)
+                owner.PlaySound(EntitySoundKeys.Heal);
             _healthComponent.currHealth = Mathf.Min(_healthComponent.currHealth + heal, _healthComponent.maxHealth);
         }
 
@@ -62,6 +70,7 @@ namespace Systems
             _healthComponent.OnCurrHealthDataChanged = null;
             _healthComponent.OnMaxHealthDataChanged = null;
             _healthComponent.OnTakeHit = null;
+            _healthComponent.BeforeTakeHit = null;
             //_healthComponent.OnDieSerialized.RemoveAllListeners();
             //_healthComponent.OnTakeHitSer.RemoveAllListeners();
         }
@@ -97,6 +106,7 @@ namespace Systems
 
         public float finalDmg;
         public bool IsCrit;
+        public bool IsDodged;
         public bool IsFinisher;
         public bool dontPlayHitAnim;
 
@@ -150,6 +160,8 @@ namespace Systems
         public Action<float> OnMaxHealthDataChanged;
         public Action<AbstractEntity> OnDie;
         public Action<HitInfo> OnTakeHit;
+        public delegate void HitFilter(ref HitInfo hit);
+        public HitFilter BeforeTakeHit;
 
         public UnityEvent OnDieSerialized;
         public UnityEvent OnTakeHitSer;
@@ -224,7 +236,7 @@ namespace Systems
                 data = null;
                 return false;
             }
-            data = who.WeaponType.piercingDatas.FirstOrDefault(data => data.bodyType == bodyType);
+            data = who.WeaponType.GetPiercingByBody(bodyType);
             return data != null;
         }
 

@@ -25,6 +25,7 @@ public class MirrorHeldItemSystem : BaseSystem, IDisposable
     private Item _item;
     private ItemPositioningSystem _positioning;
     private Action _tick;
+    private Material _material;
     private readonly List<Node> _nodes = new();
 
     public override void Initialize(AbstractEntity owner)
@@ -109,6 +110,7 @@ public class MirrorHeldItemSystem : BaseSystem, IDisposable
         if(src == null) return;
         if(_positioning != null && _positioning.GetType() == src.GetType()) return;
         _positioning = (ItemPositioningSystem)Activator.CreateInstance(src.GetType());
+        _positioning.ReadConfigScale(_item);
     }
 
     void Tick()
@@ -147,7 +149,10 @@ public class MirrorHeldItemSystem : BaseSystem, IDisposable
             d.color = s.color;
             d.flipX = s.flipX;
             d.flipY = s.flipY;
-            d.sharedMaterial = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default"));
+            if (_material == null)
+                _material = new Material(Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default"));
+            if (d.sharedMaterial != _material)
+                d.sharedMaterial = _material;
             d.sortingLayerID = s.sortingLayerID;
             d.sortingOrder = s.sortingOrder + sortingOrderOffset;
             d.sortingLayerName = "Preview";
@@ -159,5 +164,8 @@ public class MirrorHeldItemSystem : BaseSystem, IDisposable
         if(_colorPositioning != null && _tick != null) _colorPositioning.AfterColorCalculated.Remove(_tick);
         EventBus.OnPlayerChange -= Bind;
         Unbind();
+        if (_material != null)
+            UnityEngine.Object.Destroy(_material);
+        _material = null;
     }
 }

@@ -46,7 +46,7 @@ GameObject:
   - component: {fileID: 1003435573630825341}
   - component: {fileID: 559567825267510231}
   m_Layer: 9
-  m_Name: WhiteRat
+  m_Name: RatBot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79,7 +79,7 @@ Animator:
   m_GameObject: {fileID: 2674192247212013122}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: e0299838eea94f34bbae72c8a5a357d6, type: 2}
+  m_Controller: {fileID: 9100000, guid: 1456e98a5e1941b429e774b77d926f07, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -152,7 +152,7 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0121946335, y: -0.04234904}
+  m_Offset: {x: 0, y: -0.06}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -162,7 +162,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.4878292, y: 0.3109082}
+  m_Size: {x: 0.6, y: 0.28}
   m_EdgeRadius: 0
 --- !u!114 &1003435573630825341
 MonoBehaviour:
@@ -201,6 +201,15 @@ MonoBehaviour:
             m_StringArgument: 
             m_BoolArgument: 0
           m_CallState: 2
+  soundsComponent:
+    sounds:
+      _serializedList:
+      - Key: Hurt
+        Value: {fileID: 11400000, guid: a5e432309a465b044a2271f007b70bcd, type: 2}
+      - Key: Death
+        Value: {fileID: 11400000, guid: 2cc47e6c4613ed14e9a98b0a3e7d9779, type: 2}
+      - Key: Attack
+        Value: {fileID: 11400000, guid: 797769dd3a746e14a80ffed5c9220e7d, type: 2}
   MoveComponent:
     direction: {x: 1, y: 0}
     speed: 2.6
@@ -217,7 +226,7 @@ MonoBehaviour:
     previousNormalizedTime: 0
     previousStateHash: 0
   FlipComponent:
-    direction: {x: 0, y: 0}
+    direction: 0
   transformPositioning:
     transformPos:
       _serializedList:
@@ -229,6 +238,10 @@ MonoBehaviour:
       m_Bits: 5696
     headDist: 0.1
     ratDist: 0.4
+    edgeWaitMin: 0.8
+    edgeWaitMax: 1.6
+    stunTime: 1.2
+    biteWait: 0.8
   attackComponent:
     attackLayer:
       serializedVersion: 2
@@ -250,17 +263,20 @@ MonoBehaviour:
     gravityStrength: 4
   groundingComponent:
     isGround: 0
-    groundedColliders: []
     groundLayer:
       serializedVersion: 2
       m_Bits: 4160
-    groundCheackSize: {x: 0.1, y: 0.1}
-    platformTopOffset: 0.001
-    origin: {x: 0, y: 0}
+    rayLength: 1
+    rayStartOffset: 0.05
+    groundedThreshold: 0.05
+    ungroundedThreshold: 0.12
+    ungroundGraceTime: 0.08
+    groundNormal: {x: 0, y: 1}
   particleComponent:
     groundedParticle: {fileID: 0}
     hitParticlePrefab: {fileID: 5754000692454292255, guid: 8e055a3eff0a7a343abe2c7585f6bcbc, type: 3}
-    bloodParticlePrefab: {fileID: 5489078308205183918, guid: cbc1ec5841c537141870add040ea2629, type: 3}
+    bloodParticlePrefab: {fileID: 0}
+  corpseTime: 2
 --- !u!114 &559567825267510231
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -358,9 +374,9 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 30
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1664788906, guid: 68ab365cd2c1f6c41b3af2dfe83d484f, type: 3}
+  m_Sprite: {fileID: 2108579597, guid: 2b4c8e22d7843fa489371240d2f47bf7, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}

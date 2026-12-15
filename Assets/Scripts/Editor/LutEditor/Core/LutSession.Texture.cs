@@ -133,7 +133,7 @@ namespace LutEditor
             UnusedTexture = mask.ToTexture(UnusedTexture);
         }
 
-        private bool FrameTexel(Vector2Int p, out Vector2Int texel)
+        public bool FrameTexel(Vector2Int p, out Vector2Int texel)
         {
             texel = default;
             var f = Current;

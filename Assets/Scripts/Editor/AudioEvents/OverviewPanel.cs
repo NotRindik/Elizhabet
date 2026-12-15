@@ -213,7 +213,7 @@ namespace AudioEvents
 
         private void UpdateLive()
         {
-            IReadOnlyList<EventInstance> list = Application.isPlaying && AudioManager.instance != null ? AudioManager.instance.ActiveEvents : EventPreview.Shared.Instances;
+            IReadOnlyList<EventInstanceData> list = Application.isPlaying && AudioManager.instance != null ? AudioManager.instance.ActiveEvents : EventPreview.Shared.Instances;
             int count = list?.Count ?? 0;
             if (count == _liveCount && count == 0)
                 return;
@@ -226,7 +226,7 @@ namespace AudioEvents
             }
             foreach (var inst in list.Take(30))
             {
-                var e = inst;
+                var e = new EventInstance(inst);
                 var row = new VisualElement();
                 row.AddToClassList("ae-live-row");
                 if (e == _w.Active)

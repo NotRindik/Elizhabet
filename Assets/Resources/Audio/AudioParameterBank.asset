@@ -30,5 +30,10 @@ MonoBehaviour:
     - Metal
     - ScrapMetal
     - Wooden
+    - Stone
+    - Gravel
+    - Dirt
+    - Grass
+    - Carpet
     fallbackSlot: 1
     fromMaterial: 1

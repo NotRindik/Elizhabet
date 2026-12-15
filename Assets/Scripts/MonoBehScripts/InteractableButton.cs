@@ -5,6 +5,7 @@ using UnityEngine;
 public class InteractableButton : MonoBehaviour, IInteractable
 {
     public BetterEvent onInteract;
+    public EventSound pressSound;
 
     [Header("Move settings")]
     public Transform interactionPoint;
@@ -43,7 +44,7 @@ public class InteractableButton : MonoBehaviour, IInteractable
 
     private void OnReached()
     {
-
+        if (pressSound && AudioManager.instance) AudioManager.instance.PlayEvent(pressSound, AudioParams.Default, transform.position);
         onInteract.Invoke();
 
         // вернуть управление игроку

@@ -2,19 +2,41 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
-public sealed class SoundHostCore
+public class SoundHostCore
 {
-    private readonly List<EventInstance> _instances = new();
+    private readonly List<EventInstanceData> _instances = new();
+    private readonly Stack<EventInstanceData> _pool = new();
     private readonly Dictionary<Instrument, PlaylistState> _playlists = new();
     private readonly Dictionary<EventSound, float> _lastStart = new();
     private readonly Dictionary<string, float> _globals = new();
-    private readonly Dictionary<object, (AudioMixerSnapshot snapshot, float weight)> _snapshots = new();
+    private readonly Dictionary<(object owner, int id), (AudioMixerSnapshot snapshot, float weight)> _snapshots = new();
     private readonly HashSet<AudioMixer> _touchedMixers = new();
+    private readonly Dictionary<AudioMixer, Dictionary<AudioMixerSnapshot, float>> _byMixer = new();
+    private readonly Stack<Dictionary<AudioMixerSnapshot, float>> _mapPool = new();
+    private readonly List<AudioMixerSnapshot> _snaps = new();
+    private readonly List<float> _weights = new();
+    private readonly Dictionary<int, AudioMixerSnapshot[]> _snapArrays = new();
+    private readonly Dictionary<int, float[]> _weightArrays = new();
     private bool _snapshotsDirty;
     private AudioParameterBank _bank;
     private bool _bankLoaded;
 
-    public IReadOnlyList<EventInstance> Instances => _instances;
+    public IReadOnlyList<EventInstanceData> Instances => _instances;
+
+    public EventInstanceData Rent(EventSound sound, ISoundHost host)
+    {
+        var instance = _pool.Count > 0 ? _pool.Pop() : new EventInstanceData();
+        instance.Setup(sound, host);
+        return instance;
+    }
+
+    public void Release(EventInstanceData instance)
+    {
+        if (instance == null)
+            return;
+        instance.Release();
+        _pool.Push(instance);
+    }
 
     public AudioParameterBank Bank
     {
@@ -37,13 +59,13 @@ public sealed class SoundHostCore
         return state;
     }
 
-    public void Attach(EventInstance instance)
+    public void Attach(EventInstanceData instance)
     {
         if (!_instances.Contains(instance))
             _instances.Add(instance);
     }
 
-    public bool Admit(EventInstance instance, float now, Vector3? listener)
+    public bool Admit(EventInstanceData instance, float now, Vector3? listener)
     {
         var sound = instance.Sound;
         if (sound == null)
@@ -53,7 +75,7 @@ public sealed class SoundHostCore
         if (sound.maxInstances > 0)
         {
             int count = 0;
-            EventInstance victim = null;
+            EventInstanceData victim = null;
             float best = float.NegativeInfinity;
             foreach (var other in _instances)
             {
@@ -88,7 +110,11 @@ public sealed class SoundHostCore
     {
         for (int i = _instances.Count - 1; i >= 0; i--)
             if (i < _instances.Count && !_instances[i].Tick(unscaledDt, timeScale))
+            {
+                var done = _instances[i];
                 _instances.RemoveAt(i);
+                Release(done);
+            }
         if (_snapshotsDirty)
             ApplySnapshots();
     }
@@ -96,7 +122,11 @@ public sealed class SoundHostCore
     public void StopAll()
     {
         for (int i = _instances.Count - 1; i >= 0; i--)
-            _instances[i].StopImmediate();
+        {
+            var instance = _instances[i];
+            instance.StopImmediate();
+            Release(instance);
+        }
         _instances.Clear();
         if (_snapshots.Count > 0)
         {
@@ -134,44 +164,53 @@ public sealed class SoundHostCore
         return true;
     }
 
-    public void SetSnapshot(object owner, AudioMixerSnapshot snapshot, float weight)
+    public void SetSnapshot(object owner, int id, AudioMixerSnapshot snapshot, float weight)
     {
+        var key = (owner, id);
         if (snapshot == null || weight <= 0.001f)
         {
-            if (_snapshots.Remove(owner))
+            if (_snapshots.Remove(key))
                 _snapshotsDirty = true;
             return;
         }
-        if (_snapshots.TryGetValue(owner, out var old) && old.snapshot == snapshot && Mathf.Abs(old.weight - weight) < 0.01f)
+        if (_snapshots.TryGetValue(key, out var old) && old.snapshot == snapshot && Mathf.Abs(old.weight - weight) < 0.01f)
             return;
-        _snapshots[owner] = (snapshot, weight);
+        _snapshots[key] = (snapshot, weight);
         _snapshotsDirty = true;
     }
 
     private void ApplySnapshots()
     {
         _snapshotsDirty = false;
-        var byMixer = new Dictionary<AudioMixer, Dictionary<AudioMixerSnapshot, float>>();
+        var byMixer = _byMixer;
+        foreach (var map in byMixer.Values)
+        {
+            map.Clear();
+            _mapPool.Push(map);
+        }
+        byMixer.Clear();
         foreach (var kv in _snapshots.Values)
         {
             var mixer = kv.snapshot.audioMixer;
             if (mixer == null)
                 continue;
             if (!byMixer.TryGetValue(mixer, out var map))
-                byMixer[mixer] = map = new Dictionary<AudioMixerSnapshot, float>();
+                byMixer[mixer] = map = RentMap();
             map.TryGetValue(kv.snapshot, out var w);
             map[kv.snapshot] = Mathf.Max(w, kv.weight);
         }
         foreach (var mixer in _touchedMixers)
             if (mixer != null && !byMixer.ContainsKey(mixer))
-                byMixer[mixer] = new Dictionary<AudioMixerSnapshot, float>();
+                byMixer[mixer] = RentMap();
         _touchedMixers.Clear();
         foreach (var kv in byMixer)
         {
             var mixer = kv.Key;
             var baseSnapshot = mixer.FindSnapshot("Snapshot");
-            var snaps = new List<AudioMixerSnapshot>();
-            var weights = new List<float>();
+            var snaps = _snaps;
+            var weights = _weights;
+            snaps.Clear();
+            weights.Clear();
             float sum = 0f;
             foreach (var s in kv.Value)
             {
@@ -188,9 +227,17 @@ public sealed class SoundHostCore
             }
             if (snaps.Count == 0)
                 continue;
-            mixer.TransitionToSnapshots(snaps.ToArray(), weights.ToArray(), 0f);
+            if (!_snapArrays.TryGetValue(snaps.Count, out var snapArray))
+                _snapArrays[snaps.Count] = snapArray = new AudioMixerSnapshot[snaps.Count];
+            if (!_weightArrays.TryGetValue(weights.Count, out var weightArray))
+                _weightArrays[weights.Count] = weightArray = new float[weights.Count];
+            snaps.CopyTo(snapArray);
+            weights.CopyTo(weightArray);
+            mixer.TransitionToSnapshots(snapArray, weightArray, 0f);
             if (kv.Value.Count > 0)
                 _touchedMixers.Add(mixer);
         }
     }
+
+    private Dictionary<AudioMixerSnapshot, float> RentMap() => _mapPool.Count > 0 ? _mapPool.Pop() : new Dictionary<AudioMixerSnapshot, float>();
 }

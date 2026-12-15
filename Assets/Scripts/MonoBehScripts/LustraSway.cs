@@ -22,6 +22,11 @@ public class LustraSway : MonoBehaviour
     [Header("Fall")]
     public Vector2 breakRange = new(0.35f, 0.8f);
 
+    [Header("Sound")]
+    public EventSound joltSound;
+    public EventSound fallSound;
+    private bool _silentFall;
+
     private Vector3 _basePos;
     private Quaternion _baseRot;
     private Vector3 _pivot;
@@ -44,7 +49,10 @@ public class LustraSway : MonoBehaviour
             if (breakTargets[i]) _targetPos[i] = breakTargets[i].position;
 
         if (reposition && SaveManager.Instance.GetModule<WorldScope>().HasFlag(reposition, reposition.localKey))
+        {
+            _silentFall = true;
             Fall();
+        }
     }
 
     private Vector3 Pivot()
@@ -84,6 +92,7 @@ public class LustraSway : MonoBehaviour
             _nextJolt = Time.time + Random.Range(joltInterval.x, joltInterval.y);
             float dir = Random.value < 0.5f ? -1f : 1f;
             _velocity += dir * jolt;
+            if (joltSound && AudioManager.instance) AudioManager.instance.PlayEvent(joltSound, AudioParams.Default, transform);
             foreach (var w in wires)
                 if (w && w.end) w.Kick(w.end.position, Vector2.right * (dir * wireKick), 1.2f);
         }
@@ -96,6 +105,7 @@ public class LustraSway : MonoBehaviour
     {
         if (_fallen) return;
         _fallen = true;
+        if (!_silentFall && fallSound && AudioManager.instance) AudioManager.instance.PlayEvent(fallSound, AudioParams.Default, transform);
         int hit = -1;
         for (int i = 0; i < breakTargets.Length; i++)
             if (!breakTargets[i] || !breakTargets[i].gameObject.activeInHierarchy)

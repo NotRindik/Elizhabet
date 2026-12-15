@@ -20,6 +20,10 @@ public class Bridge : BoolStateObject
 
     public BetterEvent OnStart;
     public BetterEvent OnEnd;
+    [Header("Sound")]
+    [SerializeField] private EventSound _deploySound;
+    [SerializeField] private EventSound _retractSound;
+    [SerializeField] private EventSound _endSound;
 
     private float BridgeLength =>
         Vector2.Distance(_startPoint.position, _endPoint.position);
@@ -93,11 +97,22 @@ public class Bridge : BoolStateObject
             },
             targetWidth,
             _deployDuration
-        ).SetDelay(_delay).SetEase(_deployEase).OnStart(() => OnStart.Invoke()).OnComplete(() =>
+        ).SetDelay(_delay).SetEase(_deployEase).OnStart(() =>
+        {
+            PlayAt(IsUsed ? _deploySound : _retractSound);
+            OnStart.Invoke();
+        }).OnComplete(() =>
         {
             _isAnimating = false;
+            PlayAt(_endSound);
             OnEnd.Invoke();
         });
+    }
+
+    private void PlayAt(EventSound sound)
+    {
+        if (sound && AudioManager.instance)
+            AudioManager.instance.PlayEvent(sound, AudioParams.Default, _renderer.transform);
     }
 
     private void SetWidth(float width)

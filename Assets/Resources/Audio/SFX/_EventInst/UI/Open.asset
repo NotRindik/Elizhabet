@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848b9e1389693fe479a2d259209e2d98, type: 3}
+  m_Name: Open
+  m_EditorClassIdentifier: Assembly-CSharp::EventSound
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes: []
+  parameters: []
+  sheets:
+  - name: Timeline
+    axis: 0
+    parameter: 
+    loop: 0
+    loopStart: 0
+    loopEnd: 0
+    markers: []
+    tracks:
+    - name: Audio 1
+      volume: 1
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods: []
+      instruments:
+      - rid: 47898350717763922
+  eventMods:
+  - rid: 47898350717763923
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 2
+    maxDistance: 22
+    rolloff: 1
+    spread: 0
+  volume: 0.34
+  pitch: 1
+  output: {fileID: 4078730003134690751, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
+  timeScale: 2
+  stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
+  references:
+    version: 2
+    RefIds:
+    - rid: 47898350717763922
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: 
+        start: 0
+        length: 1.6836735
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 427354e98304a174c87413844c4ae9e6, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 0
+        startIndex: 0
+    - rid: 47898350717763923
+      type: {class: RandomVolumeMod, ns: , asm: Assembly-CSharp}
+      data:
+        enabled: 1
+        range: {x: 0.9, y: 1}

@@ -16,6 +16,8 @@ public class Chest : BoolStateObject
     public BetterEvent onImmediateOpen;
 
     public bool isOpened;
+    public EventSound openSound;
+    public EventSound lootSound;
 
     private void OnValidate()
     {
@@ -40,8 +42,8 @@ public class Chest : BoolStateObject
             return;
 
         isOpened = true;
-
         animationSystem.Play("OpenChest");
+        if (openSound) AudioManager.instance.PlayEvent(openSound, AudioParams.Default, transform.position);
 
         animationSystem.onStateEnd = () =>
         {
@@ -56,6 +58,7 @@ public class Chest : BoolStateObject
                 rb.AddForce(new Vector2(randomX, force), ForceMode2D.Impulse);
             }
 
+            if (lootSound) AudioManager.instance.PlayEvent(lootSound, AudioParams.Default, spawnPos.position);
             onChestOpened.Invoke();
             Save(true);
             animationSystem.onStateEnd = null;

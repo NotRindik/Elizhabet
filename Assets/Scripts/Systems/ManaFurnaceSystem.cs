@@ -97,7 +97,13 @@ namespace Systems
                 _mana.CurrMana = Mathf.Min(_mana.MaxMana, _mana.CurrMana + total * dt);
         }
 
-        public bool TryBurn(ItemStack source) => TryMoveOne(source, _furnace.burning);
+        public bool TryBurn(ItemStack source)
+        {
+            if (!TryMoveOne(source, _furnace.burning))
+                return false;
+            owner.PlaySound(EntitySoundKeys.ManaBurn);
+            return true;
+        }
 
         public bool TryStore(ItemStack source) => TryMoveOne(source, _furnace.reserve);
 
@@ -161,6 +167,7 @@ namespace Systems
         private void BurnOut(int slot, ItemStack stack)
         {
             _furnace.burning.Set(slot, null);
+            owner.PlaySound(EntitySoundKeys.ManaBurnOut);
             _furnace.RaiseBurnedOut(stack);
             stack.RemoveLast();
         }

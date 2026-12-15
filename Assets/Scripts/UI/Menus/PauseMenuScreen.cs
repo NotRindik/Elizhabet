@@ -120,6 +120,7 @@ public class PauseMenuScreen : MonoBehaviour
         var input = InputManager.inputActions;
         bool inDialogue = DIALOGUE.DialogueSystem.instance != null && DIALOGUE.DialogueSystem.instance.isRunningConversation;
 
+        UISound.Play(show ? UISound.Open : UISound.Close);
         if (show)
         {
             _inSettings = false;

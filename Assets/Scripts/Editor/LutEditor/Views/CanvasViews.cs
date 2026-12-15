@@ -77,6 +77,17 @@ namespace LutEditor
         private void OnPressed(Vector2Int p, int button)
         {
             _session.ClearFocus();
+            if (_session.AnchorPlacing)
+            {
+                if (_session.FrameTexel(p, out var texel))
+                {
+                    if (button == 1)
+                        _session.RemoveAnchorTexel(texel);
+                    else if (button == 0)
+                        _session.AddAnchorTexel(texel);
+                }
+                return;
+            }
             if (button == 1)
             {
                 _session.PickFramePixel(p);
@@ -298,7 +309,7 @@ namespace LutEditor
 
         private void OnChanged(LutChange change)
         {
-            if ((change & (LutChange.Frames | LutChange.Selection | LutChange.Pixels | LutChange.Layers | LutChange.View)) != 0)
+            if ((change & (LutChange.Frames | LutChange.Selection | LutChange.Pixels | LutChange.Layers | LutChange.View | LutChange.Anchors)) != 0)
                 Refresh();
             if ((change & (LutChange.Focus | LutChange.Selection)) != 0)
             {
@@ -340,6 +351,7 @@ namespace LutEditor
             {
                 _title.text = "Кадр";
                 _view.SetXMarks(null);
+                _view.SetAnchors(null);
                 _view.SetImage(0, 0);
                 return;
             }
@@ -391,9 +403,34 @@ namespace LutEditor
                 problems.Add($"≠ UV {f.Mismatch}");
             if (f.MissingTexels > 0)
                 problems.Add($"пустых текселей {f.MissingTexels}");
+            var missing = RefreshAnchors(f);
+            if (missing.Count > 0)
+                problems.Add("нет якорей: " + string.Join(", ", missing));
             string dirty = f.Dirty ? " *" : "";
             string issues = problems.Count > 0 ? "   ⚠ " + string.Join(", ", problems) : "";
             _title.text = $"Кадр {_session.Selected + 1}/{_session.Frames.Count}: {f.Name}{dirty}{note}{issues}";
+        }
+
+        private List<string> RefreshAnchors(LutFrame f)
+        {
+            var missing = new List<string>();
+            if (!_session.AnchorsVisible)
+            {
+                _view.SetAnchors(null);
+                return missing;
+            }
+            var tracks = new List<PixelView.AnchorTrack>();
+            var anchors = _session.FrameAnchors(f);
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                var (key, pixels, found) = anchors[i];
+                bool selected = i == _session.AnchorGroup;
+                if (found == 0)
+                    missing.Add(key.ToString());
+                tracks.Add(new PixelView.AnchorTrack(pixels, LutSession.AnchorColor(key), selected, selected ? _session.AnchorPoint : -1));
+            }
+            _view.SetAnchors(tracks);
+            return missing;
         }
 
         private void RefreshMarks()
@@ -480,6 +517,14 @@ namespace LutEditor
 
         private void OnPressed(Vector2Int p, int button)
         {
+            if (_session.AnchorPlacing)
+            {
+                if (button == 1)
+                    _session.RemoveAnchorTexel(p);
+                else if (button == 0)
+                    _session.AddAnchorTexel(p);
+                return;
+            }
             if (_session.PaintTexture)
             {
                 if (button == 1)
@@ -564,6 +609,8 @@ namespace LutEditor
         {
             if ((change & (LutChange.Layers | LutChange.Pixels | LutChange.View | LutChange.Frames | LutChange.Tool | LutChange.Selection)) != 0)
                 Refresh();
+            if ((change & (LutChange.Anchors | LutChange.Layers | LutChange.View | LutChange.Frames)) != 0)
+                RefreshAnchors();
             if ((change & (LutChange.Tool | LutChange.Selection | LutChange.Pixels | LutChange.Frames | LutChange.View)) != 0)
                 _view.SetOutline(_session.MapEdit && _session.TextureView == TextureViewMode.Map ? _session.MapSelEdges : _session.TexelEdges);
             if ((change & LutChange.Hover) != 0)
@@ -626,6 +673,23 @@ namespace LutEditor
                     layers++;
             _baseTitle = $"Текстура {c.Width}×{c.Height}, слоёв {layers}, рисую в: {_session.LayerName(_session.ActiveLayer)}{ClothNote()}";
             RefreshTitle();
+        }
+
+        private void RefreshAnchors()
+        {
+            if (!_session.AnchorsVisible)
+            {
+                _view.SetAnchors(null);
+                return;
+            }
+            var tracks = new List<PixelView.AnchorTrack>();
+            var groups = _session.Anchors.groups;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                bool selected = i == _session.AnchorGroup;
+                tracks.Add(new PixelView.AnchorTrack(new List<Vector2Int>(groups[i].points), LutSession.AnchorColor(groups[i].key), selected, selected ? _session.AnchorPoint : -1));
+            }
+            _view.SetAnchors(tracks);
         }
 
         private void RefreshTitle()

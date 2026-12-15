@@ -73,6 +73,7 @@ public class WorldChoiceView : IChoiceView
 
         var onSelected = _onSelected;
         int selected = _selected;
+        if (_list) _list.PlayConfirm();
         Close();
         onSelected(selected);
     }

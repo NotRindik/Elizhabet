@@ -200,12 +200,20 @@ public class TextArchitect
 
     private IEnumerator Build_TypeWriter()
     {
+        WaitForSeconds wait = null;
+        float waitTime = -1f;
         while (tmpro.maxVisibleCharacters < tmpro.textInfo.characterCount)
         {
             tmpro.maxVisibleCharacters += hurryUp ? charactersPerCycle * 5 : charactersPerCycle;
             if(characterVoice)
                 AudioManager.instance.PlayEvent(characterVoice);
-            yield return new WaitForSeconds(0.015f / speed);
+            float time = 0.015f / speed;
+            if (wait == null || time != waitTime)
+            {
+                waitTime = time;
+                wait = new WaitForSeconds(time);
+            }
+            yield return wait;
         }
     }
     private IEnumerator Build_Fade()

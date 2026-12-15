@@ -19,12 +19,12 @@ namespace States
             _dashComponent = _playerController.GetControllerComponent<DashComponent>();
             FrictionSystem.IsActive = false;
             _playerController.GetControllerSystem<SlideSystem>().Update();
-            if (slideSound == null || slideSound.IsDone)
-                slideSound = AudioManager.instance.PlayEvent($"{FileManager.Events}Player/Slide");
+            if (slideSound.IsDone)
+                slideSound = _playerController.PlaySound(EntitySoundKeys.Slide);
         }
         public void Update()
         {
-            if (slideSound != null)
+            if (slideSound.IsValid)
             {
                 float velocityX = Mathf.Abs(_playerController.baseFields.rb.linearVelocity.x);
                 slideSound.SetParameter("speed", Mathf.Clamp01(velocityX), true);
@@ -32,10 +32,10 @@ namespace States
         }
         public void Exit()
         {
-            if (slideSound != null)
+            if (slideSound.IsValid)
             {
                 slideSound.StopImmediate();
-                slideSound = null;
+                slideSound = default;
             }
             
             FrictionSystem.IsActive = true;

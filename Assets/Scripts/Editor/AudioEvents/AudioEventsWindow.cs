@@ -32,7 +32,7 @@ namespace AudioEvents
         public List<VoiceView> Voices { get; } = new();
 
         public EventSheet Sheet => Sound != null && Sound.IsModern && SheetIndex >= 0 && SheetIndex < Sound.sheets.Count ? Sound.sheets[SheetIndex] : null;
-        public EventInstance Active => _attached != null && !_attached.IsDone ? _attached : _preview;
+        public EventInstance Active => _attached.IsValid && !_attached.IsDone ? _attached : _preview;
 
         private readonly Dictionary<string, float> _previewValues = new();
         private EventInstance _preview;
@@ -128,7 +128,7 @@ namespace AudioEvents
             _loop = UI.Btn("⟳", ToggleLoop, "ae-tbtn", "ae-tbtn-small");
             _loop.tooltip = "Loop Region на листе";
             transport.Add(_loop);
-            _keyOff = UI.Btn("Key Off", () => Active?.KeyOff(), "ae-tbtn", "ae-keyoff");
+            _keyOff = UI.Btn("Key Off", () => Active.KeyOff(), "ae-tbtn", "ae-keyoff");
             _keyOff.tooltip = "Отпустить Sustain Point";
             transport.Add(_keyOff);
             var spacer = new VisualElement();
@@ -261,13 +261,13 @@ namespace AudioEvents
             switch (e.keyCode)
             {
                 case KeyCode.Space:
-                    if (Active != null && !Active.IsDone)
+                    if (Active.IsValid && !Active.IsDone)
                         StopPreview(false);
                     else
                         Play();
                     break;
                 case KeyCode.Escape:
-                    if (Active != null)
+                    if (Active.IsValid)
                         StopPreview(true);
                     else
                         Select(-1, null);
@@ -284,7 +284,7 @@ namespace AudioEvents
                     Fit();
                     break;
                 case KeyCode.K when !ctrl:
-                    Active?.KeyOff();
+                    Active.KeyOff();
                     break;
                 case KeyCode.Home:
                     Scrub(AxisMin);
@@ -357,8 +357,8 @@ namespace AudioEvents
             if (sound == Sound && sound != null)
                 return;
             StopPreview(true);
-            if (_attached != null && _attached.Sound != sound)
-                _attached = null;
+            if (_attached.IsValid && _attached.Sound != sound)
+                _attached = default;
             Sound = sound;
             if (sound != null && AudioParameterSync.Sync(sound, AssetDatabase.LoadAssetAtPath<AudioParameterBank>(EventSoundMigration.BankPath)))
                 EditorUtility.SetDirty(sound);
@@ -436,16 +436,16 @@ namespace AudioEvents
 
         private void Tick()
         {
-            if (_preview != null && _preview.IsDone)
-                _preview = null;
-            if (_attached != null && _attached.IsDone)
-                _attached = null;
+            if (_preview.IsValid && _preview.IsDone)
+                _preview = default;
+            if (_attached.IsValid && _attached.IsDone)
+                _attached = default;
             Voices.Clear();
-            Active?.GetVoices(Voices);
+            Active.GetVoices(Voices);
             UpdateMeters();
             UpdateTransport();
             _overview?.Tick();
-            if (Active != null || Voices.Count > 0)
+            if (Active.IsValid || Voices.Count > 0)
                 RepaintSheet();
         }
 
@@ -475,7 +475,7 @@ namespace AudioEvents
             bool playing = a != null && !a.IsDone;
             _play.EnableInClassList("ae-tbtn-on", playing && !a.Paused);
             _pause.EnableInClassList("ae-tbtn-on", playing && a.Paused);
-            _state.text = !playing ? "STOPPED" : a.Paused ? "PAUSED" : a.IsSustaining ? "SUSTAINING" : a.IsStopping ? "STOPPING" : _attached != null ? "LIVE" : "PLAYING";
+            _state.text = !playing ? "STOPPED" : a.Paused ? "PAUSED" : a.IsSustaining ? "SUSTAINING" : a.IsStopping ? "STOPPING" : _attached.IsValid ? "LIVE" : "PLAYING";
             var sheet = Sheet;
             if (sheet == null)
                 _time.text = "—";
@@ -570,7 +570,7 @@ namespace AudioEvents
         {
             if (p == null)
                 return 0f;
-            if (Active != null)
+            if (Active.IsValid)
                 return Active.GetParameter(p.name);
             return _previewValues.TryGetValue(p.name, out var v) ? v : p.Default;
         }
@@ -583,7 +583,7 @@ namespace AudioEvents
             if (sheet.axis == SheetAxis.Timeline)
             {
                 _scrub = Mathf.Max(0f, axis);
-                _preview?.Seek(SheetIndex, _scrub);
+                _preview.Seek(SheetIndex, _scrub);
             }
             else
                 SetPreviewParameter(Sound.FindParameter(sheet.parameter), axis);
@@ -598,7 +598,7 @@ namespace AudioEvents
             _previewValues[p.name] = value;
             if (p.scope == ParameterScope.Global)
                 SetGlobal(p.name, value);
-            else if (_preview != null)
+            else if (_preview.IsValid)
                 _preview.ForceParameter(p.name, value);
             _overview?.Tick();
             RepaintSheet();
@@ -622,8 +622,8 @@ namespace AudioEvents
         {
             if (Sound == null || !Sound.IsModern)
                 return;
-            _attached = null;
-            if (_preview != null && !_preview.IsDone && _preview.Paused)
+            _attached = default;
+            if (_preview.IsValid && !_preview.IsDone && _preview.Paused)
             {
                 _preview.Paused = false;
                 return;
@@ -642,7 +642,7 @@ namespace AudioEvents
 
         public void TogglePlay()
         {
-            if (Active != null && !Active.IsDone)
+            if (Active.IsValid && !Active.IsDone)
                 StopPreview(false);
             else
                 Play();
@@ -650,13 +650,13 @@ namespace AudioEvents
 
         private void TogglePause()
         {
-            if (_preview != null && !_preview.IsDone)
+            if (_preview.IsValid && !_preview.IsDone)
                 _preview.Paused = !_preview.Paused;
         }
 
         private void StopButton()
         {
-            if (Active != null && !Active.IsDone && !Active.IsStopping)
+            if (Active.IsValid && !Active.IsDone && !Active.IsStopping)
                 StopPreview(false);
             else
             {
@@ -668,17 +668,17 @@ namespace AudioEvents
 
         public void StopPreview(bool immediate)
         {
-            if (_attached != null)
+            if (_attached.IsValid)
             {
-                _attached = null;
+                _attached = default;
                 return;
             }
-            if (_preview == null)
+            if (!_preview.IsValid)
                 return;
             if (immediate)
             {
                 _preview.StopImmediate();
-                _preview = null;
+                _preview = default;
             }
             else
                 _preview.Stop();
@@ -686,7 +686,7 @@ namespace AudioEvents
 
         public void Attach(EventInstance instance)
         {
-            if (instance == null || instance.IsDone)
+            if (!instance.IsValid || instance.IsDone)
                 return;
             if (instance.Sound != Sound)
                 SetSound(instance.Sound);

@@ -15,6 +15,7 @@ public class NotflicationManager : MonoBehaviour, INotflication
     public TextMeshProUGUI tmpText;
     public RectTransform rectTransform;
     public Coroutine activeNt;
+    public EventSound sendSound;
     private void Awake()
     {
         if(Instance == null)
@@ -31,6 +32,7 @@ public class NotflicationManager : MonoBehaviour, INotflication
 
     public void Send(string text)
     {
+        UISound.Play(sendSound);
         if(activeNt != null)
             StopCoroutine(activeNt);
         activeNt = StartCoroutine(SendNotification(text));

@@ -20004,6 +20004,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   components:
   - rid: 3099290393476857960
+  - rid: 3092115507863692160
   systems:
   - rid: 3099290393476857961
   setPos: {fileID: 8646245132912622206}
@@ -20167,6 +20168,17 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 3092115507863692160
+      type: {class: EntitySoundsComponent, ns: , asm: Assembly-CSharp}
+      data:
+        sounds:
+          _serializedList:
+          - Key: Open
+            Value: {fileID: 11400000, guid: ddf7eea802d12a64f8076ee4a80d8699, type: 2}
+          - Key: Close
+            Value: {fileID: 11400000, guid: c1aecf53a1be4f343bb557be3dbc5d17, type: 2}
+          - Key: Save
+            Value: {fileID: 11400000, guid: 404ffcc9136441647a574e5250ad5541, type: 2}
 --- !u!61 &1352712662358055455
 BoxCollider2D:
   m_ObjectHideFlags: 0

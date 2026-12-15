@@ -118,8 +118,12 @@ public class ArenaManager : SerializedMonoBehaviour
         aliveEntities.Add(entity);
         entity.GetControllerComponent<HealthComponent>().OnDie += OnEntityDeath;
 
-        entity.GetControllerSystem<VisionMemorySystem>().IsActive = false;
-        entity.GetControllerComponent<VisionComponent>().currentTarget = ContextManager.Instance.player.transform;
+        var memory = entity.GetControllerSystem<VisionMemorySystem>();
+        if (memory != null)
+            memory.IsActive = false;
+        var vision = entity.GetControllerComponent<VisionComponent>();
+        if (vision != null)
+            vision.currentTarget = ContextManager.Instance.player.transform;
     }
 
     void OnEntityDeath(AbstractEntity entity)

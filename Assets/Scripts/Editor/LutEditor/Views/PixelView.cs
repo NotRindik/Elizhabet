@@ -22,6 +22,7 @@ namespace LutEditor
         private readonly List<Layer> _layers = new();
         private readonly List<(Vector2Int pixel, Color color)> _marks = new();
         private readonly List<(Vector2Int pixel, Color color)> _xMarks = new();
+        private readonly List<AnchorTrack> _anchors = new();
         private readonly List<(Vector2Int a, Vector2Int b)> _outline = new();
         private readonly List<Vector2Int> _path = new();
         private readonly List<(Vector2Int a, Vector2Int b)> _hint = new();
@@ -146,6 +147,135 @@ namespace LutEditor
                 foreach (var p in pixels)
                     _marks.Add((p, color));
             _overlay.MarkDirtyRepaint();
+        }
+
+        public readonly struct AnchorTrack
+        {
+            public readonly List<Vector2Int> Pixels;
+            public readonly Color Color;
+            public readonly bool Selected;
+            public readonly int Highlight;
+
+            public AnchorTrack(List<Vector2Int> pixels, Color color, bool selected, int highlight)
+            {
+                Pixels = pixels;
+                Color = color;
+                Selected = selected;
+                Highlight = highlight;
+            }
+        }
+
+        public void SetAnchors(IEnumerable<AnchorTrack> tracks)
+        {
+            _anchors.Clear();
+            if (tracks != null)
+                _anchors.AddRange(tracks);
+            _overlay.MarkDirtyRepaint();
+        }
+
+        private void DrawAnchors(Painter2D p)
+        {
+            foreach (var track in _anchors)
+            {
+                if (!track.Selected)
+                    DrawTrack(p, track);
+            }
+            foreach (var track in _anchors)
+            {
+                if (track.Selected)
+                    DrawTrack(p, track);
+            }
+        }
+
+        private void DrawTrack(Painter2D p, AnchorTrack track)
+        {
+            var color = track.Selected ? track.Color : new Color(track.Color.r, track.Color.g, track.Color.b, 0.55f);
+            float width = track.Selected ? Mathf.Clamp(_zoom * 0.2f, 1.5f, 3f) : Mathf.Clamp(_zoom * 0.1f, 1f, 2f);
+
+            p.strokeColor = color;
+            p.lineWidth = width;
+            p.BeginPath();
+            bool open = false;
+            foreach (var px in track.Pixels)
+            {
+                if (px.x < 0)
+                    continue;
+                var c = PixelRect(px.x, px.y).center;
+                if (!open)
+                    p.MoveTo(c);
+                else
+                    p.LineTo(c);
+                open = true;
+            }
+            if (open)
+                p.Stroke();
+
+            bool first = true;
+            for (int i = 0; i < track.Pixels.Count; i++)
+            {
+                var px = track.Pixels[i];
+                if (px.x < 0)
+                    continue;
+                var r = PixelRect(px.x, px.y);
+                if (first)
+                {
+                    float inset = r.width * 0.25f;
+                    FillRect(p, new Rect(r.x + inset, r.y + inset, r.width - inset * 2f, r.height - inset * 2f), color);
+                    first = false;
+                }
+                StrokeRect(p, r, color, width);
+                if (track.Selected || _zoom >= 16f)
+                    DrawNumber(p, r, i + 1, track.Selected ? Color.white : color);
+                if (track.Selected && i == track.Highlight)
+                {
+                    float grow = Mathf.Max(2f, _zoom * 0.25f);
+                    StrokeRect(p, new Rect(r.x - grow, r.y - grow, r.width + grow * 2f, r.height + grow * 2f), Color.white, 2f);
+                }
+            }
+        }
+
+        private static readonly int[] Segments = { 0b1111110, 0b0110000, 0b1101101, 0b1111001, 0b0110011, 0b1011011, 0b1011111, 0b1110000, 0b1111111, 0b1111011 };
+
+        private void DrawNumber(Painter2D p, Rect cell, int number, Color color)
+        {
+            var text = number.ToString();
+            float h = Mathf.Clamp(_zoom * 0.7f, 7f, 14f);
+            float w = h * 0.5f;
+            float gap = h * 0.25f;
+            var origin = new Vector2(cell.xMax + 1f, cell.yMin - h * 0.6f);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                p.strokeColor = pass == 0 ? new Color(0f, 0f, 0f, 0.85f) : color;
+                p.lineWidth = pass == 0 ? 3.5f : 1.5f;
+                p.lineCap = LineCap.Round;
+                p.BeginPath();
+                for (int d = 0; d < text.Length; d++)
+                {
+                    var o = origin + new Vector2(d * (w + gap), 0f);
+                    int mask = Segments[text[d] - '0'];
+                    var tl = o;
+                    var tr = o + new Vector2(w, 0f);
+                    var ml = o + new Vector2(0f, h * 0.5f);
+                    var mr = o + new Vector2(w, h * 0.5f);
+                    var bl = o + new Vector2(0f, h);
+                    var br = o + new Vector2(w, h);
+                    if ((mask & 0b1000000) != 0) Seg(p, tl, tr);
+                    if ((mask & 0b0100000) != 0) Seg(p, tr, mr);
+                    if ((mask & 0b0010000) != 0) Seg(p, mr, br);
+                    if ((mask & 0b0001000) != 0) Seg(p, bl, br);
+                    if ((mask & 0b0000100) != 0) Seg(p, ml, bl);
+                    if ((mask & 0b0000010) != 0) Seg(p, tl, ml);
+                    if ((mask & 0b0000001) != 0) Seg(p, ml, mr);
+                }
+                p.Stroke();
+            }
+            p.lineCap = LineCap.Butt;
+        }
+
+        private static void Seg(Painter2D p, Vector2 a, Vector2 b)
+        {
+            p.MoveTo(a);
+            p.LineTo(b);
         }
 
         public void SetXMarks(IEnumerable<(Vector2Int pixel, Color color)> marks)
@@ -501,6 +631,8 @@ namespace LutEditor
 
             foreach (var (pixel, color) in _marks)
                 StrokeRect(p, PixelRect(pixel.x, pixel.y), color, Mathf.Clamp(_zoom * 0.15f, 1f, 2f));
+
+            DrawAnchors(p);
 
             if (_ghost != null)
             {

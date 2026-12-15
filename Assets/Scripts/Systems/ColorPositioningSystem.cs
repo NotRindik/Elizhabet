@@ -32,6 +32,8 @@ namespace Systems
         {
             base.Initialize(owner);
             colorComponent = owner.GetControllerComponent<ColorPositioningComponent>();
+            if (colorComponent != null && colorComponent.anchors)
+                colorComponent.anchors.ApplyTo(colorComponent);
             owner.OnLateUpdate += Update;
         }
 
@@ -260,6 +262,7 @@ namespace Systems
     public class ColorPositioningComponent : IComponent
     {
         public SpriteRenderer spriteRenderer;
+        public ColorAnchors anchors;
         [SerializedDictionary] public SerializedDictionary<ColorPosNameConst, ColorPointGroup> pointsGroup = new SerializedDictionary<ColorPosNameConst, ColorPointGroup>();
         public PriorityAction AfterColorCalculated = new();
         

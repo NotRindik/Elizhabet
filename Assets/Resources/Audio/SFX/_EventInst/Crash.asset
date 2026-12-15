@@ -39,6 +39,11 @@ MonoBehaviour:
     - Metal
     - ScrapMetal
     - Wooden
+    - Stone
+    - Gravel
+    - Dirt
+    - Grass
+    - Carpet
     fallbackSlot: 1
     fromMaterial: 1
   sheets:
@@ -62,8 +67,14 @@ MonoBehaviour:
       - rid: 47898339914809727
       - rid: 47898339914809728
       - rid: 47898339914809729
+      - rid: 47898350717763977
       - rid: 47898339914809730
       - rid: 47898339914809731
+      - rid: 47898350717763893
+      - rid: 47898350717763894
+      - rid: 47898350717763895
+      - rid: 47898350717763896
+      - rid: 47898350717763897
   eventMods: []
   spatial:
     mode: 0
@@ -74,7 +85,7 @@ MonoBehaviour:
     spread: 0
   volume: 1
   pitch: 1
-  output: {fileID: 0}
+  output: {fileID: 3255504090749858471, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
   timeScale: 0
   stopManually: 0
   maxInstances: 0
@@ -110,7 +121,6 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
         interaction: 
         mode: 0
         avoidRepeat: 0
@@ -135,7 +145,6 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
         interaction: 
         mode: 0
         avoidRepeat: 0
@@ -148,7 +157,7 @@ MonoBehaviour:
         length: 1
         fadeIn: 0
         fadeOut: 0
-        volume: 1
+        volume: 0.3473049
         pitch: 1
         chance: 1
         loop: 0
@@ -160,7 +169,6 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
         interaction: 
         mode: 0
         avoidRepeat: 0
@@ -181,11 +189,18 @@ MonoBehaviour:
         mods: []
         source: 0
         playlist:
-        - clip: {fileID: 8300000, guid: 1a5f1803755dbbf45af56a84a49cd1e6, type: 3}
+        - clip: {fileID: 8300000, guid: bbfddc208d36ec948bb6926b0e88ad9d, type: 3}
           weight: 1
           volume: 1
-          pitch: 1
-        clips: []
+          pitch: 0.8
+        - clip: {fileID: 8300000, guid: f5b39fa7b7bd0374c9d114250aaf5735, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 0.8
+        - clip: {fileID: 8300000, guid: f56d577528fa2064b97e079f6b932c64, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 0.8
         interaction: 
         mode: 0
         avoidRepeat: 0
@@ -198,7 +213,7 @@ MonoBehaviour:
         length: 1
         fadeIn: 0
         fadeOut: 0
-        volume: 1
+        volume: 0.0994552
         pitch: 1
         chance: 1
         loop: 0
@@ -210,7 +225,6 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
         interaction: 
         mode: 0
         avoidRepeat: 0
@@ -223,7 +237,7 @@ MonoBehaviour:
         length: 1
         fadeIn: 0
         fadeOut: 0
-        volume: 1
+        volume: 0.4394319
         pitch: 1
         chance: 1
         loop: 0
@@ -235,7 +249,226 @@ MonoBehaviour:
           weight: 1
           volume: 1
           pitch: 1
-        clips: []
+        interaction: 
+        mode: 0
+        avoidRepeat: 0
+        startIndex: 0
+    - rid: 47898350717763893
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Stone
+        start: 6
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 0.85
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 5ff98ed8520be6547aa218b49a55570e, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: d08f2a5c128e65e4ca308fd531affda6, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 2c79d29a44b44b247b6a7232280123ce, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 0e2941d91e2768840800d0c5bfcdca4e, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898350717763894
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Gravel
+        start: 7
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 0.85
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 7a24802444f358647bc0c661d4d113e3, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: a632b1e0116c2cf4c903dd74977a8e49, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 0da1883d9e51665488b10408f2e1ff12, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: f7e304593f949914d95d09a5c61e5819, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: b736f95fc6fdab945a0a5bf44ae4b2f0, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898350717763895
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Dirt
+        start: 8
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1
+        pitch: 0.85
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 69971129dd8f8a64ab98d47436d74405, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 882dcd5f5c08ad247a9abc511bc626ed, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: a1f2a2278cad66c46928a4bf6758b384, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 5a1fe7861d9ae6640a14a9b2690a232a, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 1b3b2a63066e8ca49a0f5d88a1b849d5, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898350717763896
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Grass
+        start: 9
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 0.7816289
+        pitch: 0.85
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 63276c7b066329c4fb11828efd8fc89b, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 9166ec4fc08f2ad48a5dbd04b46a2aa8, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: a448bd9fe1b503845b8bfdd192039f11, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 7c4db2784cca1e745b3e6d2dd21d6a67, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 8c854e4d61f76d54bbd05cdd677c5c66, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 095204438254d9041b7190ec8e31bdf6, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898350717763897
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Carpet
+        start: 10
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 0.3121887
+        pitch: 0.85
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 3c68c4ebfd251864a897c557450dd49c, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: e1ca4daab4715ec44a1ce1cc8e85c5c9, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 7129c8f8ec28580438dc2354b952794d, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        - clip: {fileID: 8300000, guid: 76fe04d9e1fd9c34ba8bd6a872371f54, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 1
+        interaction: 
+        mode: 0
+        avoidRepeat: 1
+        startIndex: 0
+    - rid: 47898350717763977
+      type: {class: MultiInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: Metal Thud
+        start: 3
+        length: 1
+        fadeIn: 0
+        fadeOut: 0
+        volume: 0.09
+        pitch: 1
+        chance: 1
+        loop: 0
+        playToEnd: 1
+        mods: []
+        source: 0
+        playlist:
+        - clip: {fileID: 8300000, guid: 22d2bb7239bb89f49bde692ce546d733, type: 3}
+          weight: 1
+          volume: 1
+          pitch: 0.9
         interaction: 
         mode: 0
         avoidRepeat: 0

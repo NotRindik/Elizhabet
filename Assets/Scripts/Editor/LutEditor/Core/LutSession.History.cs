@@ -10,6 +10,7 @@ namespace LutEditor
             public LutFrame Frame;
             public LutLayer Layer;
             public bool MapImage;
+            public string Anchors;
             public Color32[] Pixels;
         }
 
@@ -85,7 +86,11 @@ namespace LutEditor
             bool any = false;
             foreach (var item in e.Items)
             {
-                if (item.MapImage)
+                if (item.Anchors != null)
+                {
+                    any |= RestoreAnchorsSnapshot(item.Anchors, reverse);
+                }
+                else if (item.MapImage)
                 {
                     if (Map == null || Map.Pixels.Length != item.Pixels.Length)
                         continue;
@@ -147,7 +152,7 @@ namespace LutEditor
                     if (index >= 0 && index != Selected)
                         Selected = index;
                 }
-                Raise(LutChange.Pixels | LutChange.Selection | LutChange.Layers);
+                Raise(LutChange.Pixels | LutChange.Selection | LutChange.Layers | LutChange.Anchors);
                 return true;
             }
             return false;

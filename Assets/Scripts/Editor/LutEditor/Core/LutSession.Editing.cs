@@ -471,6 +471,7 @@ namespace LutEditor
         public int Save(out string message)
         {
             message = "";
+            SaveAnchors();
             CommitPaste();
             var dirty = Frames.Where(f => f.Dirty).ToList();
             if (dirty.Count == 0 && !AnyLayerDirty && !MapDirty)

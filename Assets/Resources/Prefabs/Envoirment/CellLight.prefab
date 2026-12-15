@@ -183,6 +183,7 @@ MonoBehaviour:
   speed: 3
   upward: 1.5
   spin: 300
+  breakSound: {fileID: 11400000, guid: 44468bc1881cfee4ba814e32abeb9198, type: 2}
 --- !u!1 &1395236041721762306
 GameObject:
   m_ObjectHideFlags: 0

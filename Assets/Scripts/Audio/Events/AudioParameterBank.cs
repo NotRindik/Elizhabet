@@ -27,7 +27,7 @@ public class AudioParameterBank : ScriptableObject
 }
 
 [AttributeUsage(AttributeTargets.Field)]
-public sealed class AudioParameterAttribute : PropertyAttribute
+public class AudioParameterAttribute : PropertyAttribute
 {
     public readonly bool globalOnly;
 
@@ -38,7 +38,7 @@ public sealed class AudioParameterAttribute : PropertyAttribute
 }
 
 [AttributeUsage(AttributeTargets.Field)]
-public sealed class AudioLabelAttribute : PropertyAttribute
+public class AudioLabelAttribute : PropertyAttribute
 {
     public readonly string parameter;
 

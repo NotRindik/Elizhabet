@@ -5201,6 +5201,8 @@ MonoBehaviour:
   closeButton: {fileID: 1445738259}
   duration: 0.5
   offsetX: 1200
+  showSound: {fileID: 11400000, guid: cd768693f4f99c94eacf44a01674cdc6, type: 2}
+  hideSound: {fileID: 11400000, guid: e657d402bacc83c479eb8c7697be1d91, type: 2}
 --- !u!114 &376524666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5504,6 +5506,7 @@ MonoBehaviour:
   animator: {fileID: 411547663}
   tmpText: {fileID: 1199979350}
   rectTransform: {fileID: 872718473}
+  sendSound: {fileID: 11400000, guid: b7a7948b61c246e498a11488dba5a0be, type: 2}
 --- !u!95 &411547663
 Animator:
   serializedVersion: 7
@@ -6981,6 +6984,9 @@ MonoBehaviour:
     events: []
     previousNormalizedTime: 0
     previousStateHash: 0
+  openSound: {fileID: 11400000, guid: af2995cb7bcfc6949bcf466ad7b3409c, type: 2}
+  closeSound: {fileID: 11400000, guid: 9ff429f91515ae44cb8dc6f891d86299, type: 2}
+  pageSound: {fileID: 11400000, guid: c0c9f0536fc51c84aa6ab85dd8a0d379, type: 2}
 --- !u!114 &528996727
 MonoBehaviour:
   m_ObjectHideFlags: 0

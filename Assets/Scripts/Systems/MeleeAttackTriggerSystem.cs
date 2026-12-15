@@ -48,9 +48,19 @@ namespace Systems
 
         bool IsAttacking() => !isAttacking;
 
+        private void PlaySwing()
+        {
+            string key = MeleeComponent.isFinisherSwing && owner.GetControllerComponent<EntitySoundsComponent>()?.Has(EntitySoundKeys.SwingFinisher) == true
+                ? EntitySoundKeys.SwingFinisher
+                : EntitySoundKeys.Swing;
+            if (!owner.PlaySound(key).IsValid)
+                itemComponent._currentOwner?.PlaySound(EntitySoundKeys.Swing);
+        }
+
         private void WindowBegin()
         {
             WeaponSystem.BeginDamage();
+            PlaySwing();
             var fx = ContextManager.Instance ? ContextManager.Instance.FxForces : null;
             if (fx)
             {
@@ -63,7 +73,10 @@ namespace Systems
         private void BeginDamageUnlessWindow()
         {
             if (!animSystem.HasDamageWindow)
+            {
                 WeaponSystem.BeginDamage();
+                PlaySwing();
+            }
         }
 
         private void OnAttackTriggered(InputContext ctx)
@@ -89,8 +102,10 @@ namespace Systems
 
             if (LungeAttackSystem != null && !attackComponent.IsPogo)
             {
-                if (!LungeAttackSystem.TryLungeAttack(target => 
+                if (!LungeAttackSystem.TryLungeAttack(target =>
                     {
+                        if (itemComponent.currentOwner == null)
+                            return;
                         flipSystem.SetFacing(target.x > itemComponent.currentOwner.transform.position.x ? 1 : -1);
                         flipSystem.IsActive = false;
                             
@@ -336,7 +351,7 @@ namespace Systems
             {
                 _player = playerOwner;
                 _hands = playerOwner.GetControllerComponent<HandRotatorsComponent>();
-                _restRotation = _hands.right.localRotation;
+                _restRotation = _hands.RightRest;
 
                 _pointPos = _item.inputComponent.input.GetState().Point.ReadValue<Vector2>();
                 _pointHandler = c => _pointPos = c.ReadValue<Vector2>();
@@ -388,6 +403,8 @@ namespace Systems
 
             public void OnRefClean()
             {
+                if (_isAiming)
+                    StopAim();
                 if (_pointHandler != null)
                     _item.inputComponent.input.GetState().Point.performed -= _pointHandler;
             }

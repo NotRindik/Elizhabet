@@ -71,6 +71,7 @@ namespace Systems
             OffPhysics();
             SetDataBeforeStuck();
             StickToWall();
+            owner.PlaySound(EntitySoundKeys.LedgeGrab);
             yield return WaitUntilClimbPossible();
 
             yield return ClimbProcess();
@@ -138,6 +139,7 @@ namespace Systems
 
             float offset = 0.8f;
             transform.position = new Vector2(hitPoint.x, hitPoint.y + offset);
+            owner.PlaySound(EntitySoundKeys.LedgeClimb);
             StopCoroutineSafely();
         }
 
@@ -251,10 +253,17 @@ namespace Systems
 
         public void StickToWall()
         {
-            var nearestHit = _hitsCache
-                .Where(hit => hit.collider != null)
-                .OrderBy(hit => hit.distance)
-                .First();
+            RaycastHit2D nearestHit = default;
+            bool found = false;
+            foreach (var hit in _hitsCache)
+            {
+                if (hit.collider == null || found && hit.distance >= nearestHit.distance)
+                    continue;
+                nearestHit = hit;
+                found = true;
+            }
+            if (!found)
+                return;
 
             mono.transform.position =  new Vector2(nearestHit.point.x + -mono.transform.FacingSign() * 0.2f, transform.position.y);
         }
@@ -397,6 +406,7 @@ namespace Systems
         private GroundingComponent _groundingComponent;
         private StickyHandsComponent _stickyHandsComponent;
         private ColorPositioningComponent _colorPositioning;
+        private readonly Collider2D[] _hits = new Collider2D[16];
 
         public override void Initialize(AbstractEntity owner)
         {
@@ -411,7 +421,20 @@ namespace Systems
             StickyHands();
         }
 
-        void RotateHandPivot(Transform handPivot, Vector2 dir, Vector2 lookDir)
+        private static void ResetHand(Transform handPivot)
+        {
+            handPivot.DOKill();
+            handPivot.rotation = Quaternion.identity;
+        }
+
+        private static void SmoothHand(Transform handPivot, float targetAngle)
+        {
+            handPivot.DOKill();
+            float k = Mathf.Sin(Mathf.Clamp01(Time.deltaTime / 0.2f) * Mathf.PI * 0.5f);
+            handPivot.rotation = Quaternion.Euler(0f, 0f, Mathf.LerpAngle(handPivot.eulerAngles.z, targetAngle, k));
+        }
+
+        float RotateHandPivot(Transform handPivot, Vector2 dir, Vector2 lookDir)
         {
             // целевой угол (сдвинутый, т.к. 0° = вниз)
             float targetAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f;
@@ -436,14 +459,10 @@ namespace Systems
                 delta = Mathf.Clamp(delta, -maxFrontAngle, maxFrontAngle);
             }
 
-            float finalAngle = currentAngle + delta;
-
-            handPivot.DOKill();
-            handPivot.DORotate(new Vector3(0, 0, finalAngle), 0.2f)
-                     .SetEase(Ease.OutSine);
+            return currentAngle + delta;
         }
 
-        private bool AdjustHand(Transform handPivot, Vector2 handPos, float reachRadius, Vector2 lookDir)
+        private bool AdjustHand(Transform handPivot, Vector2 handPos, float reachRadius, Vector2 lookDir, ref float targetAngle)
         {
             Collider2D wall = Physics2D.OverlapCircle(handPos, reachRadius, _stickyHandsComponent.stickyWallLayer);
 
@@ -461,11 +480,7 @@ namespace Systems
                         ? tangentA
                         : tangentB;
 
-                    float angle = Mathf.Atan2(chosenTangent.y, chosenTangent.x) * Mathf.Rad2Deg;
-
-                    handPivot.DOKill();
-                    handPivot.DORotate(new Vector3(0, 0, angle), 0.2f)
-                             .SetEase(Ease.OutSine);
+                    targetAngle = Mathf.Atan2(chosenTangent.y, chosenTangent.x) * Mathf.Rad2Deg;
                 }
                 return true;
             }
@@ -508,21 +523,20 @@ namespace Systems
             if (hitUp.collider != null || hitDown.collider != null)
             {
                 // есть стена строго сверху или снизу → сбрасываем руки и выходим
-                leftPivot.DOKill();
-                rightPivot.DOKill();
-
-                leftPivot.DORotate(Vector3.zero, 0.01f).SetEase(Ease.Linear);
-                rightPivot.DORotate(Vector3.zero, 0.01f).SetEase(Ease.Linear);
+                ResetHand(leftPivot);
+                ResetHand(rightPivot);
                 return;
             }
 
             // === Если на земле, тоже сброс ===
             float sectorHalfAngle = 90f;
-            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, 0.6f, mask);
+            var filter = new ContactFilter2D { useLayerMask = true, layerMask = mask, useTriggers = Physics2D.queriesHitTriggers };
+            int count = Physics2D.OverlapCircle(transform.position, 0.6f, filter, _hits);
 
             Collider2D chosen = null;
-            foreach (var hit in hits)
+            for (int i = 0; i < count; i++)
             {
+                var hit = _hits[i];
                 Vector2 dirToHit = ((Vector2)hit.ClosestPoint(transform.position) - (Vector2)transform.position).normalized;
                 float hitAngle = Mathf.Atan2(dirToHit.y, dirToHit.x) * Mathf.Rad2Deg;
                 float delta = Mathf.DeltaAngle(lookAngle, hitAngle);
@@ -536,11 +550,8 @@ namespace Systems
 
             if (_groundingComponent.isGround || chosen == null)
             {
-                leftPivot.DOKill();
-                rightPivot.DOKill();
-
-                leftPivot.DORotate(Vector3.zero, 0.01f).SetEase(Ease.Linear);
-                rightPivot.DORotate(Vector3.zero, 0.01f).SetEase(Ease.Linear);
+                ResetHand(leftPivot);
+                ResetHand(rightPivot);
                 return;
             }
 
@@ -551,11 +562,14 @@ namespace Systems
             // === Базовое направление: вверх + в сторону взгляда ===
             Vector2 targetDir = (-Vector2.up + lookDir).normalized;
 
-            RotateHandPivot(leftPivot, targetDir, lookDir);
-            RotateHandPivot(rightPivot, targetDir, lookDir);
+            float leftAngle = RotateHandPivot(leftPivot, targetDir, lookDir);
+            float rightAngle = RotateHandPivot(rightPivot, targetDir, lookDir);
 
-            AdjustHand(leftPivot, leftHandPos, 0.1f, lookDir);
-            AdjustHand(rightPivot, rightHandPos, 0.1f, lookDir);
+            AdjustHand(leftPivot, leftHandPos, 0.1f, lookDir, ref leftAngle);
+            AdjustHand(rightPivot, rightHandPos, 0.1f, lookDir, ref rightAngle);
+
+            SmoothHand(leftPivot, leftAngle);
+            SmoothHand(rightPivot, rightAngle);
         }
 
     }

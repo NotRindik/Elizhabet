@@ -216,7 +216,7 @@ public class Penguino : EntityController, IPoolAble
 
         public Transform handRotatingTransform;
 
-        public System.Action<Collider2D[]> onHited;
+        public System.Action<Collider2D[], int> onHited;
 
         public LayerMask enemyLayer,enemyRayGroundCheck;
     }
@@ -313,27 +313,33 @@ public class Penguino : EntityController, IPoolAble
 
         public IEnumerator SlowUpdate()
         {
-            penguinComponent.onHited += (col) =>
+            penguinComponent.onHited += (cols, count) =>
             {
-                penguinComponent.target = col
-                    .Select(c => new
+                Transform best = null;
+                float bestDistance = float.MaxValue;
+                for (int i = 0; i < count; i++)
+                {
+                    var c = cols[i];
+                    if (Physics2D.Linecast(transform.position, c.transform.position, penguinComponent.enemyRayGroundCheck))
+                        continue;
+                    float distance = Vector2.Distance(transform.position, c.transform.position);
+                    if (distance < bestDistance)
                     {
-                        collider = c,
-                        distance = Vector2.Distance(transform.position, c.transform.position),
-                        visible = !Physics2D.Linecast(transform.position, c.transform.position, penguinComponent.enemyRayGroundCheck)
-                    })
-                    .Where(x => x.visible)
-                    .OrderBy(x => x.distance)
-                    .Select(x => x.collider)
-                    .FirstOrDefault()?.transform;
-
-
+                        bestDistance = distance;
+                        best = c.transform;
+                    }
+                }
+                penguinComponent.target = best;
             };
 
+            var wait = new WaitForSeconds(0.5f);
+            var hits = new Collider2D[16];
+            var filter = new ContactFilter2D { useLayerMask = true, layerMask = penguinComponent.enemyLayer, useTriggers = Physics2D.queriesHitTriggers };
             while (true)
             {
-                yield return new WaitForSeconds(0.5f);
-                penguinComponent.onHited.Invoke(Physics2D.OverlapCircleAll(transform.position, penguinComponent.attackRaduius, penguinComponent.enemyLayer));
+                yield return wait;
+                int count = Physics2D.OverlapCircle(transform.position, penguinComponent.attackRaduius, filter, hits);
+                penguinComponent.onHited.Invoke(hits, count);
             }
         }
 
@@ -442,17 +448,20 @@ public class Penguino : EntityController, IPoolAble
 
         public IEnumerator AttackProcess()
         {
+            var aimed = new WaitUntil(() => Mathf.Abs(Mathf.DeltaAngle(penguinComponent.currAngle, penguinComponent.targetAngle)) < 8f);
+            var shotDelay = new WaitForSeconds(0.3f);
+            var pause = new WaitForSeconds(1f);
             while (true)
             {
-                yield return new WaitUntil(() => Mathf.Abs(Mathf.DeltaAngle(penguinComponent.currAngle, penguinComponent.targetAngle)) < 8f);
+                yield return aimed;
 
                 for (int i = 0; i < 3; i++)
                 {
                     inputProvide.GetState().Attack.Update(true, true);
-                    yield return new WaitForSeconds(0.3f);
+                    yield return shotDelay;
                 }
 
-                yield return new WaitForSeconds(1f);
+                yield return pause;
             }
         }
 

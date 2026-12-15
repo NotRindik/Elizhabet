@@ -118,6 +118,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   components:
   - rid: 5163348537065603072
+  - rid: 7637541707903980931
   systems:
   - rid: 5163348537065603074
   references:
@@ -175,6 +176,13 @@ MonoBehaviour:
       data:
         transform: {fileID: 0}
         gameObject: {fileID: 0}
+    - rid: 7637541707903980931
+      type: {class: EntitySoundsComponent, ns: , asm: Assembly-CSharp}
+      data:
+        sounds:
+          _serializedList:
+          - Key: Death
+            Value: {fileID: 11400000, guid: b7295b9a355083c46b3f6aa4886c1343, type: 2}
 --- !u!50 &2008867994925578145
 Rigidbody2D:
   serializedVersion: 5
@@ -359,6 +367,11 @@ MonoBehaviour:
   selfDamagePerSpeed: 0.25
   selfDamageCooldown: 0.25
   thrownTime: 2
+  grabSound: {fileID: 11400000, guid: 4cfea4bbb3090cb4cbf40181b34aed3f, type: 2}
+  releaseSound: {fileID: 11400000, guid: e29f30835951ca042bf627ba626d5c77, type: 2}
+  throwSound: {fileID: 11400000, guid: 17e11fde37e727944b94927f1d874d5e, type: 2}
+  impactSound: {fileID: 11400000, guid: ab4329dd288c18e4b85fcdf0ce09ecad, type: 2}
+  minSoundSpeed: 2
 --- !u!114 &3887034666007081770
 MonoBehaviour:
   m_ObjectHideFlags: 0

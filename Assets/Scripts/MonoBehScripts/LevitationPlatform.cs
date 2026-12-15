@@ -18,6 +18,9 @@ public class LevitationPlatform : MonoBehaviour
     private Sequence sequence;
 
     public BetterEvent OnEnd;
+    public EventSound startSound;
+    public EventSound moveLoop;
+    private EventInstance _loop;
 
     private Vector3 _lastPosition;
     public Vector2 DeltaVelocity { get; private set; }
@@ -46,6 +49,8 @@ public class LevitationPlatform : MonoBehaviour
 
     public void StartMove()
     {
+        if (startSound && AudioManager.instance) AudioManager.instance.PlayEvent(startSound, AudioParams.Default, transform);
+        if (moveLoop && AudioManager.instance && _loop.IsDone) _loop = AudioManager.instance.PlayEvent(moveLoop, AudioParams.Default, transform);
         BuildSequence();
     }
 
@@ -68,7 +73,12 @@ public class LevitationPlatform : MonoBehaviour
             );
         }
 
-        sequence.OnComplete(()=> OnEnd.Invoke());
+        sequence.OnComplete(() =>
+        {
+            _loop.Stop(0.3f);
+            _loop = default;
+            OnEnd.Invoke();
+        });
 
         if (loop)
             sequence.SetLoops(-1, LoopType.Restart);
@@ -76,6 +86,7 @@ public class LevitationPlatform : MonoBehaviour
 
     private void OnDestroy()
     {
+        _loop.Stop(0.2f);
         sequence?.Kill();
     }
 }

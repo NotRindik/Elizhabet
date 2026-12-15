@@ -29,6 +29,7 @@ MonoBehaviour:
     loop: 0
     loopStart: 0
     loopEnd: 0
+    markers: []
     tracks:
     - name: Audio 1
       volume: 1
@@ -48,9 +49,14 @@ MonoBehaviour:
     spread: 0
   volume: 1
   pitch: 1
-  output: {fileID: 0}
+  output: {fileID: 2160087885484899858, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
   timeScale: 0
   stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
   references:
     version: 2
     RefIds:

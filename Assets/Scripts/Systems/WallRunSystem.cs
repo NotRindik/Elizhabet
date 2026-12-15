@@ -63,6 +63,7 @@ namespace Systems
                     if(_wallRunComponent.wallRunProcess != null)
                         mono.StopCoroutine(_wallRunComponent.wallRunProcess);
                     _wallRunComponent.isJumped = true;
+                    owner.PlaySound(EntitySoundKeys.WallJump);
                     _spriteFlipSystem.IsActive = true;
                     mono.StartCoroutine(FastStop());
                     mono.StartCoroutine(ApplyJumpForceDelayed());
@@ -142,6 +143,7 @@ namespace Systems
                 _defaultColorProcess = null;
             }
             elapsed = 0f;
+            owner.PlaySound(EntitySoundKeys.WallGrab);
             rb.gravityScale = 0f;
             rb.linearVelocityY += 4f;
             _wallRunComponent.isJumped = false;
@@ -232,10 +234,11 @@ namespace Systems
 
         public IEnumerator StartCoyotoTime()
         {
+            var wait = new WaitForFixedUpdate();
             while (_wallRunComponent.currCoyotoTime > 0)
             {
                 _wallRunComponent.currCoyotoTime -= Time.fixedDeltaTime;
-                yield return new WaitForFixedUpdate();
+                yield return wait;
             }
             _wallRunComponent.fallAfterRun = true;
         }

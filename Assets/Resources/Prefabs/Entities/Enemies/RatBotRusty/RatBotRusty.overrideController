@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: RatBotRusty
+  m_Controller: {fileID: 9100000, guid: 1456e98a5e1941b429e774b77d926f07, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 3f7185622cf2c1241b217dec1cb4a5f7, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d6013a4ec782a274bb37722f41346878, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 26cc240ec2e711e4a904e71ab86d369a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 1f500ba0f57e2164681f469df742bffc, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 33566ad9c1db6894aa3f3fc2bba81e00, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 66c5e020520b126499c4d92c648b5b5b, type: 2}

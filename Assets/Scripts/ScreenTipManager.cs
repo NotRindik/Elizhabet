@@ -12,7 +12,8 @@ public class ScreenTipManager : MonoBehaviour
     public TMP_Text header, body;
     public CanvasGroup canvasGroup,buttonCanvasGroup;
     public Button closeButton;
-
+    public EventSound showSound;
+    public EventSound hideSound;
     [Header("Animation")]
     [SerializeField] private float duration = 0.5f;
     [SerializeField] private float offsetX = 1200f;
@@ -69,6 +70,7 @@ public class ScreenTipManager : MonoBehaviour
 
     public void Show(TipData data)
     {
+        UISound.Play(showSound);
         current = data;
         image.sprite = data.icon;
         RefreshText();
@@ -99,6 +101,7 @@ public class ScreenTipManager : MonoBehaviour
     {
         if (!isVisible) return;
         isVisible = false;
+        UISound.Play(hideSound);
 
         Manipulator.FreezePlayer(false);
         CameraPointExtension.SetPaused(this, false);

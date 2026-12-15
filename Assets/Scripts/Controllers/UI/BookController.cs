@@ -15,6 +15,9 @@ public class BookController : InventoryWindowController
     private Action<InputContext> _tabFallbackHandler;
     private IDisposable _closeEscape;
 
+    public EventSound openSound;
+    public EventSound closeSound;
+    public EventSound pageSound;
     public override bool UsesBookStyle => true;
 
     protected override bool IsWindowEnabled()
@@ -107,6 +110,7 @@ public class BookController : InventoryWindowController
 
     protected override void OnOpenChanged(bool open)
     {
+        UISound.Play(open ? openSound : closeSound);
         if (open)
         {
             animationComponent.CrossFade("Appear", 0.1f);
@@ -135,20 +139,24 @@ public class BookController : InventoryWindowController
 
     public void SetPage(int i)
     {
+        UISound.Play(pageSound);
         _inventorySlotSystem.SetPage(i);
     }
 
     public void SetFilter(int filter)
     {
+        UISound.Play(pageSound);
         _inventorySlotSystem.SetFilter(InventoryFilters.Filters[(ItemCategory)filter]);
     }
 
     public void NextPage()
     {
+        UISound.Play(pageSound);
         _inventorySlotSystem.NextPage();
     }
     public void PrevPage()
     {
+        UISound.Play(pageSound);
         _inventorySlotSystem.PrevPage();
     }
 }

@@ -346,6 +346,8 @@ public class CaterpillarChase : BaseState
     public bool playAlertAnimation = true;
 
     public int saveDir;
+
+    private const float TurnDelay = 1f;
     
     private AudioDataComponent audioDataComponent;
 
@@ -408,11 +410,19 @@ public class CaterpillarChase : BaseState
                 
                 if (dir != saveDir)
                 {
-                    _animationComponent.Play("Idle");
+                    _animationComponent.Play("Stopping");
                     _moveComponent.direction.x = 0;
                     saveDir = dir;
-                    
-                    await UniTask.WaitForSeconds(1,cancellationToken:token);
+                    float stopStart = Time.time;
+
+                    await UniTask.WaitUntil(AnimationFinished, cancellationToken: token);
+
+                    float rest = TurnDelay - (Time.time - stopStart);
+                    if (rest > 0f)
+                    {
+                        _animationComponent.Play("Idle");
+                        await UniTask.WaitForSeconds(rest, cancellationToken: token);
+                    }
                 }
                 
                 _animationComponent.Play("Walk");

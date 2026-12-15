@@ -15,6 +15,9 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
     public static event Action<DragableItem> Focused;
     public static event Action<DragableItem> FocusLost;
 
+    public EventSound grabSound;
+    public EventSound placeSound;
+
     public static void Focus(DragableItem item) => Focused?.Invoke(item);
     public static void LoseFocus(DragableItem item) => FocusLost?.Invoke(item);
 
@@ -398,6 +401,7 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
             transform.SetParent(_parentAfterDrag);
         }
 
+        UISound.Play(grabSound);
         parentAfterDrag = transform.parent;
         transform.SetParent(transform.root);
         transform.SetAsLastSibling();
@@ -481,6 +485,7 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
 
         _isDragging = false;
         _lastPointer = null;
+        UISound.Play(placeSound);
         StartDragAnimation();
         rootCanvasGroup.blocksRaycasts = true;
     }

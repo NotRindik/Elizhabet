@@ -291,7 +291,7 @@ public interface IPlaylistSettings
     int StartIndex { get; }
 }
 
-public sealed class PlaylistState
+public class PlaylistState
 {
     private int _index = -1;
     private int _last = -1;
@@ -396,10 +396,12 @@ public interface ISoundHost
     void Return(AudioSource source);
     AudioMixerGroup DefaultOutput { get; }
     PlaylistState Playlist(Instrument instrument);
-    void Attach(EventInstance instance);
-    bool Admit(EventInstance instance);
+    void Attach(EventInstanceData instance);
+    bool Admit(EventInstanceData instance);
+    EventInstanceData RentInstance(EventSound sound);
+    void ReleaseInstance(EventInstanceData instance);
     bool TryGetGlobal(string name, out float value);
     void SetGlobal(string name, float value);
     bool TryGetListener(out Vector3 position);
-    void SetSnapshot(object owner, AudioMixerSnapshot snapshot, float weight);
+    void SetSnapshot(object owner, int id, AudioMixerSnapshot snapshot, float weight);
 }

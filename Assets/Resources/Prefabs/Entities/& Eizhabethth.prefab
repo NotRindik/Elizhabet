@@ -85,6 +85,55 @@ MonoBehaviour:
     OnTakeHitSer:
       m_PersistentCalls:
         m_Calls: []
+  soundsComponent:
+    sounds:
+      _serializedList:
+      - Key: Jump
+        Value: {fileID: 11400000, guid: b80b00a5824d23a4eb4d4999b893c75c, type: 2}
+      - Key: Dash
+        Value: {fileID: 11400000, guid: d2ce36aab37114640b40ee572c33e626, type: 2}
+      - Key: Slide
+        Value: {fileID: 11400000, guid: 917321aaa568a1340a08ba9c67937b06, type: 2}
+      - Key: HookOut
+        Value: {fileID: 11400000, guid: 3f943d22645964144ae4803d6e77828c, type: 2}
+      - Key: HookStuck
+        Value: {fileID: 11400000, guid: b99100e2f65930e439bd6f08289a457c, type: 2}
+      - Key: HookPulling
+        Value: {fileID: 11400000, guid: b1e22dbd81cf8fe408cd6d3a8e16979d, type: 2}
+      - Key: Hurt
+        Value: {fileID: 11400000, guid: 2cfb7d4fb64726f41b828ef0983e69e3, type: 2}
+      - Key: Death
+        Value: {fileID: 11400000, guid: d47c3332746ad4447a0593a69db97862, type: 2}
+      - Key: Heal
+        Value: {fileID: 11400000, guid: f7625c2f2407bd94691b97e73c043c11, type: 2}
+      - Key: WallJump
+        Value: {fileID: 11400000, guid: 6b38be282b636904f9a737950483ce17, type: 2}
+      - Key: WallGrab
+        Value: {fileID: 11400000, guid: 46263c07bc69c9b48ba620e32276e710, type: 2}
+      - Key: WallGlide
+        Value: {fileID: 11400000, guid: d30f8cef1cd648d40b3ee59e77c074e3, type: 2}
+      - Key: LedgeGrab
+        Value: {fileID: 11400000, guid: a926e4892db680f489482476b10795f6, type: 2}
+      - Key: LedgeClimb
+        Value: {fileID: 11400000, guid: 357d2b5e4f5e99c46b16e4f433fafb15, type: 2}
+      - Key: Pogo
+        Value: {fileID: 11400000, guid: abed7972c3b3b714eb8e40abb74fe80e, type: 2}
+      - Key: Lunge
+        Value: {fileID: 11400000, guid: 7608faec70c550941860b5ad548f9e01, type: 2}
+      - Key: Swing
+        Value: {fileID: 11400000, guid: f4e61ef63c2f9cc4391d0fcbc3abda21, type: 2}
+      - Key: Pickup
+        Value: {fileID: 11400000, guid: 52dfb19cc91c9b248872eb9743e1bf1f, type: 2}
+      - Key: Drop
+        Value: {fileID: 11400000, guid: 9a9afa6df84f5f6498586f806186839a, type: 2}
+      - Key: SwitchItem
+        Value: {fileID: 11400000, guid: 430b5baa6e0e148459d25f02a1df1b31, type: 2}
+      - Key: NoMana
+        Value: {fileID: 11400000, guid: e03cf4fce776e0c4fa9b9b1c0a598d8f, type: 2}
+      - Key: ManaBurn
+        Value: {fileID: 11400000, guid: aa0657ac985be464ca51cb288e196273, type: 2}
+      - Key: ManaBurnOut
+        Value: {fileID: 11400000, guid: 7a2b43659fccea6478f08cba19663d19, type: 2}
   abilitieContainer:
     _list: 06000000
   moveComponent:
@@ -111,6 +160,7 @@ MonoBehaviour:
     isAttackAnim: 0
   colorPositioningComponent:
     spriteRenderer: {fileID: 0}
+    anchors: {fileID: 11400000, guid: 8b1f61f5b17f51e4b98589168e03d352, type: 2}
     pointsGroup:
       _serializedList:
       - Key: 2
@@ -450,6 +500,7 @@ MonoBehaviour:
     groundNormal: {x: 0, y: 1}
   platformComponent:
     unCollisionTime: 0.26
+    dropThreshold: 0.5
   particleComponent:
     groundedParticle: {fileID: 6157311881119256003}
     hitParticlePrefab: {fileID: 736465041424378850}
@@ -473,6 +524,13 @@ MonoBehaviour:
     timeToManaStartRecover: 2
     currTimeToManaStartRecover: 0
     manaRecoverySpeed: 10
+    passiveRegen: 1
+  manaFurnaceComponent:
+    burnSlots: 3
+    reserveSlots: 6
+    defaultManaPerSecond: 4
+    defaultBurnSeconds: 600
+    pauseWhenManaFull: 0
   protectionComponent:
     _baseProtection: 0
     _modifiers: []
@@ -510,6 +568,16 @@ MonoBehaviour:
     isCharging: 0
     isThrowing: 0
     offset: {x: 0.1, y: 0.7}
+    barOffset: {x: 0, y: 0.25, z: 0}
+    previewWithMouse: 0
+    previewMaterial: {fileID: 0}
+    previewColor: {r: 1, g: 1, b: 1, a: 0.6}
+    previewWidth: 0.04
+    previewMaxTime: 1.5
+    previewSteps: 45
+    previewMarkerRadius: 0.15
+    previewSortingLayer: Default
+    previewSortingOrder: 50
     charge: {fileID: 11400000, guid: f7416515f9d5ef44db5da48401232973, type: 2}
     charged: {fileID: 11400000, guid: f6d9027184f3a33489c5c9fc5cab7d53, type: 2}
     throw: {fileID: 11400000, guid: 1adb5d6c288b01244a6b5eb5cf23873d, type: 2}
@@ -576,20 +644,28 @@ MonoBehaviour:
     blinkPerTime: 0.15
   carryComponent:
     reachTime: 0.18
-    holdDistance: 0.35
-    holdOffset: {x: 0, y: -0.15}
+    liftTime: 0.25
+    holdReach: 0.85
     restOffset: {x: 0, y: -0.4}
-    followSharpness: 18
     aimSharpness: 12
+    followSharpness: 18
+    sideDeadzone: 0.25
+    sideSwapTime: 0.2
     tapTime: 0.2
     chargeTime: 0.8
-    chargeDistance: 0.1
+    chargeReach: 0.45
     minThrow: 4
     maxThrow: 14
     throwSpin: 90
+    barHeight: 0.15
+    showTrajectory: 1
+    trajectoryRadiusScale: 0.8
     placeTime: 0.2
     placeDistance: 0.25
     knockOut: 3
+    sortingOffset: 1
+  minWalkAnimSpeed: 0.3
+  maxWalkAnimSpeed: 1.2
 --- !u!50 &1132891079139705279
 Rigidbody2D:
   serializedVersion: 5
@@ -751,6 +827,11 @@ MonoBehaviour:
   audioEvent: {fileID: 11400000, guid: 52dfe020648b24647bf03ce1c50d5ea2, type: 2}
   audioWrapper: {fileID: 7622413410534857309}
   isCrash: 0
+  chunkPixels: 3
+  chunkCount: 6
+  topBand: 0.3
+  pixelSize: 1
+  minSizePixels: 2
 --- !u!114 &8627374137223620411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1023,7 +1104,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   character: {fileID: 11400000, guid: 9ef16af11fbd00b458458af588983112, type: 2}
   headAnchor: {fileID: 0}
-  anchorOffset: {x: 0, y: 0.75, z: 0}
+  anchorOffset: {x: 0, y: 1.45, z: 0}
   isPlayer: 1
   nameConcept: 
 --- !u!1 &90380478254564859

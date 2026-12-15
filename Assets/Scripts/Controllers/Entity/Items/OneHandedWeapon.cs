@@ -22,6 +22,22 @@ namespace Systems {
     public class HandRotatorsComponent : IComponent
     {
         public Transform left, right;
+
+        [System.NonSerialized] private bool _rightRestCaptured;
+        [System.NonSerialized] private Quaternion _rightRest;
+
+        public Quaternion RightRest
+        {
+            get
+            {
+                if (!_rightRestCaptured)
+                {
+                    _rightRest = right.localRotation;
+                    _rightRestCaptured = true;
+                }
+                return _rightRest;
+            }
+        }
     }
 
     public class OneHandedWeapon : MeleeWeapon

@@ -24992,6 +24992,7 @@ MonoBehaviour:
   - rid: 5065677814712762368
   - rid: 5065677992920875128
   - rid: 5065677992920875129
+  - rid: 1265931428485708041
   systems:
   - rid: 5065677758447222877
   - rid: 5065677758447222878
@@ -25004,6 +25005,17 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
+    - rid: 1265931428485708041
+      type: {class: EntitySoundsComponent, ns: , asm: Assembly-CSharp}
+      data:
+        sounds:
+          _serializedList:
+          - Key: Hurt
+            Value: {fileID: 11400000, guid: a5e432309a465b044a2271f007b70bcd, type: 2}
+          - Key: Death
+            Value: {fileID: 11400000, guid: 2cc47e6c4613ed14e9a98b0a3e7d9779, type: 2}
+          - Key: Alert
+            Value: {fileID: 11400000, guid: d7257697dd38df84c8aadbe215f06dc8, type: 2}
     - rid: 5065677758447222877
       type: {class: SimpleMoveSystem, ns: Systems, asm: Assembly-CSharp}
       data:
@@ -25067,7 +25079,7 @@ MonoBehaviour:
         sparklesLoop: {fileID: 5591962367117197340}
         hitLayer:
           serializedVersion: 2
-          m_Bits: 98112
+          m_Bits: 130880
         obstacleLayer:
           serializedVersion: 2
           m_Bits: 64
@@ -25078,7 +25090,7 @@ MonoBehaviour:
       data:
         attackLayer:
           serializedVersion: 2
-          m_Bits: 256
+          m_Bits: 33024
         damage:
           BaseDamage: 10
           CritChance: 0
@@ -25115,9 +25127,12 @@ MonoBehaviour:
         groundLayer:
           serializedVersion: 2
           m_Bits: 64
-        groundCheackSize: {x: 0.1, y: 0.5}
-        platformTopOffset: 0.001
-        origin: {x: 0, y: 0}
+        rayLength: 1
+        rayStartOffset: 0.05
+        groundedThreshold: 0.05
+        ungroundedThreshold: 0.12
+        ungroundGraceTime: 0.08
+        groundNormal: {x: 0, y: 1}
     - rid: 5065677814712762369
       type: {class: GroundingSystem, ns: Systems, asm: Assembly-CSharp}
       data:

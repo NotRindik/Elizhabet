@@ -30,6 +30,9 @@ public class CameraObstacleExtension : MonoBehaviour, ICameraExtension
     }
 
     private readonly Dictionary<CameraObstacle, GateState> _gateStates = new();
+    private readonly Collider2D[] _hits = new Collider2D[32];
+    private readonly List<CameraObstacle> _obstacles = new();
+    private readonly List<CameraObstacle> _toRemove = new();
     private bool _blocked;
     private Vector2 _debugSize;
     private Vector3 _currentPosition;
@@ -65,8 +68,9 @@ public class CameraObstacleExtension : MonoBehaviour, ICameraExtension
         _debugSize = castSize;
         _blocked = false;
 
-        Collider2D[] hits = Physics2D.OverlapBoxAll(desiredPos, castSize, 0f, obstacleMask);
-        var obstacles = CollectObstacles(hits, player.position);
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = obstacleMask, useTriggers = Physics2D.queriesHitTriggers };
+        int count = Physics2D.OverlapBox(desiredPos, castSize, 0f, filter, _hits);
+        var obstacles = CollectObstacles(count);
 
         if (obstacles.Count == 0)
         {
@@ -104,12 +108,13 @@ public class CameraObstacleExtension : MonoBehaviour, ICameraExtension
         SetCameraPosition(resultPos, ref state);
     }
 
-    private List<CameraObstacle> CollectObstacles(Collider2D[] hits, Vector3 playerPos)
+    private List<CameraObstacle> CollectObstacles(int count)
     {
-        var result = new List<CameraObstacle>(hits.Length);
-        foreach (var hit in hits)
+        var result = _obstacles;
+        result.Clear();
+        for (int i = 0; i < count; i++)
         {
-            var obstacle = hit.GetComponent<CameraObstacle>();
+            var obstacle = _hits[i].GetComponent<CameraObstacle>();
             if (obstacle == null) continue;
             switch (obstacle.Type)
             {
@@ -125,11 +130,11 @@ public class CameraObstacleExtension : MonoBehaviour, ICameraExtension
 
     private void CleanupInactiveGates(List<CameraObstacle> active)
     {
-        var toRemove = new List<CameraObstacle>();
+        _toRemove.Clear();
         foreach (var key in _gateStates.Keys)
             if (!active.Contains(key))
-                toRemove.Add(key);
-        foreach (var key in toRemove)
+                _toRemove.Add(key);
+        foreach (var key in _toRemove)
             _gateStates.Remove(key);
     }
 

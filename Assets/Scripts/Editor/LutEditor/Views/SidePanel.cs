@@ -21,12 +21,16 @@ namespace LutEditor
         private readonly VisualElement _layers;
         private readonly DropdownField _mode;
         private readonly Slider _opacity;
+        private readonly Label _coverage;
+        private readonly Button _suggest;
+        private readonly System.Action<string> _notify;
 
         public ToolsPanel Tools { get; }
 
         public SidePanel(LutSession session, System.Action<string> notify)
         {
             _session = session;
+            _notify = notify;
             AddToClassList("lut-side");
 
             Add(Header("Кадры"));
@@ -58,6 +62,12 @@ namespace LutEditor
                 _session.SetBase(e.newValue as Texture2D);
             });
             Add(_base);
+            _coverage = new Label();
+            _coverage.AddToClassList("lut-wrap");
+            _coverage.style.color = new Color(1f, 0.75f, 0.3f);
+            Add(_coverage);
+            _suggest = new Button(SuggestBase) { text = "Подобрать основу", tooltip = "Найти текстуру 128×86 рядом с основой и картой, которая покрывает больше всего текселей этих кадров" };
+            Add(_suggest);
             _layers = new VisualElement();
             Add(_layers);
             var add = new ObjectField("+ Одежда") { objectType = typeof(Texture2D), allowSceneObjects = false, tooltip = "Слой поверх основы, как у ArmorSystem: порядок сверху вниз" };
@@ -73,6 +83,9 @@ namespace LutEditor
                 if (!_session.AnyLayerDirty || Discard("текстуры"))
                     _session.ReloadLayers();
             }) { text = "Перечитать текстуры", tooltip = "Если поменяла PNG снаружи" });
+
+            Add(Header("Якоря"));
+            Add(new AnchorsPanel(session, notify));
 
             Add(Header("Вид кадра"));
             _mode = new DropdownField("Показывать", ModeNames, 0);
@@ -94,6 +107,35 @@ namespace LutEditor
 
         private static bool Discard(string what) =>
             EditorUtility.DisplayDialog("Несохранённые правки", $"В «{what}» есть несохранённое рисование. Выбросить его?", "Выбросить", "Отмена");
+
+        private void SuggestBase()
+        {
+            var best = _session.SuggestBase(out int covered, out int total);
+            if (best == null)
+            {
+                _notify?.Invoke("Не нашла текстуру, которая покрывает тексели этих кадров");
+                return;
+            }
+            if (_session.Layers.Count > 0 && _session.Layers[0].Texture == best)
+            {
+                _notify?.Invoke($"Текущая основа уже лучшая: {covered}/{total}");
+                return;
+            }
+            if (!EditorUtility.DisplayDialog("Подобрать основу", $"{best.name} покрывает {covered} из {total} текселей. Поставить основой?", "Поставить", "Отмена"))
+                return;
+            if (_session.Layers.Count > 0 && _session.Layers[0].Dirty && !Discard(_session.LayerName(0)))
+                return;
+            _session.SetBase(best);
+        }
+
+        private void RefreshCoverage()
+        {
+            var (covered, total) = _session.BaseCoverage();
+            bool show = total > 0 && covered < total * 0.9f;
+            _coverage.text = show ? $"⚠ Основа покрывает {covered} из {total} текселей ({covered * 100 / total}%) — остальное будет розовым" : "";
+            _coverage.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            _suggest.style.display = _session.Frames.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
 
         private static Label Header(string text)
         {
@@ -123,6 +165,7 @@ namespace LutEditor
                 : $"{_session.SourceName}: {_session.Frames.Count} кадр(ов), weights-файлов {weights}, референсов {refs}";
 
             _base.SetValueWithoutNotify(_session.Layers.Count > 0 ? _session.Layers[0].Texture : null);
+            RefreshCoverage();
             _map.SetValueWithoutNotify(string.IsNullOrEmpty(_session.MapPath) ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(_session.MapPath));
             _textureMode.SetValueWithoutNotify(TextureNames[(int)_session.TextureView]);
 

@@ -60,6 +60,7 @@ public class WormChaseState : BasicState
 
     public override void Enter()
     {
+        entity.PlaySound(EntitySoundKeys.Alert);
         PickOffset();
     }
     public override void Exit()

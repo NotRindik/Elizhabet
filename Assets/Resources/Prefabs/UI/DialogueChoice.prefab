@@ -414,6 +414,9 @@ MonoBehaviour:
   variantLabel: {fileID: 1576837747501742588}
   variantMark: {fileID: 9201024861132633042}
   unselectedAlpha: 0.5
+  openSound: {fileID: 11400000, guid: 9cad317a2dc0ebf45b5be246f2768fb7, type: 2}
+  moveSound: {fileID: 11400000, guid: e6d50bf9ca2c5c64fac75dbd28b94a3f, type: 2}
+  confirmSound: {fileID: 11400000, guid: cb63312097fadde40b0fdec485f1f39d, type: 2}
 --- !u!1 &4931127266767584474
 GameObject:
   m_ObjectHideFlags: 0

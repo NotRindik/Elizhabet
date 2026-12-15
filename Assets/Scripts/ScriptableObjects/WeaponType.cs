@@ -9,7 +9,10 @@ public class WeaponType : SerializedScriptableObject
 
     public PiercingData GetPiercingByBody(BodyType bodyType)
     {
-        return piercingDatas.Find(x => x.bodyType == bodyType);
+        foreach (var data in piercingDatas)
+            if (data.bodyType == bodyType)
+                return data;
+        return null;
     }
 }
 

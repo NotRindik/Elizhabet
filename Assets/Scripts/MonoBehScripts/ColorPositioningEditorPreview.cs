@@ -36,7 +36,10 @@ namespace Systems
             {
                 if (playerController == null)
                     playerController = GetComponentInParent<PlayerController>(true);
-                return playerController != null ? playerController.colorPositioningComponent : null;
+                var component = playerController != null ? playerController.colorPositioningComponent : null;
+                if (component != null && component.anchors)
+                    component.anchors.ApplyTo(component);
+                return component;
             }
         }
 

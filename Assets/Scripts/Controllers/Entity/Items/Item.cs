@@ -323,6 +323,9 @@ public abstract class ItemPositioningSystem : BaseSystem
     protected ColorPositioningComponent _colorPositioning;
     protected ItemComponent _itemComponent;
     protected Item _itemOwner;
+    protected Vector3 _configScale = Vector3.one;
+
+    protected Vector3 HeldScale(float facing) => new(_configScale.x, _configScale.y * facing, _configScale.z);
 
     public override void Initialize(AbstractEntity owner)
     {
@@ -336,6 +339,17 @@ public abstract class ItemPositioningSystem : BaseSystem
         }
         _itemComponent = _itemOwner.GetControllerComponent<ItemComponent>();
         _colorPositioning = _itemComponent.currentOwner.GetControllerComponent<ColorPositioningComponent>();
+        ReadConfigScale(_itemOwner);
+    }
+
+    public void ReadConfigScale(Item item)
+    {
+        _configScale = Vector3.one;
+        var config = GameResourcesManager.Instance != null ? GameResourcesManager.Instance.ItemsDataBase?.Get(item.IndexName) : null;
+        if (config == null)
+            return;
+        var s = config.transform.localScale;
+        _configScale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
     }
 
     public virtual void ItemPositioning()
@@ -358,7 +372,7 @@ public class OneHandPositioning : ItemPositioningSystem
         var dir = -hand.direction.normalized;
         var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         itemT.rotation = Quaternion.Euler(0, 0, angle);
-        itemT.localScale = new Vector3(1, ownerT.FacingSign(), 1);
+        itemT.localScale = HeldScale(ownerT.FacingSign());
     }
 }
 
@@ -402,7 +416,7 @@ public class TwoHandPositioning : ItemPositioningSystem
             var dir = -rightGroup.direction.normalized;
             var a = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             itemT.rotation = Quaternion.Euler(0, 0, a);
-            itemT.localScale = new Vector3(1, facing, 1);
+            itemT.localScale = HeldScale(facing);
             return;
         }
 
@@ -410,7 +424,7 @@ public class TwoHandPositioning : ItemPositioningSystem
         Vector2 along = (rightHand - leftHand) * facing;
         var angle = Mathf.Atan2(along.y, along.x) * Mathf.Rad2Deg;
         itemT.rotation = Quaternion.Euler(0, 0, angle + 90f);
-        itemT.localScale = new Vector3(1, facing, 1);
+        itemT.localScale = HeldScale(facing);
     }
 }
 

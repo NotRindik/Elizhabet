@@ -153,7 +153,9 @@ public class SettingsView
         {
             value.text = Percent(e.newValue);
             SetVolume(key, e.newValue);
+            UISound.Play(UISound.Slider);
         });
+        MenuWidgets.HoverSound(slider);
         row.Add(slider);
         row.Add(value);
         _body.Add(row);
@@ -200,7 +202,9 @@ public class SettingsView
             bool next = !get();
             set(next);
             button.text = next ? "On" : "Off";
+            UISound.Play(UISound.Toggle);
         }) { text = get() ? "On" : "Off" };
+        MenuWidgets.HoverSound(button);
         button.AddToClassList("bind-button");
         row.Add(button);
         _body.Add(row);

@@ -13,6 +13,10 @@ public class DialogueChoiceList : MonoBehaviour
     [SerializeField] private TMP_Text variantLabel;
     [SerializeField] private GameObject variantMark;
     [SerializeField, Range(0f, 1f)] private float unselectedAlpha = 0.5f;
+    [SerializeField] private EventSound openSound;
+    [SerializeField] private EventSound moveSound;
+    [SerializeField] private EventSound confirmSound;
+    private int _selectedIndex = -1;
 
     private class Row
     {
@@ -42,6 +46,8 @@ public class DialogueChoiceList : MonoBehaviour
 
     public void SetOptions(IReadOnlyList<string> options)
     {
+        _selectedIndex = -1;
+        UISound.Play(openSound);
         _count = options.Count;
         while (_rows.Count < _count) _rows.Add(CreateRow());
 
@@ -56,8 +62,13 @@ public class DialogueChoiceList : MonoBehaviour
         UpdateHeight();
     }
 
+    public void PlayConfirm() => UISound.Play(confirmSound);
+
     public void Select(int index)
     {
+        if (_selectedIndex >= 0 && index != _selectedIndex)
+            UISound.Play(moveSound);
+        _selectedIndex = index;
         for (int i = 0; i < _count; i++)
         {
             bool selected = i == index;

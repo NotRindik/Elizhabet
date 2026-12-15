@@ -117,6 +117,7 @@ namespace Systems
             {
                 item.MarkPickedFromWorld();
                 _inventoryComponent.NotifyItemPickedUp(existingStack);
+                PlayPickup(item);
                 return;
             }
 
@@ -126,7 +127,14 @@ namespace Systems
                 item.MarkPickedFromWorld();
                 HandleActiveItem(item, newStack, inHotbar);
                 _inventoryComponent.NotifyItemPickedUp(newStack);
+                PlayPickup(item);
             }
+        }
+
+        private void PlayPickup(Item item)
+        {
+            if (item == null || !item.PlaySound(EntitySoundKeys.Pickup).IsValid)
+                owner.PlaySound(EntitySoundKeys.Pickup);
         }
 
         private bool TryAddToExistingStack(Item item, out ItemStack addedTo)
@@ -346,6 +354,7 @@ namespace Systems
 
             if (wasActive)
                 SetNearestItem(Mathf.Max(activeIndex, 0), stack);
+            owner.PlaySound(EntitySoundKeys.Drop);
         }
 
         public int TakeItems(string itemName, int amount)
@@ -428,6 +437,7 @@ namespace Systems
                     if (_inventoryComponent.hotBar[i].Count == 0)
                         continue;
                     SetActiveWeapon(i);
+                    owner.PlaySound(EntitySoundKeys.SwitchItem);
                     return;
                 }
             }
@@ -444,9 +454,12 @@ namespace Systems
                     if (_inventoryComponent.hotBar[i].Count == 0)
                         continue;
                     SetActiveWeapon(i);
+                    owner.PlaySound(EntitySoundKeys.SwitchItem);
                     return;
                 }
             }
+            if (current != -1)
+                owner.PlaySound(EntitySoundKeys.SwitchItem);
             SetActiveWeapon(-1);
         }
 

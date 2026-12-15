@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 
-public sealed class EventPreview : ISoundHost
+public class EventPreview : ISoundHost
 {
     private static EventPreview _shared;
     public static EventPreview Shared => _shared ??= new EventPreview();
@@ -15,22 +15,24 @@ public sealed class EventPreview : ISoundHost
     private double _last;
     private bool _hooked;
 
-    public IReadOnlyList<EventInstance> Instances => _core.Instances;
+    public IReadOnlyList<EventInstanceData> Instances => _core.Instances;
     public SoundHostCore Core => _core;
     public AudioMixerGroup DefaultOutput => null;
 
     public EventInstance Play(EventSound sound)
     {
-        var e = new EventInstance(sound, this);
-        e.Start(new AudioParams(timeScale: TimeScaleReaction.Ignore));
-        return e;
+        return Create(sound).Start(new AudioParams(timeScale: TimeScaleReaction.Ignore));
     }
 
-    public EventInstance Create(EventSound sound) => new(sound, this);
+    public EventInstance Create(EventSound sound) => sound != null ? new EventInstance(_core.Rent(sound, this)) : default;
+
+    public EventInstanceData RentInstance(EventSound sound) => _core.Rent(sound, this);
+
+    public void ReleaseInstance(EventInstanceData instance) => _core.Release(instance);
 
     public void StopAll() => _core.StopAll();
 
-    public void Attach(EventInstance instance)
+    public void Attach(EventInstanceData instance)
     {
         _core.Attach(instance);
         if (_hooked)
@@ -40,7 +42,7 @@ public sealed class EventPreview : ISoundHost
         EditorApplication.update += Update;
     }
 
-    public bool Admit(EventInstance instance) => _core.Admit(instance, (float)EditorApplication.timeSinceStartup, null);
+    public bool Admit(EventInstanceData instance) => _core.Admit(instance, (float)EditorApplication.timeSinceStartup, null);
     public bool TryGetGlobal(string name, out float value) => _core.TryGetGlobal(name, out value);
     public void SetGlobal(string name, float value) => _core.SetGlobal(name, value);
 
@@ -50,7 +52,7 @@ public sealed class EventPreview : ISoundHost
         return false;
     }
 
-    public void SetSnapshot(object owner, AudioMixerSnapshot snapshot, float weight) => _core.SetSnapshot(owner, snapshot, weight);
+    public void SetSnapshot(object owner, int id, AudioMixerSnapshot snapshot, float weight) => _core.SetSnapshot(owner, id, snapshot, weight);
 
     private void Update()
     {

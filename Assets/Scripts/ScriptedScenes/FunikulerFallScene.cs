@@ -88,7 +88,7 @@ public class FunikulerFallScene : MonoBehaviour
         
         PlayerCamShake.Instance.SetShake(default);
         
-        grohot?.Stop();
+        grohot.Stop();
         
         
         
@@ -106,7 +106,7 @@ public class FunikulerFallScene : MonoBehaviour
         yield return new WaitForSeconds(4.4f);
         
         PlayerCamShake.Instance.SetShake(default);
-        grohot?.Stop();
+        grohot.Stop();
         AudioManager.instance.PlayEvent(fallEvent);
         cableRenderer.BreakCable();
         funik.CableRenderer = null;

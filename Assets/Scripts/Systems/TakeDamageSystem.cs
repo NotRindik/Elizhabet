@@ -46,6 +46,8 @@ namespace Systems
         protected override void TakeHit(HitInfo info)
         {
             TimeManager.StartHitStop(0.3f,0.4f);
+            if (info.IsDodged)
+                return;
             var pos = info.GetHitPos();
             if(pos != default) 
                 _pc.bloodParticlePrefab.transform.position = pos;

@@ -39,6 +39,7 @@ public class SaveCapsule : OptimizedController, IInteractable
 
         var animC = GetControllerComponent<AnimationComponent>();
         animC.CrossFade("Open", 0.1f);
+        PlaySound(EntitySoundKeys.Open);
     }
 
     public void ReturControllToPlayer()
@@ -67,6 +68,7 @@ public class SaveCapsule : OptimizedController, IInteractable
         App.Instance.GetService<ManifestSaver>().PrepareData();
 
         SaveService.Instance.TrySave(SaveReason.Manual);
+        PlaySound(EntitySoundKeys.Save);
     }
     
     public void Interact(AbstractEntity interactor)
@@ -117,7 +119,10 @@ public class SaveCapsule : OptimizedController, IInteractable
     private void EnterCapsule(AbstractEntity interactor, AnimationComponent animC, bool playAnimation, bool save)
     {
         if (playAnimation)
+        {
             animC.CrossFade("Close", 0.1f);
+            PlaySound(EntitySoundKeys.Close);
+        }
 
         interactor.transform.position = setPos.position;
         interactor.GetComponent<SortingGroup>().sortingOrder = 5;

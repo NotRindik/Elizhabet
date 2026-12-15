@@ -33,6 +33,10 @@ namespace Systems
 
         public bool TryLungeAttack(Action<Vector2> onArrived, Action onCancelled = null)
         {
+            var ownerRb = _itemComponent._currentOwner.GetControllerComponent<ControllersBaseFields>().rb;
+            if (ownerRb != null && ownerRb.bodyType != RigidbodyType2D.Dynamic)
+                return false;
+
             if (!TryFindTarget(out Vector2 lungeTarget, out Vector2 aimTarget))
                 return false;
 
@@ -50,6 +54,7 @@ namespace Systems
 
             var player = _itemComponent._currentOwner;
             _playerRb = player.GetControllerComponent<ControllersBaseFields>().rb;
+            player.PlaySound(EntitySoundKeys.Lunge);
 
             Vector2 start = player.transform.position;
             Vector2 targetPosition = lungeTarget;

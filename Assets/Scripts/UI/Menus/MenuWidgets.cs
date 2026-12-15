@@ -7,8 +7,9 @@ public static class MenuWidgets
 
     public static Button MenuButton(string text, Action onClick)
     {
-        var button = new Button(onClick) { text = string.Empty };
+        var button = new Button(Clicked(onClick)) { text = string.Empty };
         button.AddToClassList("menu-button");
+        HoverSound(button);
         button.Add(OrnamentLabel());
         var label = new Label(text) { pickingMode = PickingMode.Ignore };
         label.AddToClassList("menu-button__label");
@@ -26,8 +27,9 @@ public static class MenuWidgets
 
     public static Button SmallButton(string text, Action onClick, string extraClass = null)
     {
-        var button = new Button(onClick) { text = text };
+        var button = new Button(Clicked(onClick)) { text = text };
         button.AddToClassList("icon-button");
+        HoverSound(button);
         if (!string.IsNullOrEmpty(extraClass))
             button.AddToClassList(extraClass);
         return button;
@@ -49,6 +51,22 @@ public static class MenuWidgets
     {
         var first = container.Query<VisualElement>().Where(e => e.focusable && e.canGrabFocus && e.enabledInHierarchy).First();
         first?.Focus();
+    }
+
+    public static Action Clicked(Action onClick, string sound = UISound.Click) => () =>
+    {
+        UISound.Play(sound);
+        onClick?.Invoke();
+    };
+
+    public static void HoverSound(VisualElement element)
+    {
+        element.RegisterCallback<PointerEnterEvent>(_ =>
+        {
+            if (element.enabledInHierarchy && element.focusController?.focusedElement != element)
+                UISound.Play(UISound.Hover);
+        });
+        element.RegisterCallback<FocusInEvent>(_ => UISound.Play(UISound.Hover));
     }
 
     private static Label OrnamentLabel()

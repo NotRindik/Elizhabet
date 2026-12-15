@@ -4,6 +4,7 @@ using System;
 
 namespace Systems 
 {
+    [Serializable]
     public unsafe class FallDamageMod : BaseModificator, IDisposable
     {
         private FallDamageModComponent _fallDamageMod;
@@ -13,6 +14,7 @@ namespace Systems
         public void Dispose()
         {
             ref var fallDmgC = ref _modComponent.GetModBySystem(this).GetComponentByRef<FallDamageModComponent>();
+            attackComponent.damageModifire.Remove((IntPtr)fallDmgC.damagePtr);
             std.Unsafe.Free(fallDmgC.damagePtr);
             owner.OnUpdate -= Update;
         }
@@ -51,6 +53,7 @@ namespace Systems
         }
     }
 
+    [Serializable]
     public unsafe struct FallDamageModComponent : IComponent
     {
         public DamageComponent* damagePtr;

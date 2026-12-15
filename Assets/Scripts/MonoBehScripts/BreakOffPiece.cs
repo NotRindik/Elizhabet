@@ -9,6 +9,7 @@ public class BreakOffPiece : MonoBehaviour
     [SerializeField] private float speed = 3f;
     [SerializeField] private float upward = 1.5f;
     [SerializeField] private float spin = 300f;
+    [SerializeField] private EventSound breakSound;
 
     private Rigidbody2D _body;
     private HealthComponent _health;
@@ -41,6 +42,7 @@ public class BreakOffPiece : MonoBehaviour
     public void BreakOff()
     {
         transform.SetParent(null, true);
+        if (breakSound && AudioManager.instance) AudioManager.instance.PlayEvent(breakSound, AudioParams.Default, transform.position);
         foreach (var r in GetComponentsInChildren<Renderer>(true))
             r.enabled = true;
         foreach (var c in GetComponentsInChildren<Collider2D>(true))

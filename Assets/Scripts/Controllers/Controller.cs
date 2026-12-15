@@ -47,6 +47,19 @@ public abstract class AbstractEntity : MonoBehaviour
         }
     }
     public abstract T GetControllerComponentDirect<T>();
+
+    public EventInstance PlaySound(string key)
+    {
+        var sounds = GetControllerComponent<EntitySoundsComponent>();
+        return sounds != null ? sounds.Play(key, transform) : default;
+    }
+
+    public EventInstance CreateSound(string key)
+    {
+        var sounds = GetControllerComponent<EntitySoundsComponent>();
+        return sounds != null ? sounds.Create(key, transform) : default;
+    }
+
     public virtual void OnEnable()
     {
         SetActiveAllSys(true);

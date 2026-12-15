@@ -28,6 +28,29 @@ public class RatController : EntityController
     public IInputProvider InputProvider = new RatInputLogic();
 
     public Action<HitInfo> TakeDamageHandler;
+    public float corpseTime = 2f;
+    private bool _dead;
+
+    public override void OnDie(AbstractEntity controller)
+    {
+        var animator = AnimationComponent != null ? AnimationComponent.animator : null;
+        if (animator == null || !animator.HasState(0, Animator.StringToHash(DeathState)))
+        {
+            base.OnDie(controller);
+            return;
+        }
+
+        _dead = true;
+        StopAllCoroutines();
+        SetActiveAllSys(false);
+        MoveComponent.direction = Vector2.zero;
+        baseFields.rb.linearVelocityX = 0f;
+        AnimationComponent.Play(DeathState);
+        Destroy(gameObject, corpseTime);
+    }
+
+    private const string DeathState = "Death";
+
     protected override void Awake()
     {
         MoveComponent.autoUpdate = true;
@@ -35,10 +58,13 @@ public class RatController : EntityController
         SubInputs();
         TakeDamageHandler = (where) =>
         {
-            var hitParticle = Instantiate(particleComponent.hitParticlePrefab,(Vector3)where.GetHitPos(),Quaternion.identity);
-            var bloodParticle = Instantiate(particleComponent.bloodParticlePrefab,(Vector3)where.GetHitPos(),Quaternion.identity);
-            hitParticle.Emit(5);
-            bloodParticle.Emit(20);
+            if (_dead)
+                return;
+            if (particleComponent.hitParticlePrefab)
+                Instantiate(particleComponent.hitParticlePrefab, (Vector3)where.GetHitPos(), Quaternion.identity).Emit(5);
+            if (particleComponent.bloodParticlePrefab)
+                Instantiate(particleComponent.bloodParticlePrefab, (Vector3)where.GetHitPos(), Quaternion.identity).Emit(20);
+            (InputProvider as RatInputLogic)?.Stun();
             StartCoroutine(OnHitProcess());
         };
         
@@ -48,7 +74,10 @@ public class RatController : EntityController
 
     public void OnContactDamage()
     {
-        InputProvider.GetState().Move.Update(true, new Vector2(MoveComponent.direction.x * -1,MoveComponent.direction.y));
+        if (InputProvider is RatInputLogic logic)
+            logic.Pause(logic.BiteWait);
+        else
+            InputProvider.GetState().Move.Update(true, new Vector2(MoveComponent.direction.x * -1,MoveComponent.direction.y));
     }
     
     public void SubInputs()
@@ -188,6 +217,7 @@ public class ContactDamageSystem : BaseSystem,IDisposable
             Vector2 knockDir = ((Vector2)target.transform.position - point).normalized;
             knockDir.Normalize();
                     
+            owner.PlaySound(EntitySoundKeys.Attack);
             OnContactDamage?.Invoke();
             _attackComponent.OnAttackApplied?.Invoke(dmgInfo);
         }
@@ -290,31 +320,81 @@ public class RatInputLogic : IInputProvider, IDisposable
     {
     }
 
+    private int _dir = 1;
+    private float _stunUntil = -1f;
+    private float _waitUntil = -1f;
+    private float _ignoreBlockUntil = -1f;
+    private bool _turnPending;
+
+    public void Stun()
+    {
+        _stunUntil = Time.time + ratInputComponent.stunTime;
+        SetMove(0);
+    }
+
+    public float BiteWait => ratInputComponent.biteWait;
+
+    public void Pause(float duration)
+    {
+        _stunUntil = Mathf.Max(_stunUntil, Time.time + duration);
+        SetMove(0);
+    }
+
+    public void TurnAround()
+    {
+        _dir = -_dir;
+        _turnPending = false;
+        _waitUntil = -1f;
+        _ignoreBlockUntil = Time.time + TurnGrace;
+    }
+
+    private const float TurnGrace = 0.2f;
+
+    private void SetMove(int dir)
+    {
+        if (moveComponent.direction.x == dir && InputState.Move.ReadValue<Vector2>().x == dir)
+            return;
+        InputState.Move.Update(true, new Vector2(dir, 0f));
+    }
+
+    private bool IsBlocked()
+    {
+        Vector2 head = transformPositioning.transformPos[ColorPosNameConst.HEAD].position;
+        RaycastHit2D hit = Physics2D.Raycast(head, Vector2.right * _mono.transform.FacingSign(), ratInputComponent.headDist, ratInputComponent.layer);
+        RaycastHit2D hitGround = Physics2D.Raycast(head, Vector2.down, ratInputComponent.ratDist, ratInputComponent.layer);
+        return hit.collider != null || hitGround.collider == null;
+    }
+
     private IEnumerator AIProcess()
     {
-        var input = new Vector2(UnityEngine.Random.Range(-1, 1) == -1 ? -1 : 1, 0);
-        InputState.Move.Update(true, input);
+        _dir = UnityEngine.Random.value < 0.5f ? -1 : 1;
+        SetMove(_dir);
         while (true)
         {
             yield return null;
+            float now = Time.time;
 
-            RaycastHit2D hit = Physics2D.Raycast(transformPositioning.transformPos[ColorPosNameConst.HEAD].position,
-                Vector2.right * _mono.transform.FacingSign(), ratInputComponent.headDist, ratInputComponent.layer);
-
-            RaycastHit2D hitGround = Physics2D.Raycast(transformPositioning.transformPos[ColorPosNameConst.HEAD].position,
-                Vector2.down, ratInputComponent.ratDist, ratInputComponent.layer);
-
-            if (hit.collider != null || hitGround.collider == null)
+            if (now < _stunUntil || now < _waitUntil)
             {
-                var vector = InputState.Move.ReadValue<Vector2>();
-                input.x = vector.x * -1;
-                InputState.Move.Update(true, input);
+                SetMove(0);
+            }
+            else if (_turnPending)
+            {
+                TurnAround();
+                SetMove(_dir);
+            }
+            else if (now >= _ignoreBlockUntil && IsBlocked())
+            {
+                _turnPending = true;
+                _waitUntil = now + UnityEngine.Random.Range(ratInputComponent.edgeWaitMin, ratInputComponent.edgeWaitMax);
+                SetMove(0);
+            }
+            else
+            {
+                SetMove(_dir);
             }
 
             _animationRules.Tick();
-
-            if (InputState.Move.ReadValue<Vector2>().x == 0)
-                InputState.Move.Update(true, input);
         }
     }
     [Serializable]
@@ -323,6 +403,10 @@ public class RatInputLogic : IInputProvider, IDisposable
         public LayerMask layer;
         public float headDist;
         public float ratDist = 1;
+        public float edgeWaitMin = 0.8f;
+        public float edgeWaitMax = 1.6f;
+        public float stunTime = 1.2f;
+        public float biteWait = 0.8f;
     }
 
     public void OnDrawGizmos()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -44,17 +45,19 @@ public class AudioManagerWrapper : MonoBehaviour
         AudioManager.instance.PlayEventOrClip(filepath, new AudioParams(mixer, volume, pitch, loop));
     }
 
+    private readonly List<ISoundDataProvider> _providers = new();
+
     public void PlaySoundEvent(EventSound eventSound)
     {
         if(!enabled)
             return;
         var inst = AudioManager.instance.CreateEvent(eventSound);
-        if (inst == null)
+        if (!inst.IsValid)
             return;
-        var providers = GetComponents<ISoundDataProvider>();
-        for (int i = 0; i < providers.Length; i++)
+        GetComponents(_providers);
+        for (int i = 0; i < _providers.Count; i++)
         {
-            providers[i].Provide(inst);
+            _providers[i].Provide(inst);
         }
         inst.Start();
     }

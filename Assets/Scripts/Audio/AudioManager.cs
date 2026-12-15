@@ -6,7 +6,7 @@ using UnityEngine.Audio;
 
 public class AudioManager : MonoBehaviour, IGameService, ISoundHost
 {
-    private sealed class ActiveSound
+    private struct ActiveSound
     {
         public AudioSource source;
         public float basePitch;
@@ -31,7 +31,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
     private float _listenerSearch;
 
     public AudioParameterBank parameterBank;
-    public IReadOnlyList<EventInstance> ActiveEvents => _core.Instances;
+    public IReadOnlyList<EventInstanceData> ActiveEvents => _core.Instances;
 
     [SerializeField] private int initialPoolSize = 10;
 
@@ -160,6 +160,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
                 {
                     s.source.Pause();
                     s.paused = true;
+                    _active[i] = s;
                 }
                 continue;
             }
@@ -169,6 +170,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
             {
                 s.source.UnPause();
                 s.paused = false;
+                _active[i] = s;
             }
         }
 
@@ -195,12 +197,16 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
         ReturnSource(source);
     }
 
-    void ISoundHost.Attach(EventInstance instance)
+    EventInstanceData ISoundHost.RentInstance(EventSound sound) => _core.Rent(sound, this);
+
+    void ISoundHost.ReleaseInstance(EventInstanceData instance) => _core.Release(instance);
+
+    void ISoundHost.Attach(EventInstanceData instance)
     {
         _core.Attach(instance);
     }
 
-    bool ISoundHost.Admit(EventInstance instance) => _core.Admit(instance, Time.unscaledTime, TryGetListener(out var lp) ? lp : null);
+    bool ISoundHost.Admit(EventInstanceData instance) => _core.Admit(instance, Time.unscaledTime, TryGetListener(out var lp) ? lp : null);
 
     public bool TryGetGlobal(string name, out float value) => _core.TryGetGlobal(name, out value);
 
@@ -223,11 +229,11 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
         return _listener != null;
     }
 
-    void ISoundHost.SetSnapshot(object owner, AudioMixerSnapshot snapshot, float weight) => _core.SetSnapshot(owner, snapshot, weight);
+    void ISoundHost.SetSnapshot(object owner, int id, AudioMixerSnapshot snapshot, float weight) => _core.SetSnapshot(owner, id, snapshot, weight);
 
     public PlaylistState Playlist(Instrument instrument) => _core.Playlist(instrument);
 
-    public EventInstance CreateEvent(EventSound sound) => sound != null ? new EventInstance(sound, this) : null;
+    public EventInstance CreateEvent(EventSound sound) => sound != null ? new EventInstance(_core.Rent(sound, this)) : default;
 
     public EventInstance PlayEvent(EventSound sound) => PlayEvent(sound, AudioParams.Default);
 
@@ -248,7 +254,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
         if (sound == null)
         {
             Debug.LogError($"Could not load audio event '{path}'.");
-            return null;
+            return default;
         }
         return PlayEvent(sound, p);
     }
@@ -264,21 +270,21 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
     public EventInstance PlayEvent(EventSound sound, AudioParams p)
     {
         if (sound == null || !sound.IsModern)
-            return null;
+            return default;
         return CreateEvent(sound).Start(p);
     }
 
     public EventInstance PlayEvent(EventSound sound, AudioParams p, Vector3 position)
     {
         if (sound == null || !sound.IsModern)
-            return null;
+            return default;
         return CreateEvent(sound).SetPosition(position).Start(p);
     }
 
     public EventInstance PlayEvent(EventSound sound, AudioParams p, Transform follow)
     {
         if (sound == null || !sound.IsModern)
-            return null;
+            return default;
         return CreateEvent(sound).Follow(follow).Start(p);
     }
 

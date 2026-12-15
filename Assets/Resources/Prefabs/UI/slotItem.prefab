@@ -203,6 +203,8 @@ MonoBehaviour:
   currPage: 0
   slotIndex: 0
   sourceSlot: {fileID: 0}
+  grabSound: {fileID: 11400000, guid: 37c0c0d5cebec6f4e9cfe7b40ff9b306, type: 2}
+  placeSound: {fileID: 11400000, guid: 9d4ed35cf3d50c246b60c84243873e15, type: 2}
 --- !u!225 &928014791763440621
 CanvasGroup:
   m_ObjectHideFlags: 0

@@ -882,10 +882,11 @@ namespace std
             if (delay > 0f)
                 yield return new WaitForSeconds(delay);
 
+            var wait = new WaitForSeconds(interval);
             while (true)
             {
                 action?.Invoke();
-                yield return new WaitForSeconds(interval);
+                yield return wait;
             }
         }
         public static IEnumerator InvokeRepeatedly(Action action, float interval, Func<bool> stopCondition, float delay = 0f)
@@ -893,13 +894,14 @@ namespace std
             if (delay > 0f)
                 yield return new WaitForSeconds(delay);
 
+            var wait = new WaitForSeconds(interval);
             while (true)
             {
                 if (stopCondition != null && stopCondition())
                     yield break;
 
                 action?.Invoke();
-                yield return new WaitForSeconds(interval);
+                yield return wait;
             }
         }
 

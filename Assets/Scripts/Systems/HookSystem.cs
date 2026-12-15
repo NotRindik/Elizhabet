@@ -67,7 +67,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
         float sfxTime = 0.1f;
         _baseFields.rb.bodyType = RigidbodyType2D.Dynamic;
         _baseFields.rb.gravityScale = 0;
-        AudioManager.instance.PlayEvent($"{FileManager.Events}Player/HookStuck");
+        owner.PlaySound(EntitySoundKeys.HookStuck);
         foreach (var system in ((Controller)owner).Systems.Values)
         {
             if (system is IStopCoroutineSafely safe && !(system is HookSystem))
@@ -112,7 +112,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
             sfxTime -= Time.fixedDeltaTime;
             if (sfxTime <= 0f)
             {
-                AudioManager.instance.PlayEvent($"{FileManager.Events}Player/HookPulling");
+                owner.PlaySound(EntitySoundKeys.HookPulling);
                 sfxTime = 0.1f;
             }
 
@@ -134,7 +134,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
         Vector2 screenPos = Pointer.current.position.ReadValue();
         Vector3 worldMousePos = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -Camera.main.transform.position.z));
         Vector2 mouseWorldPos2D = new Vector2(worldMousePos.x, worldMousePos.y);
-        var audio = AudioManager.instance.PlayEvent($"{FileManager.Events}Player/HookOut");
+        var audio = owner.PlaySound(EntitySoundKeys.HookOut);
         inst = Object.Instantiate(_hookComponent.hookPrefab,_colorPositioning.pointsGroup[ColorPosNameConst.TAZ].FirstActivePoint(),Quaternion.identity);
         var boobsStartPos = _colorPositioning.pointsGroup[ColorPosNameConst.TAZ].FirstActivePoint();
         Vector2 dir = (mouseWorldPos2D - boobsStartPos).normalized;
@@ -161,7 +161,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
                 yield return HookGrabProcess(lastPos,inst);
         }
         
-        audio?.Stop();
+        audio.Stop();
         Object.Destroy(inst.gameObject);
         _hookComponent.HookGrabProcess = null;
     }

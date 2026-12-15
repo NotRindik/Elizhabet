@@ -39,6 +39,7 @@ namespace States
         public override void Enter()
         {
             Transform pivot = _pivotsC.mainPivot.transform;
+            entity.PlaySound(EntitySoundKeys.Pogo);
             _spriteFlipSys.IsActive = false;
             _tween?.Kill();
             var rb = _baseFields.rb;

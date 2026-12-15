@@ -109,7 +109,7 @@ namespace Systems
             var inst = AudioManager.instance.CreateEvent(_meleeEffectComponent.hitSound);
             var enemy = hit.Target;
             
-            if (inst != null)
+            if (inst.IsValid)
             {
                 inst.SetData(new MaterialData()
                 {

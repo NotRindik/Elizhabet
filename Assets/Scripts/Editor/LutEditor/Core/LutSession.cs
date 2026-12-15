@@ -19,7 +19,8 @@ namespace LutEditor
         View = 16,
         Pixels = 32,
         Tool = 64,
-        Focus = 128
+        Focus = 128,
+        Anchors = 256
     }
 
     public enum FrameViewMode
@@ -175,6 +176,7 @@ namespace LutEditor
             ResetEditState();
             if (Layers.Count == 0)
                 TryRestoreBase();
+            RestoreAnchors();
             RebuildAll();
             Raise(LutChange.Frames | LutChange.Selection | LutChange.Pixels);
             return Frames.Count > 0;

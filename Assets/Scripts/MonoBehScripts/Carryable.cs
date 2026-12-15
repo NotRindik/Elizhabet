@@ -30,6 +30,13 @@ public class Carryable : MonoBehaviour
     public float selfDamageCooldown = 0.25f;
     public float thrownTime = 2f;
 
+    [Header("Sound")]
+    public EventSound grabSound;
+    public EventSound releaseSound;
+    public EventSound throwSound;
+    public EventSound impactSound;
+    public float minSoundSpeed = 2f;
+
     private Rigidbody2D _body;
     private Collider2D _collider;
     private Collider2D[] _solids = { };
@@ -137,6 +144,13 @@ public class Carryable : MonoBehaviour
         transform.rotation = Quaternion.identity;
         _carrierColliders = by.GetComponentsInChildren<Collider2D>();
         SetIgnore(true);
+        PlaySound(grabSound);
+    }
+
+    private void PlaySound(EventSound sound)
+    {
+        if (sound != null && AudioManager.instance != null)
+            AudioManager.instance.PlayEvent(sound, AudioParams.Default, transform.position);
     }
 
     public void MoveTo(Vector2 pos)
@@ -202,6 +216,7 @@ public class Carryable : MonoBehaviour
         _lastVelocity = velocity;
         HideVisual();
         SetIgnore(false);
+        PlaySound(thrower ? throwSound : releaseSound);
     }
 
     private void SetIgnore(bool ignore)
@@ -299,6 +314,7 @@ public class Carryable : MonoBehaviour
     {
         if (IsHeld) return;
         float speed = _lastVelocity.magnitude;
+        if (speed >= minSoundSpeed) PlaySound(impactSound);
         if (speed < minImpactSpeed) return;
 
         var target = other.collider.GetComponentInParent<AbstractEntity>();

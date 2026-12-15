@@ -9848,6 +9848,7 @@ MonoBehaviour:
   - rid: 3099290897806000223
   - rid: 3099290897806000226
   - rid: 3099290897806000236
+  - rid: 6382645636129969203
   systems:
   - rid: 3099290890881466460
   - rid: 3099290890881466461
@@ -10041,6 +10042,17 @@ MonoBehaviour:
         events: []
         previousNormalizedTime: 0
         previousStateHash: 0
+    - rid: 6382645636129969203
+      type: {class: EntitySoundsComponent, ns: , asm: Assembly-CSharp}
+      data:
+        sounds:
+          _serializedList:
+          - Key: Hurt
+            Value: {fileID: 11400000, guid: a5e432309a465b044a2271f007b70bcd, type: 2}
+          - Key: Death
+            Value: {fileID: 11400000, guid: 2cc47e6c4613ed14e9a98b0a3e7d9779, type: 2}
+          - Key: Alert
+            Value: {fileID: 11400000, guid: d7257697dd38df84c8aadbe215f06dc8, type: 2}
 --- !u!50 &7548780425816680359
 Rigidbody2D:
   serializedVersion: 5
