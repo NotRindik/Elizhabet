@@ -15,6 +15,7 @@ public class ForegroundOccluder : MonoBehaviour
     private static readonly int PixelsId = Shader.PropertyToID("_RevealPixels");
 
     [SerializeField] private Material revealMaterial;
+    [SerializeField] private Transform[] extraRoots = { };
     [SerializeField] private string minSortingLayer = "Default";
     [SerializeField] private int minSortingOrder = 26;
     [SerializeField] private float anticipation = 0.6f;
@@ -44,9 +45,17 @@ public class ForegroundOccluder : MonoBehaviour
     private void Awake()
     {
         _block = new MaterialPropertyBlock();
-        foreach (var r in GetComponentsInChildren<Renderer>(true))
+        Collect(transform);
+        foreach (var root in extraRoots)
+            if (root)
+                Collect(root);
+    }
+
+    private void Collect(Transform root)
+    {
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
         {
-            if (r is not SpriteRenderer && r is not TilemapRenderer)
+            if (r is SpriteMask)
                 continue;
             if (!Prepare(r))
                 continue;
@@ -60,6 +69,16 @@ public class ForegroundOccluder : MonoBehaviour
     {
         if (r.GetComponentInParent<AbstractEntity>(true) != null)
             return false;
+        if (IsForegroundOrder(r))
+            return true;
+        for (var t = r.transform.parent; t; t = t.parent)
+            if (t.TryGetComponent<Renderer>(out var parent) && IsForegroundOrder(parent))
+                return true;
+        return false;
+    }
+
+    private bool IsForegroundOrder(Renderer r)
+    {
         var group = r.GetComponentInParent<SortingGroup>(true);
         int layerId = group ? group.sortingLayerID : r.sortingLayerID;
         int order = group ? group.sortingOrder : r.sortingOrder;

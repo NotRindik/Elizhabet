@@ -50,6 +50,9 @@ Shader "Eliza/Sprite Lit"
         [HideInInspector] _RevealCenter ("Center", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RevealAmount ("Amount", Range(0, 1)) = 0
 
+        [Main(Mesh, _MESH_ON, off, off)] _UseMesh ("3D меш#Для MeshRenderer: не используется флип и цвет спрайта/вершин, цвет берётся отсюда. Освещение 2D, вспышка, сокрытие переднего плана и остальное работают как у спрайтов", Float) = 0
+        [Sub(Mesh)] _MeshColor ("Цвет", Color) = (1, 1, 1, 1)
+
         [Main(Render, _, off, off)] _RenderGroup ("Render", Float) = 0
         [Sub(Render)] _Cutoff ("Alpha Clip", Range(0, 1)) = 0
         [SubEnum(Render, UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
@@ -67,6 +70,7 @@ Shader "Eliza/Sprite Lit"
     #pragma shader_feature_local _CORRECTION_ON
     #pragma shader_feature_local _EMISSION_ON
     #pragma shader_feature_local _DUST_ON
+    #pragma shader_feature_local _MESH_ON
 
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
     TEXTURE2D(_LUT);   SAMPLER(sampler_LUT);
@@ -109,6 +113,7 @@ Shader "Eliza/Sprite Lit"
         float _DustTracks;
         float _DustAmount;
         float _DustLocal;
+        float4 _MeshColor;
     CBUFFER_END
 
     half3 ApplyCorrection(half3 rgb)
@@ -414,7 +419,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
                 o.spritePos = input.positionOS.xy;
+#if !defined(_MESH_ON)
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+#endif
                 o.worldPos = TransformObjectToWorld(input.positionOS);
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
@@ -424,7 +431,11 @@ Shader "Eliza/Sprite Lit"
 #endif
                 o.uv = input.uv;
                 o.screenPosition = ComputeScreenPos(o.positionCS);
+#if defined(_MESH_ON)
+                o.color = _MeshColor;
+#else
                 o.color = input.color * _RendererColor * unity_SpriteColor;
+#endif
                 return o;
             }
 
@@ -495,7 +506,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
                 o.spritePos = input.positionOS.xy;
+#if !defined(_MESH_ON)
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+#endif
                 o.worldPos = TransformObjectToWorld(input.positionOS).xy;
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
@@ -503,7 +516,11 @@ Shader "Eliza/Sprite Lit"
                 o.normalWS = TransformObjectToWorldDir(input.normal);
                 o.tangentWS = TransformObjectToWorldDir(input.tangent.xyz);
                 o.bitangentWS = cross(o.normalWS, o.tangentWS) * input.tangent.w;
+#if defined(_MESH_ON)
+                o.color = _MeshColor;
+#else
                 o.color = input.color * unity_SpriteColor;
+#endif
                 return o;
             }
 
@@ -562,7 +579,9 @@ Shader "Eliza/Sprite Lit"
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
                 o.spritePos = input.positionOS.xy;
+#if !defined(_MESH_ON)
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+#endif
                 o.worldPos = TransformObjectToWorld(input.positionOS);
 
                 o.positionCS = TransformObjectToHClip(input.positionOS);
@@ -570,7 +589,11 @@ Shader "Eliza/Sprite Lit"
                 o.positionWS = TransformObjectToWorld(input.positionOS);
 #endif
                 o.uv = input.uv;
+#if defined(_MESH_ON)
+                o.color = _MeshColor;
+#else
                 o.color = input.color * _RendererColor * unity_SpriteColor;
+#endif
                 return o;
             }
 
@@ -632,13 +655,19 @@ Shader "Eliza/Sprite Lit"
 #if defined(_DUST_ON)
                 UNITY_SKINNED_VERTEX_COMPUTE(input);
                 SetUpSpriteInstanceProperties();
+#if !defined(_MESH_ON)
                 input.positionOS = UnityFlipSprite(input.positionOS, unity_SpriteProps.xy);
+#endif
                 o.positionCS = TransformObjectToHClip(input.positionOS);
 #else
                 o.positionCS = float4(0, 0, -2, 1);
 #endif
                 o.uv = input.uv;
+#if defined(_MESH_ON)
+                o.color = _MeshColor;
+#else
                 o.color = input.color * _RendererColor * unity_SpriteColor;
+#endif
                 return o;
             }
 

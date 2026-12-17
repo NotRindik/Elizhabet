@@ -68,6 +68,12 @@ Shader "Eliza/FX Noise"
         [Sub(Render)] _Cutoff ("Alpha Clip", Range(0, 1)) = 0
 
         [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
+        [HideInInspector] _RevealRadius ("Radius", Float) = 2.5
+        [HideInInspector] _RevealSoftness ("Softness", Float) = 0.75
+        [HideInInspector] _RevealInsideAlpha ("Inside Alpha", Range(0, 1)) = 0.15
+        [HideInInspector] _RevealPixels ("Pixels", Float) = 32
+        [HideInInspector] _RevealCenter ("Center", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RevealAmount ("Amount", Range(0, 1)) = 0
     }
 
     HLSLINCLUDE
@@ -75,6 +81,7 @@ Shader "Eliza/FX Noise"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
     #include "Assets/Resources/Shaders/HLSL/FxNoise.hlsl"
     #include "Assets/Resources/Shaders/HLSL/FxForces.hlsl"
+    #include "Assets/Resources/Shaders/HLSL/ForegroundReveal.hlsl"
 
     #pragma shader_feature_local _SPACE_WORLD _SPACE_OBJECT _SPACE_UV
     #pragma shader_feature_local _COLOR_TINT _COLOR_GRADIENT _COLOR_RAMP
@@ -126,6 +133,12 @@ Shader "Eliza/FX Noise"
         float _DrawColor;
         float _Scatter;
         float _Cutoff;
+        float _RevealRadius;
+        float _RevealSoftness;
+        float _RevealInsideAlpha;
+        float _RevealPixels;
+        float4 _RevealCenter;
+        float _RevealAmount;
     CBUFFER_END
 
     TEXTURE2D(_FxUnionTex);
@@ -242,6 +255,7 @@ Shader "Eliza/FX Noise"
     half4 FxSurface(FxInput i)
     {
         FxOutput o = FxEvaluate(i);
+        o.alpha *= RevealAlpha(i.positionWS, _RevealCenter, _RevealAmount, _RevealRadius, _RevealSoftness, _RevealInsideAlpha, _RevealPixels);
 #if defined(_COLOR_TINT) || !(defined(_COLOR_GRADIENT) || defined(_COLOR_RAMP))
         return half4(o.rgb * o.density, o.alpha);
 #else
