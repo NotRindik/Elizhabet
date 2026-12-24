@@ -22,7 +22,7 @@ namespace LutEditor
         private const int UndoLimit = 100;
         public const string BackupFolder = "LutBackup~";
         private const string NewWeightsList = "new-weights.txt";
-        private const string ClothesRoot = "Assets/Resources/Sprites/Clothes";
+        private const string ClothesRoot = "Assets/_Main/Sprites/Clothes";
 
         public LutTool Tool { get; private set; } = LutTool.Pencil;
         public Color32 BrushColor { get; private set; }

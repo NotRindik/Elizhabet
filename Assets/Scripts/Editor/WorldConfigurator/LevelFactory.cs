@@ -11,11 +11,11 @@ namespace WorldMapEditor
 {
     public static class LevelFactory
     {
-        const string Prefabs = "Assets/Resources/Prefabs/";
-        const string GroundMaterial = "Assets/Resources/Shaders/Material/Environment.mat";
-        const string RevealMaterial = "Assets/Resources/Shaders/Material/ForegroundReveal.mat";
+        const string Prefabs = "Assets/_Main/Prefabs/";
+        const string GroundMaterial = "Assets/_Main/Shaders/Material/Environment.mat";
+        const string RevealMaterial = "Assets/_Main/Shaders/Material/ForegroundReveal.mat";
 
-        static readonly string[] core = { "Entities/__ Managers", "Entities/& Eizhabethth", "Main Camera", "PlayerCamera", "GlobalLight" };
+        static readonly string[] core = { "Entities/__ Managers", "Entities/& Eizhabethth", "Services/Main Camera", "Services/PlayerCamera", "Envoirment/Lights/GlobalLight" };
 
         public static string AskPath(string folder)
         {

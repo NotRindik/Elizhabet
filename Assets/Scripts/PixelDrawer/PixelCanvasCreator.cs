@@ -10,7 +10,7 @@ public static class PixelCanvasCreator
         var layer1 = new GameObject("Layer1");
         var obj = new GameObject("PixelCanvas");
         var pixelCanvas = obj.AddComponent<PixelCanvas>();
-        pixelCanvas.assetFolder = "Assets/Resources/Sprites/WorldArt";
+        pixelCanvas.assetFolder = PixelCanvas.DefaultArtFolder;
         pixelCanvas.pixelsPerUnit = PixelDrawerAssets.Settings.defaultPixelsPerUnit;
 
 

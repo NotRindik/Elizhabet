@@ -22,7 +22,9 @@ public class PixelCanvas : MonoBehaviour
     [Tooltip("The layer grows in steps of this many pixels (aligned to a grid), so resizing is rare.")]
     [Min(1)] public int growStep = 64;
 
-    public string assetFolder = "Assets/Resources/Sprites/WorldArt";
+    public const string DefaultArtFolder = "Assets/_Main/Sprites/WorldArt";
+    public const string LegacyArtFolder = "Assets/Resources/Sprites/WorldArt";
+    public string assetFolder = DefaultArtFolder;
 
     [Header("Tiling (seamless textures)")]
     [Tooltip("Painting wraps around the tile rectangle (0,0)-(tile size) on the chosen axes, copies of the layer are previewed around it.")]

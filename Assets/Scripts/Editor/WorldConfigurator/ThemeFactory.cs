@@ -9,10 +9,10 @@ namespace WorldMapEditor
     public class ThemeFactory
     {
         const string EventFolder = "Assets/Resources/Audio/SFX/_EventInst/";
-        const string MixerPath = "Assets/AudioChannels/Main.mixer";
+        const string MixerPath = "Assets/_Main/Audio/Main.mixer";
 
-        public static readonly ThemeFactory Music = new("Music", "Assets/Resources/Audio/Music", "Music", TimeScaleReaction.Ignore);
-        public static readonly ThemeFactory Ambience = new("Ambience", "Assets/Resources/Audio/SFX/Environment", "World", TimeScaleReaction.Default);
+        public static readonly ThemeFactory Music = new("Music", "Assets/_Main/Audio/Music", "Music", TimeScaleReaction.Ignore);
+        public static readonly ThemeFactory Ambience = new("Ambience", "Assets/_Main/Audio/SFX/Environment", "World", TimeScaleReaction.Default);
 
         public string Name { get; }
         readonly string clipFolder;

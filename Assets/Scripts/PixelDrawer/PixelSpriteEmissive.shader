@@ -130,7 +130,7 @@ Shader "PixelDrawer/SpriteEmissive"
                 return lerp(rgb, (half3)mixed, (half)saturate(back.a));
             }
 
-            #include "Assets/Resources/Shaders/HLSL/ForegroundReveal.hlsl"
+            #include "Assets/_Main/Shaders/HLSL/ForegroundReveal.hlsl"
 
             float4 _RevealCenter;
             float _RevealAmount;

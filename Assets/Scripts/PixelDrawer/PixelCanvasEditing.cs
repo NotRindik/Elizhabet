@@ -774,6 +774,11 @@ public static class PixelCanvasEditing
             canvas.assetFolder = DefaultFolder(canvas);
             EditorUtility.SetDirty(canvas);
         }
+        if(canvas.assetFolder == PixelCanvas.LegacyArtFolder)
+        {
+            canvas.assetFolder = PixelCanvas.DefaultArtFolder;
+            EditorUtility.SetDirty(canvas);
+        }
         PixelDrawerAssets.EnsureFolder(canvas.assetFolder);
         return canvas.assetFolder;
     }
