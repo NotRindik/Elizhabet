@@ -18,6 +18,7 @@ public class ArmorSystem : BaseSystem, IDisposable
     private readonly Dictionary<ArmourPart, ItemStack> _lastVisibleStack = new();
 
     private readonly ItemStack[] _lastKnown = new ItemStack[6];
+    private readonly ArmourItemComponent[] _equipped = new ArmourItemComponent[6];
 
     private PlayerSaveLoadManager _saveLoad;
 
@@ -97,20 +98,21 @@ public class ArmorSystem : BaseSystem, IDisposable
         var previous = _lastKnown[index];
         if (ReferenceEquals(previous, current)) return;
 
-        if (previous != null)
+        var prevArmour = _equipped[index];
+        if (prevArmour != null)
         {
-            var prevArmour = previous.GetItemComponent<ArmourItemComponent>();
-            if (prevArmour != null) prevArmour.isEquiped = false;
-            if (isProtective && prevArmour != null) _protectionComponent.RemoveModifire(prevArmour);
+            prevArmour.isEquiped = false;
+            if (isProtective) _protectionComponent.RemoveModifire(prevArmour);
         }
 
-        if (current != null)
+        var currArmour = current?.GetItemComponent<ArmourItemComponent>();
+        if (currArmour != null)
         {
-            var currArmour = current.GetItemComponent<ArmourItemComponent>();
-            if (currArmour != null) currArmour.isEquiped = true;
-            if (isProtective && currArmour != null) _protectionComponent.AddModifire(currArmour);
+            currArmour.isEquiped = true;
+            if (isProtective) _protectionComponent.AddModifire(currArmour);
         }
 
+        _equipped[index] = currArmour;
         _lastKnown[index] = current;
     }
 }

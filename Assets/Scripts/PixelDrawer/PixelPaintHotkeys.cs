@@ -35,6 +35,11 @@ public static class PixelPaintHotkeys
     {
         var e = Event.current;
         if(e == null || (e.type != EventType.KeyDown && e.type != EventType.KeyUp)) return;
+        if(e.type == EventType.KeyDown && !EditorGUIUtility.editingTextField && EditorWindow.focusedWindow is PixelLayersWindow timeline && timeline.HandleSelectionKey(e.keyCode))
+        {
+            e.Use();
+            return;
+        }
         if(ToolManager.activeToolType != typeof(PixelPaintTool)) return;
         if(EditorGUIUtility.editingTextField) return;
         if(EditorWindow.focusedWindow is SceneView) return;
@@ -413,6 +418,15 @@ public static class PixelPaintHotkeys
         {
             int dx, dy;
 
+            if(PixelFrameScope.IsMulti(layer) &&
+               ArrowDelta(e, out dx, out dy))
+            {
+                if(PixelFloating.BeginFromLayer(layer))
+                    PixelFloating.Nudge(dx, dy);
+                Consume(e, view);
+                return;
+            }
+
             if(ArrowDelta(e, out dx, out dy) &&
                PixelSelection.For(layer.Root) == null)
             {
@@ -603,6 +617,13 @@ public static class PixelPaintHotkeys
         if(layer == null || layer.locked) return;
 
         PixelFloating.CommitIfActive();
+
+        if(PixelFrameScope.IsMulti(layer))
+        {
+            PixelClip.Erase(layer, PixelFrameScope.Frames(layer));
+            return;
+        }
+
         PixelHistory.BeginStroke(layer);
         PixelOps.ClearSelection(layer);
         PixelCanvasEditing.Apply();
@@ -618,7 +639,7 @@ public static class PixelPaintHotkeys
         Color32[] data;
         int w, h;
 
-        if(!PixelClipboard.Capture(layer, false, out data, out w, out h))
+        if(!PixelClipboard.Capture(layer, false, out data, out w, out h, out _))
         {
             EditorUtility.DisplayDialog(
                 "Pixel Canvas",

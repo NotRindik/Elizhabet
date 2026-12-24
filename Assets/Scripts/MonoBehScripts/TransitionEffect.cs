@@ -10,6 +10,7 @@ public class TransitionEffect : MonoBehaviour, IGameService
     public Image transitionImage;
 
     public bool IsBlending { get; private set; }
+    public bool IsCovered { get; private set; }
 
     [SerializeField] private float maxHoldTime = 6f;
     private int _holds;
@@ -62,6 +63,7 @@ public class TransitionEffect : MonoBehaviour, IGameService
     private IEnumerator BlendRoutine(float from, float to, float duration, string effectName = "", Action onFinish = null)
     {
         IsBlending = true;
+        IsCovered = true;
 
         float time = 0f;
         if (!string.IsNullOrEmpty(effectName))
@@ -87,6 +89,7 @@ public class TransitionEffect : MonoBehaviour, IGameService
         transitionImage.material.SetFloat("_Blend", to);
 
         IsBlending = false;
+        IsCovered = to > 0f;
         currentRoutine = null;
         onFinish?.Invoke();
     }

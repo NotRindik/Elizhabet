@@ -38,6 +38,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
     public AudioMixerGroup musicMixer;
     public AudioMixerGroup sfxMixer;
     public AudioMixerGroup voicesMixer;
+    public AudioMixerGroup uiMixer;
 
     private Transform sfxRoot;
     public void Init()
@@ -179,6 +180,8 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
     }
 
     AudioMixerGroup ISoundHost.DefaultOutput => sfxMixer;
+
+    public float ReverbMix(AudioMixerGroup output) => output == musicMixer || output == voicesMixer || output == uiMixer ? 0f : 1f;
 
     AudioSource ISoundHost.Rent()
     {
@@ -375,6 +378,7 @@ public class AudioManager : MonoBehaviour, IGameService, ISoundHost
             mixer = sfxMixer;
 
         effectSource.outputAudioMixerGroup = mixer;
+        effectSource.reverbZoneMix = ReverbMix(mixer);
         effectSource.volume = p.volume;
         effectSource.spatialBlend = 0;
         effectSource.loop = p.loop;

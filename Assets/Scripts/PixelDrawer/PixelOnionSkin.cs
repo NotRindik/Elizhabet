@@ -11,6 +11,8 @@ public static class PixelOnionSkin
     static readonly Color before = new Color(1f, 0.25f, 0.25f, 1f);
     static readonly Color after = new Color(0.25f, 1f, 0.25f, 1f);
 
+    static readonly Color trail = new Color(0.35f, 0.65f, 1f, 1f);
+
     private static Material _material;
     
     static Material material
@@ -93,6 +95,23 @@ public static class PixelOnionSkin
                 if(back >= 0) DrawFrame(layer, layer.art.frames[Mathf.Min(back, count - 1)], shown, before, fade);
                 if(next < canvas.FrameCount) DrawFrame(layer, layer.art.frames[Mathf.Min(next, count - 1)], shown, after, fade);
             }
+        }
+        Handles.EndGUI();
+    }
+
+    public static void DrawTrail(PixelLayer layer, List<int> frames)
+    {
+        var art = layer.art;
+        if(art == null || !layer.visible) return;
+        var shown = art.SpriteOf(layer.CurrentFrame);
+        var drawn = new HashSet<Sprite>();
+        var alpha = Mathf.Clamp(0.7f / Mathf.Pow(frames.Count, 0.3f), 0.2f, 0.5f);
+        Handles.BeginGUI();
+        for(var i = 0; i < frames.Count; i++)
+        {
+            if(frames[i] >= art.frames.Count || frames[i] == layer.Root.frame) continue;
+            var frame = art.frames[frames[i]];
+            if(drawn.Add(art.SpriteOf(frame))) DrawFrame(layer, frame, shown, trail, alpha);
         }
         Handles.EndGUI();
     }

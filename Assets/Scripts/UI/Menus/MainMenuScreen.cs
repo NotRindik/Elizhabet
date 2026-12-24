@@ -50,6 +50,11 @@ public class MainMenuScreen : MonoBehaviour
         _root.schedule.Execute(() => MenuWidgets.FocusFirst(_main)).ExecuteLater(50);
     }
 
+    private void Start()
+    {
+        SettingsView.ApplySavedSettings(mixer);
+    }
+
     private void OnDisable()
     {
         _root?.UnregisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);

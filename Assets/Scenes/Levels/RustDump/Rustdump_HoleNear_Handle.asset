@@ -22,8 +22,8 @@ MonoBehaviour:
     PrefabModifications: []
     SerializationNodes: []
   exit: UpeerHole
-  asset: {fileID: 11400000, guid: 0e62d3f68068d3f448f9b1b1ca1e7c11, type: 2}
-  Enter: BigDownHole
+  asset: {fileID: 0}
+  Enter: 
 --- !u!114 &-2640560095794278247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -122,3 +122,15 @@ MonoBehaviour:
   - {fileID: -2951135161970590668}
   - {fileID: -907429452502585970}
   - {fileID: -1380038143513972493}
+  group: {fileID: -1534505315305694914, guid: 3fd282a5b559cd84d9f1e813ae16e232, type: 2}
+  title: 
+  music:
+    mode: 2
+    sound: {fileID: 0}
+    volume: 1
+    fade: 2
+  ambience:
+    mode: 2
+    sound: {fileID: 0}
+    volume: 1
+    fade: 2

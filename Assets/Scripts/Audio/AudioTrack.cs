@@ -88,6 +88,7 @@ public class AudioTrack
         source.pitch = pitch;
 
         source.outputAudioMixerGroup = mixer;
+        source.reverbZoneMix = 0f;
     }
 
     private AudioSource CreateSource()

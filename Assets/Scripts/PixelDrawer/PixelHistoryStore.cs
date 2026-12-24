@@ -35,9 +35,14 @@ public class PixelHistoryStore : ScriptableObject
         public Vector2Int shift;
         public bool hasTrim;
         public RectInt trimBefore;
+        public bool hasBefore;
+        public bool hasAfter;
+        public PixelTimelineState before;
+        public PixelTimelineState after;
     }
 
     public List<StoredStep> steps = new List<StoredStep>();
+    public List<PixelArtAsset.FrameData> pixelData = new List<PixelArtAsset.FrameData>();
     public PixelUndoProxy proxy;
     public int position;
     public int dropped;

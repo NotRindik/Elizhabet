@@ -624,7 +624,7 @@ public class PixelMoveTool : PixelSubTool
     {
         layer = c.layer;
         var mask = PixelSelection.For(layer.Root);
-        if(mask == null)
+        if(mask == null && !PixelFrameScope.IsMulti(layer))
         {
             var b = PixelCanvasEditing.Bounds(layer);
             if(b.width <= 0 || b.height <= 0) return;

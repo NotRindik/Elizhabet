@@ -453,13 +453,175 @@
     display: none;
 }
 
+.pd-tl-cell--smart {
+    background-color: rgba(70, 200, 190, 0.18);
+}
+
+.pd-tl-cell--smart.pd-tl-cell--current {
+    background-color: rgba(70, 200, 190, 0.42);
+}
+
+.pd-cel--smart {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    rotate: 45deg;
+    background-color: rgb(90, 215, 205);
+}
+
+.pd-tl-head-cell--smart {
+    color: rgb(90, 215, 205);
+}
+
+.pd-tl-head-cell--block {
+    width: 84px;
+    color: rgb(150, 235, 228);
+    background-color: rgb(34, 74, 74);
+}
+
+.pd-tl-head-cell--block.pd-tl-head-cell--current {
+    background-color: rgb(40, 100, 110);
+}
+
+.pd-tl-cell--picked {
+    background-color: rgba(120, 160, 255, 0.30);
+}
+
+.pd-tl-cell--picked.pd-tl-cell--current {
+    background-color: rgba(120, 160, 255, 0.50);
+}
+
+.pd-tl-head-cell--picked {
+    background-color: rgb(48, 74, 126);
+    color: rgb(230, 235, 255);
+}
+
+.pd-tl-head-cell--picked.pd-tl-head-cell--current {
+    background-color: rgb(84, 134, 230);
+}
+
+.pd-sel-label {
+    color: rgb(150, 185, 255);
+    margin-right: 4px;
+}
+
+.pd-tl-playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: rgb(120, 170, 255);
+}
+
+.pd-tl-cell--block {
+    width: 84px;
+    align-items: stretch;
+    padding: 3px 2px;
+}
+
+.pd-block {
+    flex-grow: 1;
+    border-radius: 3px;
+    font-size: 9px;
+    padding: 0;
+    -unity-text-align: middle-center;
+}
+
+.pd-block--smart {
+    background-color: rgb(44, 120, 116);
+    color: rgb(225, 250, 248);
+    border-width: 1px;
+    border-color: rgb(90, 215, 205);
+}
+
+.pd-block--drawn {
+    color: rgb(225, 225, 230);
+    border-width: 1px;
+    border-color: rgb(120, 120, 132);
+}
+
+.pd-block--hold {
+    margin: 6px 0;
+    background-color: rgba(255, 255, 255, 0.07);
+}
+
+.pd-tl-cell--scope {
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-top-color: rgb(80, 190, 255);
+    border-bottom-color: rgb(80, 190, 255);
+}
+
+.pd-tl-middle {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.pd-smart-panel {
+    width: 250px;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    background-color: rgb(40, 40, 46);
+    border-left-width: 1px;
+    border-left-color: rgb(22, 22, 25);
+}
+
+.pd-smart-panel--hidden {
+    display: none;
+}
+
+.pd-smart-panel .unity-base-field__label {
+    min-width: 64px;
+}
+
+.pd-drag-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: rgb(255, 200, 90);
+}
+
+.pd-cel--chain {
+    background-color: rgb(255, 196, 92);
+}
+
+.pd-cel-chain {
+    position: absolute;
+    left: -12px;
+    width: 20px;
+    height: 4px;
+    top: 9px;
+    background-color: rgb(200, 146, 60);
+}
+
+.pd-smart-int {
+    width: 110px;
+    margin-right: 6px;
+}
+
+.pd-smart-int > Label {
+    min-width: 52px;
+}
+
+.pd-smart-value {
+    flex-grow: 1;
+    max-width: 220px;
+}
+
+.pd-smart-scope {
+    color: rgb(150, 150, 160);
+    margin-left: 4px;
+}
+
 .pd-cel-link {
     position: absolute;
     left: -6px;
     width: 12px;
     height: 2px;
     top: 10px;
-    background-color: rgb(225, 225, 230);
+    background-color: rgb(120, 120, 132);
 }
 
 .pd-drop-line {

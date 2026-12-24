@@ -32,10 +32,12 @@ public static class PixelHistory
         public Vector2Int shift;
         public bool hasTrim;
         public RectInt trimBefore;
+        public PixelTimelineState before;
+        public PixelTimelineState after;
 
         public bool IsEmpty
         {
-            get { return changes.Count == 0 && !hasSelection && !hasTrim && shift == Vector2Int.zero; }
+            get { return changes.Count == 0 && !hasSelection && !hasTrim && after == null && shift == Vector2Int.zero; }
         }
     }
 
@@ -89,8 +91,14 @@ public static class PixelHistory
                 selectionAfter = StoreMask(step.selectionAfter),
                 shift = step.shift,
                 hasTrim = step.hasTrim,
-                trimBefore = step.trimBefore
+                trimBefore = step.trimBefore,
+                hasBefore = step.before != null,
+                hasAfter = step.after != null,
+                before = step.before,
+                after = step.after
             };
+            if(step.before != null) step.before.Pack(store.pixelData);
+            if(step.after != null) step.after.Pack(store.pixelData);
             for(var c = 0; c < count; c++)
             {
                 var change = step.changes[c];
@@ -127,8 +135,12 @@ public static class PixelHistory
                     selectionAfter = LoadMask(stored.selectionAfter),
                     shift = stored.shift,
                     hasTrim = stored.hasTrim,
-                    trimBefore = stored.trimBefore
+                    trimBefore = stored.trimBefore,
+                    before = stored.hasBefore ? stored.before : null,
+                    after = stored.hasAfter ? stored.after : null
                 };
+                if(step.before != null) step.before.Unpack(store.pixelData);
+                if(step.after != null) step.after.Unpack(store.pixelData);
                 var count = stored.xs != null ? stored.xs.Length : 0;
                 for(var c = 0; c < count; c++)
                     step.changes.Add(new Change { x = stored.xs[c], y = stored.ys[c], oldColor = stored.oldColors[c], newColor = stored.newColors[c], oldGlow = stored.oldGlows[c], newGlow = stored.newGlows[c] });
@@ -189,6 +201,23 @@ public static class PixelHistory
         position = 0;
         dropped = 0;
         if(proxy != null) proxy.position = 0;
+    }
+
+    public static void RecordTimeline(PixelCanvas canvas, PixelTimelineState before)
+    {
+        RecordTimeline(canvas, before, null, null);
+    }
+
+    public static void RecordTimeline(PixelCanvas canvas, PixelTimelineState before, PixelMask maskBefore, PixelMask maskAfter)
+    {
+        if(applying) return;
+        var after = before != null ? PixelTimeline.Capture(canvas) : null;
+        if(after == null)
+        {
+            Clear();
+            return;
+        }
+        Push(new Step { before = before, after = after, hasSelection = maskBefore != null || maskAfter != null, selectionCanvas = canvas, selectionBefore = maskBefore, selectionAfter = maskAfter });
     }
 
     public static void Rollback()
@@ -270,6 +299,23 @@ public static class PixelHistory
         }
     }
 
+    public static int BeginMark(string name)
+    {
+        EnsureProxy();
+        Undo.IncrementCurrentGroup();
+        Undo.RegisterCompleteObjectUndo(proxy, name);
+        proxy.mark++;
+        return Undo.GetCurrentGroup();
+    }
+
+    static void EnsureProxy()
+    {
+        if(proxy != null) return;
+        proxy = ScriptableObject.CreateInstance<PixelUndoProxy>();
+        proxy.hideFlags = HideFlags.HideAndDontSave;
+        proxy.position = dropped + position;
+    }
+
     static void Push(Step step)
     {
         if(step == null) return;
@@ -282,11 +328,10 @@ public static class PixelHistory
         if(step.IsEmpty) return;
         if(step.frame < 0 && step.layer != null) step.frame = step.layer.Root != null ? step.layer.Root.frame : step.layer.frame;
 
-        if(proxy == null)
-        {
-            proxy = ScriptableObject.CreateInstance<PixelUndoProxy>();
-            proxy.hideFlags = HideFlags.HideAndDontSave;
-        }
+        if(step.layer != null && step.layer.art != null && step.layer.Root != null && (step.changes.Count > 0 || step.shift != Vector2Int.zero))
+            step.before = PixelTweens.SplitForStroke(step.layer.Root, step.layer.art, step.frame);
+
+        EnsureProxy();
         if(position < steps.Count) steps.RemoveRange(position, steps.Count - position);
         steps.Add(step);
         if(steps.Count > MaxSteps)
@@ -311,6 +356,7 @@ public static class PixelHistory
             current = null;
             if(Interrupted != null) Interrupted();
         }
+        PixelFloating.CancelClip(true);
         if(proxy == null) return;
         var target = Mathf.Clamp(proxy.position - dropped, 0, steps.Count);
         var affected = new HashSet<PixelLayer>();
@@ -334,6 +380,13 @@ public static class PixelHistory
 
     static void Apply(Step step, bool redo, HashSet<PixelLayer> affected)
     {
+        if(step.after != null)
+        {
+            PixelCanvasEditing.SaveAll();
+            PixelTimeline.Restore(redo ? step.after : step.before);
+            if(step.hasSelection && step.selectionCanvas != null) PixelSelection.Set(step.selectionCanvas, redo ? step.selectionAfter : step.selectionBefore, false);
+            return;
+        }
         var layer = step.layer;
         if(layer != null && layer.Root != null && step.frame >= 0 && step.frame != layer.Root.frame && step.frame < layer.Root.FrameCount)
             PixelArtOps.SetCanvasFrame(layer.Root, step.frame, false);
@@ -355,7 +408,16 @@ public static class PixelHistory
             else
                 for(var i = step.changes.Count - 1; i >= 0; i--)
                     PixelCanvasEditing.SetPixel(layer, step.changes[i].x, step.changes[i].y, step.changes[i].oldColor, step.changes[i].oldGlow);
-            if(step.changes.Count > 0) affected.Add(layer);
+            if(step.before != null && !redo)
+            {
+                PixelTweens.RestoreStroke(step.before);
+                affected.Remove(layer);
+            }
+            else
+            {
+                if(step.before != null) PixelTweens.SplitForStroke(layer.Root, layer.art, step.frame);
+                if(step.changes.Count > 0) affected.Add(layer);
+            }
         }
         if(step.hasSelection && step.selectionCanvas != null)
             PixelSelection.Set(step.selectionCanvas, redo ? step.selectionAfter : step.selectionBefore, false);

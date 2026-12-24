@@ -14,6 +14,7 @@ public class PixelArtAsset : ScriptableObject
     {
         public int dataIndex = -1;
         public Vector2Int origin;
+        public int link;
         [Min(0.01f)] public float duration = 0.1f;
 
         [FormerlySerializedAs("color"), HideInInspector] public Texture2D legacyColor;
@@ -40,6 +41,7 @@ public class PixelArtAsset : ScriptableObject
     }
 
     public List<Frame> frames = new List<Frame>();
+    [HideInInspector] public List<PixelTween> tweens = new List<PixelTween>();
     [HideInInspector] public List<FrameData> pixelData = new List<FrameData>();
     public float pixelsPerUnit = 32;
     public LoopMode loop;

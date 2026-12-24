@@ -19,6 +19,12 @@ public static class PixelPaintState
     const int MaxRecent = 20;
 
     static PixelPaintMode mode;
+
+    public static bool IsSelecting
+    {
+        get { return mode == PixelPaintMode.SelectRect || mode == PixelPaintMode.SelectLasso || mode == PixelPaintMode.SelectWand || mode == PixelPaintMode.Move; }
+    }
+
     static Color color = Color.black;
     static int size = 1;
     static PixelBrush brush;

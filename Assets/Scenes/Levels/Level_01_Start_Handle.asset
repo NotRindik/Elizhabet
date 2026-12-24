@@ -72,3 +72,26 @@ MonoBehaviour:
   sceneAsset: Level_01_Start
   exits:
   - {fileID: -7600054014804772025}
+  group: {fileID: 0}
+  title: 
+  music:
+    mode: 0
+    fade: 2
+    sound: {fileID: 0}
+    volume: 1
+    fadeOut: 8
+  ambience:
+    mode: 0
+    fade: 2
+    sound: {fileID: 0}
+    volume: 1
+    fadeOut: 8
+  reverb:
+    mode: 0
+    fade: 1
+    preset: 0
+    amount: 0.5
+  look:
+    mode: 0
+    fade: 1.5
+    profile: {fileID: 0}

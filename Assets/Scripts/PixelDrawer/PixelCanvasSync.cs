@@ -95,9 +95,21 @@ public static class PixelCanvasSync
             layer.Apply();
         }
 
+        ShowMissing(layers);
         SyncClipping(layers);
         SyncMaterials(layers);
         PixelCorrections.Refresh(canvas);
+    }
+
+    static void ShowMissing(PixelLayer[] layers)
+    {
+        for(var i = 0; i < layers.Length; i++)
+        {
+            var layer = layers[i];
+            if(layer.art == null || (PixelLayer.IsBeingEdited != null && PixelLayer.IsBeingEdited(layer))) continue;
+            var sr = layer.Surface(false);
+            if(sr != null && sr.sprite == null) layer.Present();
+        }
     }
 
     static void SyncMaterials(PixelLayer[] layers)

@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -31,6 +32,16 @@ public static class PixelFloating
     static float dragStartAngle;
     static int dragCorner;
 
+    static PixelClip clip;
+    static PixelGhosts ghosts;
+    static bool pasted;
+    static PixelTimelineState before;
+    static List<int> clipFrames;
+    static Vector2 clipCenter;
+    static int clipStart;
+    static int shownFrame;
+    static int undoGroup;
+
     public static bool Active { get; private set; }
     public static PixelLayer Layer { get; private set; }
 
@@ -47,11 +58,227 @@ public static class PixelFloating
     static PixelFloating()
     {
         PixelHistory.Interrupted += Abort;
+        EditorApplication.update += FollowFrame;
+    }
+
+    public static event System.Action Changed;
+
+    static void Raise()
+    {
+        if(Changed != null) Changed();
+    }
+
+    public static bool HasClip
+    {
+        get { return Active && clip != null; }
+    }
+
+    public static bool IsPaste
+    {
+        get { return HasClip && pasted; }
+    }
+
+    public static string ClipInfo
+    {
+        get { return HasClip ? clip.name + " · " + clip.cels.Count + " frames" : ""; }
+    }
+
+    public static List<int> ClipFrames
+    {
+        get
+        {
+            var frames = new List<int>();
+            if(!HasClip) return frames;
+            foreach(var pair in clip.cels) frames.Add(clipStart + pair.Key);
+            frames.Sort();
+            return frames;
+        }
+    }
+
+    public static int StartFrame
+    {
+        get { return clipStart; }
+        set
+        {
+            if(!IsPaste) return;
+            clipStart = Mathf.Max(0, value);
+            shownFrame = -1;
+            FollowFrame();
+            Raise();
+        }
+    }
+
+    static PixelMove CurrentMove
+    {
+        get { return new PixelMove { from = clipCenter, to = center, angle = angle, scale = scale }; }
+    }
+
+    static bool BeginFrames(PixelLayer layer)
+    {
+        var canvas = layer.Root;
+        PixelArtOps.Flush();
+        PixelArtPreview.Stop(canvas);
+        var frames = PixelFrameScope.Frames(layer);
+        var state = PixelTimeline.Capture(canvas);
+        if(state == null)
+        {
+            EditorUtility.DisplayDialog("Pixel Canvas", "This canvas has frames in the old format. Draw on them once or switch Frames to 'This' to move only the current frame.", "OK");
+            return false;
+        }
+        var mask = PixelSelection.For(canvas);
+        var captured = PixelClip.Capture(layer, frames, mask);
+        if(captured == null) return false;
+
+        AssetPixelStore.Materialize(layer.art, canvas.FrameCount);
+        PixelClip.Cut(layer.art, frames, mask);
+        PixelTweens.Present(layer.art);
+        before = state;
+        clipFrames = frames;
+        pasted = false;
+        undoGroup = PixelHistory.BeginMark("Move Object");
+        InitClip(layer, captured, captured.first);
+        return true;
+    }
+
+    public static void BeginClip(PixelLayer above, PixelClip source, int start)
+    {
+        CommitIfActive();
+        Undo.IncrementCurrentGroup();
+        undoGroup = Undo.GetCurrentGroup();
+        var layer = PixelLayerOps.CreateLayer(above.Root, above, true);
+        layer.gameObject.name = GameObjectUtility.GetUniqueNameForSibling(above.Root.transform, source.name + " Copy");
+        pasted = true;
+        InitClip(layer, source, start);
+    }
+
+    static void InitClip(PixelLayer layer, PixelClip source, int start)
+    {
+        clip = source;
+        clipStart = start;
+        shownFrame = PixelArtPreview.FrameOf(layer.Root);
+        resultSelection = false;
+        sw = clip.bounds.width;
+        sh = clip.bounds.height;
+        clipCenter = new Vector2(clip.bounds.xMin + sw * 0.5f, clip.bounds.yMin + sh * 0.5f);
+        ghosts = new PixelGhosts(layer, clip);
+        LoadCel(shownFrame);
+        Init(layer, clipCenter);
+        Raise();
+    }
+
+    static void LoadCel(int frame)
+    {
+        src = new Color32[sw * sh];
+        srcMask = new bool[sw * sh];
+        PixelData piece;
+        if(!clip.TryGetPiece(frame - clipStart, out piece)) return;
+        for(var i = 0; i < piece.pixels.Length; i++)
+        {
+            if(piece.pixels[i].a == 0) continue;
+            var to = (i / piece.width + piece.origin.y - clip.bounds.yMin) * sw + i % piece.width + piece.origin.x - clip.bounds.xMin;
+            src[to] = piece.pixels[i];
+            srcMask[to] = true;
+        }
+    }
+
+    static void FollowFrame()
+    {
+        if(!HasClip || Layer == null || Layer.Root == null) return;
+        var frame = PixelArtPreview.FrameOf(Layer.Root);
+        if(frame == shownFrame) return;
+        shownFrame = frame;
+        LoadCel(frame);
+        Rebuild();
+    }
+
+    public static bool Keeps(PixelCanvas canvas)
+    {
+        return HasClip && Layer != null && Layer.Root == canvas;
+    }
+
+    static void CommitClip()
+    {
+        var layer = Layer;
+        var source = clip;
+        var move = CurrentMove;
+        var state = before;
+        var frames = clipFrames;
+        var start = clipStart;
+        var isPaste = pasted;
+        var group = undoGroup;
+        Cleanup();
+        if(layer == null || layer.Root == null) return;
+
+        var canvas = layer.Root;
+        PixelCanvasEditing.SaveAll();
+        PixelArtPreview.Stop(canvas);
+        if(isPaste)
+        {
+            PastePieces(canvas, layer, source, start, move);
+            Undo.CollapseUndoOperations(group);
+            return;
+        }
+        if(move.IsIdentity)
+        {
+            var frame = canvas.frame;
+            PixelTimeline.Restore(state);
+            PixelArtOps.SetCanvasFrame(canvas, frame, false);
+            Undo.RevertAllDownToGroup(group);
+            return;
+        }
+        source.Drop(canvas, layer.art, frames, move);
+        var mask = PixelSelection.For(canvas);
+        var moved = move.Apply(mask);
+        if(mask != null) PixelSelection.Set(canvas, moved, false);
+        PixelHistory.RecordTimeline(canvas, state, mask, moved);
+        Undo.CollapseUndoOperations(group);
+    }
+
+    static void PastePieces(PixelCanvas canvas, PixelLayer layer, PixelClip source, int start, PixelMove move)
+    {
+        if(layer.art == null) AssetPixelStore.Create(layer, new[] { layer }, canvas);
+        var art = layer.art;
+        while(art.frames.Count < canvas.FrameCount) art.frames.Add(new PixelArtAsset.Frame());
+        var state = PixelTimeline.Capture(canvas);
+        while(canvas.frameDurations.Count < canvas.FrameCount) canvas.frameDurations.Add(canvas.FrameDuration(canvas.frameDurations.Count));
+        while(canvas.frameDurations.Count < start + source.count)
+            canvas.frameDurations.Add(source.durations[Mathf.Clamp(canvas.frameDurations.Count - start, 0, source.count - 1)]);
+        var arts = PixelArtOps.Arts(canvas);
+        for(var i = 0; i < arts.Count; i++)
+        {
+            if(arts[i].frames.Count >= canvas.FrameCount) continue;
+            AssetPixelStore.Materialize(arts[i], canvas.FrameCount);
+            PixelArtOps.Save(arts[i]);
+        }
+        source.Place(canvas, art, start, move);
+        EditorUtility.SetDirty(layer);
+        PixelHistory.RecordTimeline(canvas, state);
+    }
+
+    public static void CancelClip(bool undoing)
+    {
+        if(!HasClip) return;
+        var layer = Layer;
+        var state = before;
+        var isPaste = pasted;
+        var group = undoGroup;
+        Cleanup();
+        if(isPaste)
+        {
+            if(!undoing && layer != null) Undo.RevertAllDownToGroup(group);
+            return;
+        }
+        if(layer == null || layer.Root == null) return;
+        var frame = layer.Root.frame;
+        PixelTimeline.Restore(state);
+        PixelArtOps.SetCanvasFrame(layer.Root, frame, false);
+        if(!undoing) Undo.RevertAllDownToGroup(group);
     }
 
     public static bool BeginFromLayer(PixelLayer layer)
     {
         CommitIfActive();
+        if(PixelFrameScope.IsMulti(layer)) return BeginFrames(layer);
         var canvas = layer.Root;
         var mask = PixelSelection.For(canvas);
         var rect = PixelCanvasEditing.Bounds(layer);
@@ -149,6 +376,11 @@ public static class PixelFloating
     public static void Commit()
     {
         if(!Active) return;
+        if(clip != null)
+        {
+            CommitClip();
+            return;
+        }
         var layer = Layer;
         if(layer != null && layer.Root != null)
         {
@@ -182,6 +414,11 @@ public static class PixelFloating
     public static void Cancel()
     {
         if(!Active) return;
+        if(clip != null)
+        {
+            CancelClip(false);
+            return;
+        }
         PixelHistory.Rollback();
         PixelHistory.Discard();
         Cleanup();
@@ -195,6 +432,12 @@ public static class PixelFloating
     static void Cleanup()
     {
         DestroyPreview();
+        if(ghosts != null) ghosts.Clear();
+        ghosts = null;
+        clip = null;
+        before = null;
+        clipFrames = null;
+        pasted = false;
         Active = false;
         Layer = null;
         src = null;
@@ -203,6 +446,7 @@ public static class PixelFloating
         outMask = null;
         dragPart = Part.None;
         SceneView.RepaintAll();
+        Raise();
     }
 
     static void DestroyPreview()
@@ -310,6 +554,7 @@ public static class PixelFloating
             }
         }
         RefreshPreview();
+        if(ghosts != null) ghosts.Place(CurrentMove, !pasted);
         SceneView.RepaintAll();
     }
 
@@ -335,7 +580,7 @@ public static class PixelFloating
         preview.transform.localPosition = new Vector3(outRect.xMin, outRect.yMin, 0) / ppu;
     }
 
-    static Color32 Over(Color32 s, Color32 d)
+    public static Color32 Over(Color32 s, Color32 d)
     {
         var a = s.a / 255f;
         var ba = d.a / 255f;
@@ -488,6 +733,7 @@ public static class PixelFloating
     public static void DrawGUI(PixelLayer layer)
     {
         if(!Active || Layer != layer) return;
+        if(clip != null) PixelGhosts.DrawPath(layer, clip, CurrentMove, shownFrame - clipStart);
         var verts = new Vector3[4];
         verts[0] = ToWorld(layer, CornerPixel(0));
         verts[1] = ToWorld(layer, CornerPixel(1));
@@ -508,6 +754,7 @@ public static class PixelFloating
         Handles.DrawLine(top, rot);
         Handles.color = new Color(0.3f, 0.8f, 1f);
         Handles.DrawSolidDisc(rot, normal, HandleUtility.GetHandleSize(rot) * 0.06f);
+        if(clip != null) Handles.Label(rot + layer.transform.right * HandleUtility.GetHandleSize(rot) * 0.15f, ClipInfo, EditorStyles.whiteBoldLabel);
         Handles.color = Color.white;
     }
 }

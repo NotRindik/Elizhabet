@@ -21,6 +21,18 @@ public class SceneHandle : SerializedScriptableObject
     [InlineEditor(ObjectFieldMode = InlineEditorObjectFieldModes.Hidden)]
     public List<SceneExitData> exits = new();
 
+    public LocationGroup group;
+    public string title;
+    public LocationTheme music = new();
+    public LocationTheme ambience = new();
+    public LocationReverb reverb = new();
+    public LocationLook look = new();
+
+    public string Title => !string.IsNullOrEmpty(title) ? title : group != null ? group.title : "";
+    public LocationTheme Music => LocationSetting.Resolve(music, group != null ? group.music : null);
+    public LocationTheme Ambience => LocationSetting.Resolve(ambience, group != null ? group.ambience : null);
+    public LocationReverb Reverb => LocationSetting.Resolve(reverb, group != null ? group.reverb : null);
+    public LocationLook Look => LocationSetting.Resolve(look, group != null ? group.look : null);
 
 
     private void AddExit()

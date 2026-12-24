@@ -7,15 +7,20 @@ using UnityEngine;
 
 public static class PixelClipboard
 {
-    const string Header = "PIXELDRAWER1";
+    const string Header = "PIXELDRAWER2";
+    const string OldHeader = "PIXELDRAWER1";
 
     static Color32[] pixels;
     static int width;
     static int height;
+    static Vector2Int? place;
+    static PixelClip clip;
+    static string clipText;
 
-    public static bool Capture(PixelLayer layer, bool merged, out Color32[] result, out int w, out int h)
+    public static bool Capture(PixelLayer layer, bool merged, out Color32[] result, out int w, out int h, out Vector2Int origin)
     {
         result = null;
+        origin = Vector2Int.zero;
         w = 0;
         h = 0;
         var canvas = layer.Root;
@@ -64,19 +69,28 @@ public static class PixelClipboard
         }
         w = rect.width;
         h = rect.height;
+        origin = rect.min;
         return true;
     }
 
     public static void Copy(PixelLayer layer, bool cut, bool merged)
     {
         PixelFloating.CommitIfActive();
+        if(!merged && PixelFrameScope.IsMulti(layer))
+        {
+            CopyFrames(layer, cut);
+            return;
+        }
+        clip = null;
         Color32[] data;
         int w, h;
-        if(!Capture(layer, merged, out data, out w, out h)) return;
+        Vector2Int origin;
+        if(!Capture(layer, merged, out data, out w, out h, out origin)) return;
         pixels = data;
         width = w;
         height = h;
-        GUIUtility.systemCopyBuffer = ToText(data, w, h);
+        place = origin;
+        GUIUtility.systemCopyBuffer = ToText(data, w, h, origin);
         if(cut && !merged && !layer.locked)
         {
             PixelHistory.BeginStroke(layer);
@@ -87,12 +101,35 @@ public static class PixelClipboard
         }
     }
 
+    static void CopyFrames(PixelLayer layer, bool cut)
+    {
+        PixelCanvasEditing.SaveAll();
+        var frames = PixelFrameScope.Frames(layer);
+        var copied = PixelClip.Capture(layer, frames, PixelSelection.For(layer.Root));
+        if(copied == null) return;
+        clip = copied;
+        var piece = clip.pieces[0];
+        pixels = piece.pixels;
+        width = piece.width;
+        height = piece.height;
+        place = piece.origin;
+        clipText = ToText(piece.pixels, piece.width, piece.height, piece.origin);
+        GUIUtility.systemCopyBuffer = clipText;
+        if(cut && !layer.locked) PixelClip.Erase(layer, frames);
+    }
+
     public static bool Paste(PixelLayer layer, bool asNewLayer)
     {
         PixelFloating.CommitIfActive();
+        if(clip != null && GUIUtility.systemCopyBuffer == clipText)
+        {
+            PixelFloating.BeginClip(layer, clip, asNewLayer || clip.canvas != layer.Root ? layer.Root.frame : clip.first);
+            return true;
+        }
         Color32[] data;
         int w, h;
-        if(!TryFromText(GUIUtility.systemCopyBuffer, out data, out w, out h))
+        Vector2Int? origin;
+        if(!TryFromText(GUIUtility.systemCopyBuffer, out data, out w, out h, out origin))
         {
             if(PixelOsClipboard.TryGetImage(out data, out w, out h))
             {
@@ -105,15 +142,17 @@ public static class PixelClipboard
             data = pixels;
             w = width;
             h = height;
+            origin = place;
         }
         var target = layer;
         if(asNewLayer) target = PixelLayerOps.CreateLayer(layer.Root, layer, true);
         else if(layer.locked) return false;
-        PixelFloating.BeginPaste(target, data, w, h);
+        if(origin.HasValue) PixelFloating.BeginPaste(target, data, w, h, origin.Value + new Vector2(w * 0.5f, h * 0.5f));
+        else PixelFloating.BeginPaste(target, data, w, h);
         return true;
     }
 
-    public static string ToText(Color32[] data, int w, int h)
+    public static string ToText(Color32[] data, int w, int h, Vector2Int origin)
     {
         var bytes = new byte[data.Length * 4];
         for(var i = 0; i < data.Length; i++)
@@ -127,21 +166,31 @@ public static class PixelClipboard
         {
             using(var gz = new GZipStream(ms, CompressionMode.Compress))
                 gz.Write(bytes, 0, bytes.Length);
-            return Header + ";" + w + ";" + h + ";" + System.Convert.ToBase64String(ms.ToArray());
+            return Header + ";" + w + ";" + h + ";" + origin.x + ";" + origin.y + ";" + System.Convert.ToBase64String(ms.ToArray());
         }
     }
 
-    public static bool TryFromText(string text, out Color32[] data, out int w, out int h)
+    public static bool TryFromText(string text, out Color32[] data, out int w, out int h, out Vector2Int? origin)
     {
         data = null;
+        origin = null;
         w = 0;
         h = 0;
-        if(string.IsNullOrEmpty(text) || !text.StartsWith(Header + ";")) return false;
-        var parts = text.Split(new[] { ';' }, 4);
-        if(parts.Length != 4 || !int.TryParse(parts[1], out w) || !int.TryParse(parts[2], out h) || w <= 0 || h <= 0) return false;
+        if(string.IsNullOrEmpty(text)) return false;
+        var placed = text.StartsWith(Header + ";");
+        if(!placed && !text.StartsWith(OldHeader + ";")) return false;
+        var count = placed ? 6 : 4;
+        var parts = text.Split(new[] { ';' }, count);
+        if(parts.Length != count || !int.TryParse(parts[1], out w) || !int.TryParse(parts[2], out h) || w <= 0 || h <= 0) return false;
+        if(placed)
+        {
+            int x, y;
+            if(!int.TryParse(parts[3], out x) || !int.TryParse(parts[4], out y)) return false;
+            origin = new Vector2Int(x, y);
+        }
         try
         {
-            var compressed = System.Convert.FromBase64String(parts[3]);
+            var compressed = System.Convert.FromBase64String(parts[count - 1]);
             var bytes = new byte[w * h * 4];
             using(var ms = new MemoryStream(compressed))
             using(var gz = new GZipStream(ms, CompressionMode.Decompress))

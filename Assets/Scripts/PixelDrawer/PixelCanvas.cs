@@ -6,6 +6,7 @@ using UnityEngine.Rendering;
 public class PixelCanvas : MonoBehaviour
 {
     public enum TileMode { Off, X, Y, XY }
+    public enum SmartFrameScope { Layer, Canvas }
 
     [HideInInspector] public string id;
     [HideInInspector] public int orderVersion;
@@ -48,6 +49,8 @@ public class PixelCanvas : MonoBehaviour
     [Range(0, 1)] public float onionOpacity = 0.35f;
     [Range(1, 3), Tooltip("How many frames before and after are shown.")]
     public int onionRange = 1;
+    [Tooltip("Where new smart frames are created. Layer: only on the selected layer, the other layers keep their own frames. Canvas: on all layers at once. Existing smart frames keep the mode they were created with.")]
+    public SmartFrameScope smartFrames;
     [HideInInspector] public int frame;
     [HideInInspector] public List<float> frameDurations = new List<float> { 0.1f };
 

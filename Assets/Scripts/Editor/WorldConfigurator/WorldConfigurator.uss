@@ -1,0 +1,75 @@
+.wc-root { flex-grow: 1; background-color: rgb(32, 32, 37); color: rgb(212, 212, 218); }
+
+.wc-toolbar { flex-direction: row; align-items: center; height: 30px; flex-shrink: 0; padding: 0 6px; background-color: rgb(40, 40, 46); border-bottom-width: 1px; border-color: rgb(22, 22, 25); }
+
+.unity-button.wc-button { height: 22px; margin: 2px; padding: 0 8px; border-width: 0; border-radius: 3px; background-color: rgb(58, 58, 66); color: rgb(212, 212, 218); }
+.unity-button.wc-button:hover { background-color: rgb(72, 72, 82); }
+.unity-button.wc-button:active { background-color: rgb(84, 84, 96); }
+.unity-button.wc-button.wc-on { background-color: rgb(62, 104, 186); }
+.unity-button.wc-direction { flex-grow: 1; font-size: 14px; }
+
+.wc-canvas { flex-grow: 1; overflow: hidden; background-color: rgb(26, 26, 30); min-width: 200px; }
+
+.wc-card { position: absolute; border-width: 1px; border-radius: 5px; border-color: rgb(82, 82, 98); background-color: rgb(46, 46, 54); overflow: hidden; }
+.wc-card__header { flex-direction: row; align-items: center; height: 22px; flex-shrink: 0; overflow: hidden; background-color: rgb(58, 58, 69); border-bottom-width: 1px; border-bottom-color: rgb(30, 30, 36); border-left-width: 4px; border-left-color: rgba(0, 0, 0, 0); }
+.wc-card__title { flex-shrink: 1; margin: 0; padding: 0 5px 0 3px; font-size: 11px; -unity-font-style: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(212, 214, 226); }
+.wc-card__music { flex-grow: 1; flex-shrink: 1000; min-width: 0; margin: 0; padding: 0 6px 0 0; font-size: 10px; -unity-text-align: middle-right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(150, 152, 168); }
+.wc-card__music--own { color: rgb(240, 205, 120); }
+.wc-card__preview { flex-grow: 1; margin: 3px; background-color: rgb(14, 14, 17); -unity-background-scale-mode: stretch-to-fill; }
+.wc-card__empty { flex-grow: 1; -unity-text-align: middle-center; color: rgb(110, 110, 122); }
+.wc-card--problem { border-color: rgb(160, 74, 66); }
+.wc-card--problem > .wc-card__header { background-color: rgb(110, 54, 50); }
+.wc-card--hover { border-color: rgb(120, 122, 146); }
+.wc-card--selected { border-color: rgb(94, 140, 230); }
+.wc-card--selected > .wc-card__header { background-color: rgb(62, 104, 186); }
+
+.wc-full-title { position: absolute; height: 23px; padding: 0 8px; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; border-radius: 5px; color: rgb(235, 236, 245); background-color: rgb(74, 74, 88); }
+.wc-full-title--selected { background-color: rgb(62, 104, 186); color: rgb(255, 255, 255); }
+
+.wc-exit-label { position: absolute; font-size: 10px; padding: 1px 5px; border-radius: 3px; white-space: nowrap; background-color: rgba(20, 20, 24, 0.9); color: rgb(225, 228, 240); }
+
+.wc-inspector { min-width: 220px; background-color: rgb(40, 40, 46); }
+.wc-inspector__title { padding: 8px 10px; font-size: 13px; -unity-font-style: bold; background-color: rgb(34, 34, 39); border-bottom-width: 1px; border-color: rgb(22, 22, 25); }
+.wc-inspector .unity-scroll-view__content-container { padding: 6px 8px; }
+
+.wc-row { flex-direction: row; flex-wrap: wrap; align-items: center; margin: 2px 0; }
+.wc-line { justify-content: space-between; }
+.wc-value { -unity-font-style: bold; }
+.wc-header { margin-top: 10px; margin-bottom: 3px; -unity-font-style: bold; }
+.wc-dim { color: rgb(140, 140, 152); font-size: 11px; white-space: normal; }
+
+.wc-item { padding: 4px 8px; margin: 2px 0; border-radius: 3px; background-color: rgb(48, 48, 55); }
+.wc-item:hover { background-color: rgb(58, 58, 67); }
+.wc-item--on { background-color: rgb(48, 74, 126); }
+.wc-item--problem { border-left-width: 3px; border-left-color: rgb(235, 95, 80); }
+.wc-item__name { white-space: normal; -unity-font-style: bold; font-size: 11px; }
+
+.wc-welcome { position: absolute; left: 0; right: 0; top: 40%; align-items: center; }
+
+.wc-group { position: absolute; border-width: 1px; border-radius: 6px; overflow: hidden; }
+.wc-group__header { height: 21px; margin: 0; padding: 0 8px; font-size: 11px; -unity-font-style: bold; -unity-text-align: middle-left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgb(238, 239, 246); }
+.wc-group__corner { position: absolute; right: 3px; bottom: 3px; width: 9px; height: 9px; border-right-width: 2px; border-bottom-width: 2px; }
+
+.wc-search { width: 190px; margin: 0 2px 0 8px; }
+.wc-setting { margin: 3px 0; }
+.wc-setting > .unity-base-field__label { min-width: 70px; width: 70px; }
+.wc-theme-field { margin: 3px 0; }
+
+.wc-legend { position: absolute; left: 8px; bottom: 8px; padding: 5px 8px; border-radius: 4px; background-color: rgba(20, 20, 24, 0.88); }
+.wc-legend__row { flex-direction: row; align-items: center; }
+.wc-legend__swatch { width: 11px; height: 11px; margin-right: 5px; border-radius: 2px; }
+
+.wc-name { position: absolute; width: 180px; margin: 0; }
+
+.wc-canvas--resize-x { cursor: resize-horizontal; }
+.wc-canvas--resize-y { cursor: resize-vertical; }
+.wc-canvas--resize-up { cursor: resize-up-right; }
+.wc-canvas--resize-down { cursor: resize-up-left; }
+
+.wc-card--live { border-color: rgb(110, 225, 150); border-width: 2px; }
+.wc-card__status { flex-shrink: 0; margin: 0 4px 0 0; padding: 0 5px; font-size: 9px; border-radius: 3px; color: rgb(238, 239, 246); }
+.wc-player { position: absolute; width: 14px; height: 14px; border-radius: 7px; border-width: 2px; border-color: rgb(255, 255, 255); background-color: rgb(70, 205, 120); }
+.wc-marquee { position: absolute; border-width: 1px; border-color: rgb(120, 160, 240); background-color: rgba(94, 140, 230, 0.15); }
+.wc-note { position: absolute; padding: 4px 8px; border-radius: 4px; font-size: 11px; white-space: normal; color: rgb(240, 225, 180); background-color: rgba(44, 40, 30, 0.95); }
+.wc-note-field { margin: 3px 0; }
+.wc-note-field > .unity-base-text-field__input { min-height: 38px; white-space: normal; }

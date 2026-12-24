@@ -222,11 +222,13 @@ public static class PixelPpuResampler
         var n = art.frames.Count;
         var leader = new int[n];
         var durations = new float[n];
+        var links = new int[n];
         var datas = new PixelData[n];
         for(var i = 0; i < n; i++)
         {
             var f = art.frames[i];
             durations[i] = f.duration;
+            links[i] = f.link;
             leader[i] = i;
             for(var j = 0; j < i; j++)
             {
@@ -253,8 +255,10 @@ public static class PixelPpuResampler
             if(leader[i] == i) continue;
             var link = AssetPixelStore.Link(art.frames[leader[i]]);
             link.duration = durations[i];
+            link.link = links[i];
             art.frames[i] = link;
         }
+        for(var i = 0; i < art.tweens.Count; i++) art.tweens[i].pivot *= (float)scale;
         art.pixelsPerUnit = to;
         EditorUtility.SetDirty(art);
         AssetDatabase.SaveAssetIfDirty(art);

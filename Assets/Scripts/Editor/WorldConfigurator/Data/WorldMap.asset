@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2ef406ee90ff9f40a519cb6ac926620, type: 3}
+  m_Name: WorldMap
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::WorldMapEditor.WorldMap
+  catalog: {fileID: 11400000, guid: 3fd282a5b559cd84d9f1e813ae16e232, type: 2}
+  levels:
+  - handle: {fileID: 11400000, guid: 0e62d3f68068d3f448f9b1b1ca1e7c11, type: 2}
+    offset: {x: 40.7, y: 99.991165}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -41.520004
+      y: -16.373177
+      width: 185.74997
+      height: 49.873177
+    preview: {fileID: 2800000, guid: 23c550a162e939541962ddad573d3c34, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: BigDownHole
+      position: {x: 82.81781, y: -13.373176}
+      hasSpawn: 0
+  - handle: {fileID: 11400000, guid: 6b25173a10829a84a82c6eab3526ddeb, type: 2}
+    offset: {x: 272.58676, y: -137.01442}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -2.007444
+      y: -11.123184
+      width: 111.8
+      height: 23.611986
+    preview: {fileID: 2800000, guid: 9135c9b1fa11b024883f62329e9360c3, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: LeftToRoom2
+      position: {x: -0.0074437857, y: 0.23270977}
+      hasSpawn: 1
+    - name: RightToRoom3
+      position: {x: 107.79256, y: -0.35729015}
+      hasSpawn: 1
+    - name: DownSideToBossRoom
+      position: {x: 40.697823, y: -9.123184}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: f5414adecda37b64a816631f030d2882, type: 2}
+    offset: {x: 90.96725, y: -142.01869}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -13.25
+      y: -4.25
+      width: 28
+      height: 16.75
+    preview: {fileID: 2800000, guid: 8b97e484af5b8774094f24de49d4dbe3, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: RightPassageNearHole
+      position: {x: 11.422067, y: 0.76869464}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: a0836b90ece542e4f8f3e410d2dde8e9, type: 2}
+    offset: {x: 124.848854, y: -142.02202}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -10.459543
+      y: -4
+      width: 24.289999
+      height: 140.75
+    preview: {fileID: 2800000, guid: ca207452b1c0f014fbf3c7bbe2a01ca2, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: UpeerHole
+      position: {x: -0.5110401, y: 127.02202}
+      hasSpawn: 1
+    - name: LeftPassageToAbyss
+      position: {x: -8.459543, y: 0.7720146}
+      hasSpawn: 1
+    - name: RightPassage
+      position: {x: 11.830456, y: 0.7720146}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: 9b0cfc94b82d15d47ae4ca9eeff9846c, type: 2}
+    offset: {x: 161.56725, y: -146.6987}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -12.887934
+      y: -6
+      width: 63.61
+      height: 23
+    preview: {fileID: 2800000, guid: bda87692bcd0182429a34c54ab6c5552, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: LeftPassageToNearHole
+      position: {x: -10.887934, y: 5.448694}
+      hasSpawn: 1
+    - name: RightUpperPassage
+      position: {x: 48.722065, y: 12.01699}
+      hasSpawn: 1
+    - name: RightDownPassage
+      position: {x: 48.642067, y: 2.1369896}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: 7174d4e2cd64e52458af0e3bc5170d5a, type: 2}
+    offset: {x: 223.0372, y: -136.45634}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -2.8474445
+      y: -28.25
+      width: 39.5
+      height: 38
+    preview: {fileID: 2800000, guid: aada8e1b65b9fbb4b8b74549f43169b7, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: LeftPassageToRoom1Upper
+      position: {x: 0.15255624, y: 0.9427098}
+      hasSpawn: 1
+    - name: LeftPassageToRoom1Down
+      position: {x: 0.28255624, y: -6.83729}
+      hasSpawn: 1
+    - name: Canville
+      position: {x: 34.652557, y: 0.9427098}
+      hasSpawn: 1
+    - name: DownRightToBoss
+      position: {x: 28.122555, y: -22.68729}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: 101cd4e676d5d8147aa24b71cb074a06, type: 2}
+    offset: {x: 306.10422, y: -197.91754}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -7.8478546
+      y: -0.5
+      width: 86.23
+      height: 23.5
+    preview: {fileID: 2800000, guid: 0e2a87397bd435347909a021e2d09e2e, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: UpperCanvile
+      position: {x: 43.8163, y: 13.46417}
+      hasSpawn: 1
+    - name: RightToRoom_04
+      position: {x: 75.38215, y: 4.39397}
+      hasSpawn: 1
+    - name: LeftToRoom_02
+      position: {x: -4.847854, y: 4.39397}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: bf0cdb139078e2b4c83c418313e90641, type: 2}
+    offset: {x: 395.18677, y: -137.62442}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: -3.8074455
+      y: -35.5
+      width: 73.80589
+      height: 47.25
+    preview: {fileID: 2800000, guid: 0537a89a57f51774d8cc3ee8cdb0d215, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: Canvile
+      position: {x: -0.80744374, y: 0.25270987}
+      hasSpawn: 1
+    - name: Down
+      position: {x: 44.891632, y: -32.229885}
+      hasSpawn: 1
+  - handle: {fileID: 11400000, guid: 05190b7da9941ee46955e1bec4c9aac4, type: 2}
+    offset: {x: 393.47928, y: -192.92398}
+    placed: 1
+    bounds:
+      serializedVersion: 2
+      x: 14.952147
+      y: -36.500927
+      width: 51.543938
+      height: 49.232098
+    preview: {fileID: 2800000, guid: f7be65f8bf98ade43899116294269aab, type: 3}
+    status: 0
+    note: 
+    points:
+    - name: UpperSide
+      position: {x: 45.2563, y: 10.731171}
+      hasSpawn: 1
+    - name: LeftSide
+      position: {x: 16.952147, y: -0.77603006}
+      hasSpawn: 1
+  frames:
+  - group: {fileID: -1534505315305694914, guid: 3fd282a5b559cd84d9f1e813ae16e232, type: 2}
+    area:
+      serializedVersion: 2
+      x: -53.402737
+      y: -248.387
+      width: 532.5827
+      height: 286.00122

@@ -30,6 +30,11 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
     Vector2Field scaleField;
     Label info;
     bool shownFloating;
+    VisualElement scopeRow;
+    readonly List<Button> scopeButtons = new List<Button>();
+    Label scopeInfo;
+    Label clipInfo;
+    IntegerField startField;
 
     public bool visible
     {
@@ -39,12 +44,14 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
     public override void OnCreated()
     {
         PixelPaintState.Changed += Refresh;
+        PixelFrameScope.Changed += Refresh;
         Undo.undoRedoPerformed += Refresh;
     }
 
     public override void OnWillBeDestroyed()
     {
         PixelPaintState.Changed -= Refresh;
+        PixelFrameScope.Changed -= Refresh;
         Undo.undoRedoPerformed -= Refresh;
     }
 
@@ -62,6 +69,7 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
         paintPart = new VisualElement();
         root.Add(paintPart);
         BuildTools(paintPart);
+        BuildScope(paintPart);
         BuildColor(paintPart);
         BuildBrush(paintPart);
 
@@ -123,6 +131,37 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
         return button;
     }
 
+    void BuildScope(VisualElement parent)
+    {
+        scopeButtons.Clear();
+        scopeInfo = PixelUI.Label("", "pd-dim");
+        scopeRow = PixelUI.Row(PixelUI.Label("Frames", "pd-dim"),
+            ScopeButton("This", PixelScopeMode.Frame, "Move, transform, copy, cut and erase only the current frame"),
+            ScopeButton("Selected", PixelScopeMode.Selected, "Move, transform, copy, cut and erase the object on all frames selected in the timeline (Shift + click there)"),
+            ScopeButton("All", PixelScopeMode.All, "Move, transform, copy, cut and erase the object with its whole animation. Circle all the ghosts of the object, then drag"),
+            scopeInfo);
+        scopeRow.style.marginTop = 4;
+        parent.Add(scopeRow);
+    }
+
+    Button ScopeButton(string text, PixelScopeMode mode, string tip)
+    {
+        var button = PixelUI.TextButton(text, tip + "\nBrushes always paint only the current frame", () => PixelFrameScope.Mode = mode);
+        scopeButtons.Add(button);
+        return button;
+    }
+
+    void UpdateScope()
+    {
+        var layer = ActiveLayer();
+        var usable = layer != null && layer.Root.FrameCount > 1;
+        scopeRow.style.display = usable ? DisplayStyle.Flex : DisplayStyle.None;
+        for(var i = 0; i < scopeButtons.Count; i++) PixelUI.SetOn(scopeButtons[i], i == (int)PixelFrameScope.Mode);
+        if(!usable) return;
+        var text = PixelFrameScope.Frames(layer).Count + " f";
+        if(scopeInfo.text != text) scopeInfo.text = text;
+    }
+
     void BuildColor(VisualElement parent)
     {
         var s = PixelDrawerAssets.Settings;
@@ -172,6 +211,11 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
     void BuildFloating(VisualElement parent)
     {
         parent.Add(PixelUI.Label("Transform: Enter = apply, Esc = cancel. Corners scale (Shift = snap, Ctrl = free), blue dot rotates", "pd-hint"));
+        clipInfo = PixelUI.Label("", "pd-section__title");
+        parent.Add(clipInfo);
+        startField = new IntegerField("Start frame") { isDelayed = true, tooltip = "The copied animation starts on this frame. The timeline grows if it does not fit" };
+        startField.RegisterValueChangedCallback(e => PixelFloating.StartFrame = e.newValue - 1);
+        parent.Add(startField);
         var apply = PixelUI.TextButton("Apply", "Apply the transform (Enter)", PixelFloating.Commit);
         var cancel = PixelUI.TextButton("Cancel", "Cancel the transform (Esc)", PixelFloating.Cancel);
         apply.style.flexGrow = 1;
@@ -211,6 +255,7 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
             scaleField.SetValueWithoutNotify(PixelFloating.Scale);
         }
         BuildSwatchesIfNeeded();
+        UpdateScope();
         UpdateInfo();
     }
 
@@ -220,6 +265,11 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
         shownFloating = PixelFloating.Active;
         paintPart.style.display = shownFloating ? DisplayStyle.None : DisplayStyle.Flex;
         floatPart.style.display = shownFloating ? DisplayStyle.Flex : DisplayStyle.None;
+        clipInfo.style.display = PixelFloating.HasClip ? DisplayStyle.Flex : DisplayStyle.None;
+        clipInfo.text = PixelFloating.ClipInfo;
+        startField.style.display = PixelFloating.IsPaste ? DisplayStyle.Flex : DisplayStyle.None;
+        startField.SetValueWithoutNotify(PixelFloating.StartFrame + 1);
+        UpdateScope();
 
         var mode = PixelPaintState.Mode;
         foreach(var pair in toolButtons) PixelUI.SetOn(pair.Value, pair.Key == mode);
@@ -233,7 +283,7 @@ public class PixelPaintOverlay : Overlay, ITransientOverlay
         BuildSwatchesIfNeeded();
         MarkCurrent();
 
-        var noBrush = mode == PixelPaintMode.SelectRect || mode == PixelPaintMode.SelectLasso || mode == PixelPaintMode.SelectWand || mode == PixelPaintMode.Move;
+        var noBrush = PixelPaintState.IsSelecting;
         brushPart.style.display = noBrush ? DisplayStyle.None : DisplayStyle.Flex;
         var brush = PixelPaintState.Brush;
         var brushes = PixelDrawerAssets.Brushes;

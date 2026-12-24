@@ -395,6 +395,7 @@ public interface ISoundHost
     AudioSource Rent();
     void Return(AudioSource source);
     AudioMixerGroup DefaultOutput { get; }
+    float ReverbMix(AudioMixerGroup output);
     PlaylistState Playlist(Instrument instrument);
     void Attach(EventInstanceData instance);
     bool Admit(EventInstanceData instance);

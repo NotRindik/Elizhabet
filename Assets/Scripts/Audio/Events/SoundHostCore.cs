@@ -124,10 +124,12 @@ public class SoundHostCore
         for (int i = _instances.Count - 1; i >= 0; i--)
         {
             var instance = _instances[i];
+            if (instance.SurvivesStopAll)
+                continue;
             instance.StopImmediate();
+            _instances.RemoveAt(i);
             Release(instance);
         }
-        _instances.Clear();
         if (_snapshots.Count > 0)
         {
             _snapshots.Clear();

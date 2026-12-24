@@ -1,0 +1,308 @@
+.dev-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    font-size: 18px;
+    color: rgb(225, 220, 210);
+}
+
+.dev-panel {
+    max-width: 100%;
+    max-height: 100%;
+    background-color: rgba(12, 10, 14, 0.93);
+}
+
+.dev-window {
+    max-height: 100%;
+    flex-shrink: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(245, 240, 230, 0.35);
+}
+
+.dev-resize {
+    position: absolute;
+}
+
+.dev-resize--bottom {
+    left: 0;
+    right: 0;
+    bottom: -5px;
+    height: 10px;
+}
+
+.dev-resize--right {
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 8px;
+}
+
+.dev-resize--corner {
+    right: 0;
+    bottom: -5px;
+    width: 18px;
+    height: 18px;
+    background-color: rgba(245, 240, 230, 0.3);
+}
+
+.dev-resize:hover, .dev-resize--active {
+    background-color: rgba(230, 180, 90, 0.7);
+}
+
+.dev-header, .dev-tools, .dev-input, .dev-hint, .dev-error__head, .dev-suggestion {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.dev-header {
+    padding: 1px 8px;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dev-space {
+    flex-grow: 1;
+}
+
+.dev-root .unity-button {
+    font-size: 16px;
+    color: rgb(225, 220, 210);
+    background-color: rgba(255, 255, 255, 0.07);
+    border-width: 0;
+    border-radius: 3px;
+    padding: 3px 12px;
+    margin: 2px 4px;
+}
+
+.dev-root .unity-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.dev-root .dev-tab {
+    background-color: rgba(0, 0, 0, 0);
+    color: rgb(150, 145, 140);
+}
+
+.dev-root .dev-tab--alert {
+    color: rgb(240, 110, 100);
+}
+
+.dev-root .dev-tab--active {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: rgb(245, 240, 230);
+}
+
+.dev-root .dev-tab--active.dev-tab--alert {
+    color: rgb(255, 150, 140);
+}
+
+.dev-switch {
+    margin: 2px 8px;
+}
+
+.dev-switch .unity-toggle__text {
+    margin-left: 6px;
+    color: rgb(190, 185, 180);
+}
+
+.dev-page {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-height: 0;
+    padding: 4px 12px;
+}
+
+.dev-output, .dev-errors {
+    flex-grow: 1;
+}
+
+.dev-line, .dev-error__message, .dev-error__stack {
+    white-space: normal;
+}
+
+.dev-line {
+    margin: 1px 0;
+    padding: 0;
+}
+
+.dev-line--echo {
+    color: rgb(140, 150, 170);
+    margin-top: 6px;
+}
+
+.dev-line--error, .dev-hint__error {
+    color: rgb(240, 110, 100);
+}
+
+.dev-input {
+    padding: 1px 12px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dev-prompt {
+    color: rgb(230, 180, 90);
+    margin-right: 6px;
+}
+
+.dev-field {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.dev-field .unity-base-text-field__input {
+    font-size: 20px;
+    color: rgb(245, 240, 230);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    padding: 4px 0;
+    --unity-cursor-color: rgb(230, 180, 90);
+}
+
+.dev-field--error .unity-base-text-field__input {
+    color: rgb(240, 110, 100);
+}
+
+.dev-hint {
+    min-height: 28px;
+    padding: 0 12px 3px 12px;
+    flex-wrap: wrap;
+    color: rgb(150, 145, 140);
+}
+
+.dev-hint__name, .dev-hint__param {
+    margin-right: 8px;
+}
+
+.dev-hint__param--active {
+    color: rgb(230, 180, 90);
+    -unity-font-style: bold;
+}
+
+.dev-hint__help {
+    margin-left: 12px;
+    margin-right: 16px;
+}
+
+.dev-suggestions {
+    max-height: 230px;
+    flex-shrink: 1;
+}
+
+.dev-suggestion {
+    padding: 0 28px;
+}
+
+.dev-suggestion:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+.dev-suggestion--selected {
+    background-color: rgba(230, 180, 90, 0.25);
+}
+
+.dev-suggestion__name {
+    min-width: 210px;
+}
+
+.dev-suggestion__note {
+    color: rgb(150, 145, 140);
+}
+
+.dev-error {
+    padding: 3px 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+    flex-shrink: 0;
+}
+
+.dev-error--warning {
+    display: none;
+}
+
+.dev-errors--warnings .dev-error--warning {
+    display: flex;
+}
+
+.dev-error__count {
+    width: 125px;
+    flex-shrink: 0;
+    color: rgb(150, 145, 140);
+}
+
+.dev-error__message {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    color: rgb(240, 130, 120);
+}
+
+.dev-error--warning .dev-error__message {
+    color: rgb(230, 190, 100);
+}
+
+.dev-error__message:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.dev-error__stack {
+    margin-left: 125px;
+    font-size: 15px;
+    color: rgb(160, 155, 150);
+}
+
+.dev-toast {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 14px;
+    background-color: rgba(12, 10, 14, 0.85);
+    border-radius: 4px;
+}
+
+.dev-root .unity-scroller--vertical {
+    width: 10px;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.dev-root .unity-scroller--vertical .unity-scroller__low-button,
+.dev-root .unity-scroller--vertical .unity-scroller__high-button {
+    display: none;
+}
+
+.dev-root .unity-scroller--vertical .unity-scroller__slider {
+    margin: 0;
+    width: 10px;
+}
+
+.dev-root .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-width: 0;
+    width: 10px;
+    left: 0;
+}
+
+.dev-root .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: rgba(255, 255, 255, 0.25);
+    border-width: 0;
+    border-radius: 3px;
+    width: 10px;
+    left: 0;
+}
+
+.dev-root .unity-toggle__checkmark {
+    width: 20px;
+    height: 20px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0);
+}
+
+.dev-root .unity-toggle:checked .unity-toggle__checkmark {
+    background-color: rgb(230, 180, 90);
+}

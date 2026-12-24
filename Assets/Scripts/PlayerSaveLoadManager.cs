@@ -44,7 +44,7 @@ public class PlayerSaveLoadManager : MonoBehaviour
     private void Start()
     {
         SetToNullSlots();
-        if(SaveManager.Instance.GetModule<SaveManifest>().Data.sceneName == SceneLoader.SceneFlow.CurrentScene.name)
+        if(SceneLoader.startPoint == null && SaveManager.Instance.GetModule<SaveManifest>().Data.sceneName == SceneLoader.SceneFlow.CurrentScene.name)
             PlacePlayerToCorrectPos();
         
         

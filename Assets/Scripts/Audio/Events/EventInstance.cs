@@ -46,6 +46,8 @@ public class EventInstanceData : ISoundContext
     public bool Paused { get; set; }
     public float Age { get; private set; }
     public float VolumeScale { get; set; } = 1f;
+    public float FadeScale { get; set; } = 1f;
+    public bool SurvivesStopAll { get; set; }
     public float PitchScale { get; set; } = 1f;
     public int VoiceCount => _voiceCount;
     public Vector3 Position => _hasPosition ? _position : Vector3.zero;
@@ -144,6 +146,8 @@ public class EventInstanceData : ISoundContext
         Paused = false;
         Age = 0f;
         VolumeScale = 1f;
+        FadeScale = 1f;
+        SurvivesStopAll = false;
         PitchScale = 1f;
         _params = AudioParams.Default;
         _follows = false;
@@ -784,6 +788,7 @@ public class EventInstanceData : ISoundContext
         src.pitch = 1f;
         src.panStereo = 0f;
         src.outputAudioMixerGroup = Output(Sound.sheets[sheet].tracks[track]);
+        src.reverbZoneMix = _host.ReverbMix(src.outputAudioMixerGroup);
         Sound.spatial.Apply(src);
         src.transform.position = _hasPosition ? _position : src.transform.parent != null ? src.transform.parent.position : Vector3.zero;
         src.time = Mathf.Min(offset, Mathf.Max(0f, clip.length - 0.001f));
@@ -861,7 +866,7 @@ public class EventInstanceData : ISoundContext
 
         if (v.instrument is SnapshotInstrument snap)
         {
-            float weight = inside || v.stopAge >= 0f ? snap.intensity * values.volume * v.instrument.volume * edge * stopFade * VolumeScale : 0f;
+            float weight = inside || v.stopAge >= 0f ? snap.intensity * values.volume * v.instrument.volume * edge * stopFade * VolumeScale * FadeScale : 0f;
             _host.SetSnapshot(this, v.id, snap.snapshot, weight);
             if (!inside && v.stopAge < 0f)
                 Kill(index);
@@ -871,6 +876,7 @@ public class EventInstanceData : ISoundContext
         if (v.child != null)
         {
             v.child.VolumeScale = volume;
+            v.child.FadeScale = FadeScale;
             v.child.PitchScale = pitch;
             if (_hasPosition)
                 v.child.SetPosition(_position);
@@ -902,7 +908,7 @@ public class EventInstanceData : ISoundContext
             Kill(index);
             return;
         }
-        src.volume = Mathf.Clamp01(volume);
+        src.volume = Mathf.Clamp01(volume) * FadeScale;
         src.pitch = pitch * timeFactor;
         src.panStereo = Mathf.Clamp(values.pan, -1f, 1f);
         if (_hasPosition)
@@ -934,7 +940,7 @@ public class EventInstanceData : ISoundContext
                 v.grains.RemoveAt(g);
                 continue;
             }
-            grain.source.volume = Mathf.Clamp01(volume * grain.volume);
+            grain.source.volume = Mathf.Clamp01(volume * grain.volume) * FadeScale;
             grain.source.pitch = pitch * grain.pitch * timeFactor;
             grain.source.panStereo = Mathf.Clamp(values.pan + grain.pan, -1f, 1f);
             grain.source.transform.position = Position + grain.offset;
@@ -961,9 +967,10 @@ public class EventInstanceData : ISoundContext
         src.clip = pick.clip;
         src.loop = false;
         src.outputAudioMixerGroup = Output(Sound.sheets[v.sheet].tracks[v.track]);
+        src.reverbZoneMix = _host.ReverbMix(src.outputAudioMixerGroup);
         Sound.spatial.Apply(src);
         src.transform.position = Position + grainNew.offset;
-        src.volume = Mathf.Clamp01(volume * grainNew.volume);
+        src.volume = Mathf.Clamp01(volume * grainNew.volume) * FadeScale;
         src.pitch = pitch * grainNew.pitch * timeFactor;
         src.panStereo = Mathf.Clamp(values.pan + grainNew.pan, -1f, 1f);
         src.time = 0f;
@@ -1097,6 +1104,18 @@ public struct EventInstance
     {
         get => IsValid ? _data.VolumeScale : 0f;
         set { if (IsValid) _data.VolumeScale = value; }
+    }
+
+    public float FadeScale
+    {
+        get => IsValid ? _data.FadeScale : 0f;
+        set { if (IsValid) _data.FadeScale = value; }
+    }
+
+    public bool SurvivesStopAll
+    {
+        get => IsValid && _data.SurvivesStopAll;
+        set { if (IsValid) _data.SurvivesStopAll = value; }
     }
 
     public float PitchScale

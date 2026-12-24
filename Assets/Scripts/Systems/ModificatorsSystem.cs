@@ -25,6 +25,7 @@ namespace Assets.Scripts.Systems
             EquipAll();
 
             inventoryComponent.accessories.OnItemSet += HandleSlotChanged;
+            inventoryComponent.accessories.OnItemRemoved += Unequip;
 
             saveLoadManager = owner.GetComponent<PlayerSaveLoadManager>();
             if (saveLoadManager != null)
@@ -46,7 +47,7 @@ namespace Assets.Scripts.Systems
         
         private void HandleSlotChanged(ItemStack oldStack, ItemStack newStack)
         {
-            if (oldStack != null)
+            if (oldStack != null && !inventoryComponent.accessories.Raw.Contains(oldStack))
                 Unequip(oldStack);
 
             if (newStack != null)
@@ -56,7 +57,7 @@ namespace Assets.Scripts.Systems
         private void Equip(ItemStack stack)
         {
             var modItem = stack?.GetItemComponent<ModificatorItemComponent>();
-            if (modItem == null) return;
+            if (modItem == null || modificatorsComponent.TryGetMod(stack, out _)) return;
 
             var descriptor = modItem.ModDescriptor;
             modificatorsComponent.AddMod(stack, descriptor);
@@ -65,15 +66,14 @@ namespace Assets.Scripts.Systems
 
         private void Unequip(ItemStack stack)
         {
-            var modItem = stack?.GetItemComponent<ModificatorItemComponent>();
-            if (modItem == null) return;
-
-            modificatorsComponent.RemoveMod(stack);
+            if (stack != null)
+                modificatorsComponent.RemoveMod(stack);
         }
 
         public void Dispose()
         {
             inventoryComponent.accessories.OnItemSet -= HandleSlotChanged;
+            inventoryComponent.accessories.OnItemRemoved -= Unequip;
             if (saveLoadManager != null)
                 saveLoadManager.IsPlayerLoadReady -= Resync;
         }

@@ -49,6 +49,18 @@ MonoBehaviour:
   exits:
   - {fileID: -1599174335937993536}
   - {fileID: 2761376235443276663}
+  group: {fileID: -1534505315305694914, guid: 3fd282a5b559cd84d9f1e813ae16e232, type: 2}
+  title: 
+  music:
+    mode: 0
+    sound: {fileID: 0}
+    volume: 1
+    fade: 2
+  ambience:
+    mode: 0
+    sound: {fileID: 0}
+    volume: 1
+    fade: 2
 --- !u!114 &2761376235443276663
 MonoBehaviour:
   m_ObjectHideFlags: 0

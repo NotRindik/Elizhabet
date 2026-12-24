@@ -22,6 +22,41 @@ public class UIDocumentBlit : MonoBehaviour
     private void OnDestroy()
     {
         UICamera.OnInited -= Apply;
+        Release();
+    }
+
+    public void BringToFront()
+    {
+        if (_target && _target.overlays.Remove(_texture))
+            _target.overlays.Add(_texture);
+    }
+
+    private void Update()
+    {
+        if (_settings && !_target)
+            Release();
+        if (_texture && (_texture.width != Screen.width || _texture.height != Screen.height))
+            Resize();
+    }
+
+    private void Apply(UICamera target)
+    {
+        if (_target || !target || !_document.panelSettings)
+            return;
+
+        Release();
+        _target = target;
+        _sourceSettings = _document.panelSettings;
+        _settings = Instantiate(_sourceSettings);
+        _settings.name = _sourceSettings.name + " (Blit)";
+        _settings.clearColor = true;
+        _settings.colorClearValue = Color.clear;
+        Resize();
+        _document.panelSettings = _settings;
+    }
+
+    private void Release()
+    {
         if (_target)
             _target.overlays.Remove(_texture);
         if (_document && _sourceSettings)
@@ -33,27 +68,10 @@ public class UIDocumentBlit : MonoBehaviour
             _texture.Release();
             Destroy(_texture);
         }
-    }
-
-    private void Update()
-    {
-        if (_texture && (_texture.width != Screen.width || _texture.height != Screen.height))
-            Resize();
-    }
-
-    private void Apply(UICamera target)
-    {
-        if (_target || !target || !_document.panelSettings)
-            return;
-
-        _target = target;
-        _sourceSettings = _document.panelSettings;
-        _settings = Instantiate(_sourceSettings);
-        _settings.name = _sourceSettings.name + " (Blit)";
-        _settings.clearColor = true;
-        _settings.colorClearValue = Color.clear;
-        Resize();
-        _document.panelSettings = _settings;
+        _target = null;
+        _sourceSettings = null;
+        _settings = null;
+        _texture = null;
     }
 
     private void Resize()

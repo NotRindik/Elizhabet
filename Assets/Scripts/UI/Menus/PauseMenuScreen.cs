@@ -38,6 +38,7 @@ public class PauseMenuScreen : MonoBehaviour
 
     private void Start()
     {
+        SettingsView.ApplySavedSettings(mixer);
         if (InputManager.Instance != null)
             _openEscape = InputManager.Instance.Escape.PushRoot(() => ShowHide(true));
     }

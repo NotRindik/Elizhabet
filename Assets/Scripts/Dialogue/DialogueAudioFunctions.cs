@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using DIALOGUE;
@@ -11,6 +12,7 @@ public static class DialogueAudioFunctions
 
     public static void Register(DialogueSystem system)
     {
+        var overrides = new Dictionary<int, IDisposable>();
         system.RegisterValueFunction("PlaySfx", args =>
         {
             var audio = AudioManager.instance;
@@ -28,7 +30,18 @@ public static class DialogueAudioFunctions
         system.RegisterValueFunction("PlayMusic", args =>
         {
             var audio = AudioManager.instance;
-            if (audio) audio.PlayTrack(MusicRoot + Text(args, 0), (int)Number(args, 1, 0f), true, 0f, Number(args, 2, 1f));
+            if (!audio) return null;
+            int channel = (int)Number(args, 1, 0f);
+            bool keepLocation = Flag(args, 3);
+            if (keepLocation && overrides.TryGetValue(channel, out var previous)) previous.Dispose();
+            var track = audio.PlayTrack(MusicRoot + Text(args, 0), channel, true, 0f, Number(args, 2, 1f));
+            var location = LocationMusic.Instance;
+            if (track == null || keepLocation || !location || overrides.ContainsKey(channel)) return null;
+            overrides[channel] = location.Override(null, onReleased: () =>
+            {
+                overrides.Remove(channel);
+                if (audio) audio.StopTrack(channel);
+            });
             return null;
         });
         system.RegisterValueFunction("StopMusic", args =>
@@ -36,10 +49,22 @@ public static class DialogueAudioFunctions
             var audio = AudioManager.instance;
             if (!audio) return null;
             object target = args != null && args.Length > 0 ? args[0] : null;
-            if (target is string name) audio.StopTrack(Path.GetFileName(name));
-            else audio.StopTrack(target == null ? 0 : Convert.ToInt32(target, CultureInfo.InvariantCulture));
+            int channel = target is string name ? ChannelOf(audio, overrides.Keys, Path.GetFileName(name)) : target == null ? 0 : Convert.ToInt32(target, CultureInfo.InvariantCulture);
+            if (overrides.TryGetValue(channel, out var active)) active.Dispose();
+            else if (target is string track) audio.StopTrack(Path.GetFileName(track));
+            else audio.StopTrack(channel);
             return null;
         });
+    }
+
+    private static int ChannelOf(AudioManager audio, IEnumerable<int> channels, string track)
+    {
+        foreach (int channel in channels)
+        {
+            var active = audio.TryGetChannel(channel)?.activeTrack;
+            if (active != null && string.Equals(active.name, track, StringComparison.OrdinalIgnoreCase)) return channel;
+        }
+        return -1;
     }
 
     private static string Text(object[] args, int index) =>

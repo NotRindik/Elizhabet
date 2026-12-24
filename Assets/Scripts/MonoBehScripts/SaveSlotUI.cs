@@ -29,9 +29,16 @@ public class SaveSlotUI : MonoBehaviour
         saveInfo.text =
             $"{FormatTime(data.currPlaySec)}\n" +
             $"{data.dateTime:yyyy-MM-dd HH:mm}\n" +
-            $"{data.sceneName}";
+            $"{LocationName(data.sceneName)}";
 
         LoadScreenshot();
+    }
+
+    private static string LocationName(string sceneName)
+    {
+        var catalog = LocationCatalog.Load();
+        var handle = catalog != null ? catalog.Find(sceneName) : null;
+        return handle != null && !string.IsNullOrEmpty(handle.Title) ? handle.Title : sceneName;
     }
 
     public void DestroySlot()

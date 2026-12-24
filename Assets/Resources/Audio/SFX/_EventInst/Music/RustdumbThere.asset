@@ -1,0 +1,78 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 848b9e1389693fe479a2d259209e2d98, type: 3}
+  m_Name: RustdumbThere
+  m_EditorClassIdentifier: Assembly-CSharp::EventSound
+  serializationData:
+    SerializedFormat: 2
+    SerializedBytes: 
+    ReferencedUnityObjects: []
+    SerializedBytesString: 
+    Prefab: {fileID: 0}
+    PrefabModificationsReferencedUnityObjects: []
+    PrefabModifications: []
+    SerializationNodes: []
+  parameters: []
+  sheets:
+  - name: Timeline
+    axis: 0
+    parameter: 
+    loop: 1
+    loopStart: 0
+    loopEnd: 113.31918
+    markers: []
+    tracks:
+    - name: Music
+      volume: 1.9952624
+      mute: 0
+      solo: 0
+      output: {fileID: 0}
+      mods: []
+      instruments:
+      - rid: 47898536302608724
+  eventMods: []
+  spatial:
+    mode: 0
+    blend: 1
+    minDistance: 1
+    maxDistance: 20
+    rolloff: 1
+    spread: 0
+  volume: 1
+  pitch: 1
+  output: {fileID: -7666159738837836754, guid: ee915c3cf2d4f6745bd0ee6d00cc8fc9, type: 2}
+  timeScale: 2
+  stopManually: 0
+  maxInstances: 0
+  stealing: 0
+  cooldown: 0
+  tags: []
+  notes: 
+  references:
+    version: 2
+    RefIds:
+    - rid: 47898536302608724
+      type: {class: SingleInstrument, ns: , asm: Assembly-CSharp}
+      data:
+        name: 
+        start: 0
+        length: 113.31918
+        fadeIn: 0
+        fadeOut: 0
+        volume: 1.9952624
+        pitch: 1
+        chance: 1
+        loop: 1
+        playToEnd: 1
+        mods: []
+        clip: {fileID: 8300000, guid: 343d51ad893f5854e8c99b8b8d9b72bb, type: 3}
+        offset: 0

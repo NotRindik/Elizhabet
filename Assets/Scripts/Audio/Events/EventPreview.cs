@@ -18,6 +18,7 @@ public class EventPreview : ISoundHost
     public IReadOnlyList<EventInstanceData> Instances => _core.Instances;
     public SoundHostCore Core => _core;
     public AudioMixerGroup DefaultOutput => null;
+    public float ReverbMix(AudioMixerGroup output) => 0f;
 
     public EventInstance Play(EventSound sound)
     {

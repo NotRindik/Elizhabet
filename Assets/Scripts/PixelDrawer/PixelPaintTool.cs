@@ -231,6 +231,7 @@ public class PixelPaintTool : EditorTool
                 DrawBounds(layer, canvasSize);
                 DrawTileBounds(layer);
                 DrawAxes(layer);
+                if(!PixelFloating.Active && PixelPaintState.IsSelecting && PixelFrameScope.IsMulti(layer)) PixelOnionSkin.DrawTrail(layer, PixelFrameScope.Frames(layer));
                 PixelSelection.Draw(layer);
                 PixelFloating.DrawGUI(layer);
                 if(!PixelFloating.Active)

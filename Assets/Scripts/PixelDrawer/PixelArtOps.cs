@@ -12,7 +12,7 @@ public static class PixelArtOps
     public static void SetCanvasFrame(PixelCanvas canvas, int index, bool commitFloating)
     {
         if(canvas == null) return;
-        if(commitFloating) PixelFloating.CommitIfActive();
+        if(commitFloating && !PixelFloating.Keeps(canvas)) PixelFloating.CommitIfActive();
         PixelCanvasEditing.SaveAll();
         PixelArtPreview.Stop(canvas);
         canvas.ShowFrame(index, true);
@@ -31,22 +31,7 @@ public static class PixelArtOps
 
     public static void AddFrame(PixelCanvas canvas, bool copy)
     {
-        if(canvas == null) return;
-        Flush();
-        var arts = Arts(canvas);
-        var count = canvas.FrameCount;
-        var current = Mathf.Clamp(canvas.frame, 0, count - 1);
-        var index = current + 1;
-        for(var i = 0; i < arts.Count; i++)
-        {
-            var art = arts[i];
-            AssetPixelStore.Materialize(art, count);
-            var f = copy ? AssetPixelStore.Link(art.frames[current]) : new PixelArtAsset.Frame();
-            art.frames.Insert(index, f);
-            Save(art);
-        }
-        canvas.frameDurations.Insert(index, canvas.FrameDuration(current));
-        SetCanvasFrame(canvas, index, true);
+        PixelFrameOps.Add(canvas, copy ? PixelNewFrame.Copy : PixelNewFrame.Empty);
     }
 
     public static void DeleteFrame(PixelCanvas canvas)
@@ -58,8 +43,9 @@ public static class PixelArtOps
             return;
         }
         var index = Mathf.Clamp(canvas.frame, 0, canvas.FrameCount - 1);
-        if(!EditorUtility.DisplayDialog("Pixel Art", "Delete frame " + (index + 1) + " of " + canvas.FrameCount + " on ALL layers?\n\nThis cannot be undone.", "Delete", "Cancel")) return;
+        if(!EditorUtility.DisplayDialog("Pixel Art", "Delete frame " + (index + 1) + " of " + canvas.FrameCount + " on ALL layers?", "Delete", "Cancel")) return;
         Flush();
+        var before = PixelTimeline.Capture(canvas);
         var arts = Arts(canvas);
         var count = canvas.FrameCount;
         for(var i = 0; i < arts.Count; i++)
@@ -71,31 +57,9 @@ public static class PixelArtOps
             Save(art);
         }
         canvas.frameDurations.RemoveAt(index);
+        PixelTweens.FrameRemoved(canvas, arts, index);
         SetCanvasFrame(canvas, Mathf.Min(index, canvas.FrameCount - 1), true);
-    }
-
-    public static void MoveFrame(PixelCanvas canvas, int dir)
-    {
-        if(canvas == null) return;
-        var index = canvas.frame;
-        var target = index + dir;
-        if(index < 0 || target < 0 || target >= canvas.FrameCount) return;
-        Flush();
-        var arts = Arts(canvas);
-        var count = canvas.FrameCount;
-        for(var i = 0; i < arts.Count; i++)
-        {
-            var art = arts[i];
-            AssetPixelStore.Materialize(art, count);
-            var f = art.frames[index];
-            art.frames.RemoveAt(index);
-            art.frames.Insert(target, f);
-            Save(art);
-        }
-        var d = canvas.frameDurations[index];
-        canvas.frameDurations.RemoveAt(index);
-        canvas.frameDurations.Insert(target, d);
-        SetCanvasFrame(canvas, target, true);
+        PixelHistory.RecordTimeline(canvas, before);
     }
 
     public static int MaxLayerFrames(PixelCanvas canvas)
@@ -126,6 +90,7 @@ public static class PixelArtOps
         for(var i = 0; i < arts.Count; i++)
             if(best == null || arts[i].frames.Count > best.frames.Count) best = arts[i];
         if(best == null || best.frames.Count <= canvas.FrameCount) return;
+        var before = PixelTimeline.Capture(canvas);
         canvas.frameDurations.Clear();
         for(var i = 0; i < best.frames.Count; i++) canvas.frameDurations.Add(Mathf.Max(0.01f, best.frames[i].duration));
         canvas.loop = best.loop;
@@ -136,6 +101,7 @@ public static class PixelArtOps
             Save(arts[i]);
         }
         SetCanvasFrame(canvas, Mathf.Min(canvas.frame, count - 1), true);
+        PixelHistory.RecordTimeline(canvas, before);
     }
 
     public static bool ConvertLayer(PixelLayer layer)
@@ -218,19 +184,19 @@ public static class PixelArtOps
         Debug.Log("PixelCanvas: exported " + written + " PNG file(s) to " + folder);
     }
 
-    static void Flush()
+    public static void Flush()
     {
         PixelFloating.CommitIfActive();
         PixelCanvasEditing.SaveAll();
     }
 
-    static void Save(PixelArtAsset art)
+    public static void Save(PixelArtAsset art)
     {
         EditorUtility.SetDirty(art);
         AssetDatabase.SaveAssetIfDirty(art);
     }
 
-    static List<PixelArtAsset> Arts(PixelCanvas canvas)
+    public static List<PixelArtAsset> Arts(PixelCanvas canvas)
     {
         var arts = new List<PixelArtAsset>();
         var layers = canvas.GetComponentsInChildren<PixelLayer>(true);
@@ -252,7 +218,7 @@ public static class PixelArtOps
         return arts;
     }
 
-    static PixelLayer SelectedLayer()
+    public static PixelLayer SelectedLayer()
     {
         var go = Selection.activeGameObject;
         return go != null ? go.GetComponentInParent<PixelLayer>() : null;
@@ -294,6 +260,12 @@ public static class PixelArtPreview
     public static bool IsPlaying(PixelCanvas canvas)
     {
         return canvas != null && playing.ContainsKey(canvas);
+    }
+
+    public static int FrameOf(PixelCanvas canvas)
+    {
+        double time;
+        return playing.TryGetValue(canvas, out time) ? canvas.FrameAt((float)time) : canvas.frame;
     }
 
     public static void Toggle(PixelCanvas canvas)

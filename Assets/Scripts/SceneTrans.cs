@@ -28,6 +28,7 @@ public class SceneTrans : SerializedMonoBehaviour, IPassage
         {
             if(asset.exits[i].exit == Enter)
             {
+                if(asset.exits[i].asset == null) return;
                 SceneLoader.Load(asset.exits[i].asset, asset.exits[i].Enter);
             }
         }
@@ -69,6 +70,7 @@ public struct SceneTransitionSettings
 public static class SceneLoader
 {
     public static string pendingEntry;
+    public static Vector2? startPoint;
 
     public static void Load(SceneHandle handle, string entry, MonoBehaviour runner = null)
     {
@@ -163,11 +165,13 @@ public static class SceneLoader
     public static class SceneFlow
     {
         public static Scene CurrentScene { get; private set ; }
+        public static event Action<Scene> Changed;
 
         public static void SetCurrent(Scene scene)
         {
             Debug.Log($"SceneFlow Seted {scene.name}");
             CurrentScene = scene;
+            Changed?.Invoke(scene);
         }
     }
 }

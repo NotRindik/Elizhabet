@@ -6,6 +6,12 @@ public class LevelSetuper : MonoBehaviour
 {
     private void Start()
     {
+        if (SceneLoader.startPoint is { } start)
+        {
+            SceneLoader.startPoint = null;
+            ContextManager.Instance.player.transform.position = start;
+            return;
+        }
         if (!string.IsNullOrEmpty(SceneLoader.pendingEntry))
         {
             var pending = SceneEntryRegistry.Instance.Get(SceneLoader.pendingEntry);

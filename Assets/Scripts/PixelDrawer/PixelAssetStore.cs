@@ -48,7 +48,9 @@ public class AssetPixelStore : IPixelStore
             for(var i = 0; i < users.Count; i++)
                 if(users[i] != null) users[i].frame = at;
         }
+        var changed = PixelTweens.WillChange(canvas, art, first.frame, data);
         Write(art, first.frame, data, canvas.pixelsPerUnit);
+        if(changed) PixelTweens.FrameSaved(canvas, art, first.frame);
         var f = art.frames[first.frame];
         saved.sprite = art.SpriteOf(f);
         saved.emission = art.EmissionOf(f);
@@ -109,14 +111,20 @@ public class AssetPixelStore : IPixelStore
 
     public static void Write(PixelArtAsset art, int index, PixelData data, float ppu)
     {
-        while(art.frames.Count <= index) art.frames.Add(new PixelArtAsset.Frame());
         art.pixelsPerUnit = ppu;
+        Put(art, index, data);
+        AssetDatabase.SaveAssetIfDirty(art);
+    }
+
+    public static void Put(PixelArtAsset art, int index, PixelData data)
+    {
+        while(art.frames.Count <= index) art.frames.Add(new PixelArtAsset.Frame());
         var f = art.frames[index];
         if(data.width == 0 || data.height == 0) ReleaseFrame(art, f);
         else WriteFrame(art, f, data);
+        if(f.link != 0) SyncLinked(art, f);
         if(art.HasGlow(f) && art.material == null) art.material = PixelDrawerAssets.EmissiveMaterial();
         EditorUtility.SetDirty(art);
-        AssetDatabase.SaveAssetIfDirty(art);
     }
 
     public static PixelArtAsset.Frame Link(PixelArtAsset.Frame source)
@@ -128,6 +136,7 @@ public class AssetPixelStore : IPixelStore
         f.legacySprite = source.legacySprite;
         f.origin = source.origin;
         f.duration = source.duration;
+        f.link = source.link;
         return f;
     }
 
@@ -137,6 +146,18 @@ public class AssetPixelStore : IPixelStore
         if(art.frames.Count >= count) return;
         while(art.frames.Count < count) art.frames.Add(Link(art.frames[art.frames.Count - 1]));
         EditorUtility.SetDirty(art);
+    }
+
+    static void SyncLinked(PixelArtAsset art, PixelArtAsset.Frame source)
+    {
+        for(var i = 0; i < art.frames.Count; i++)
+        {
+            var f = art.frames[i];
+            if(f == source || f.link != source.link) continue;
+            f.dataIndex = source.dataIndex;
+            f.origin = source.origin;
+        }
+        Compact(art);
     }
 
     public static void ReleaseFrame(PixelArtAsset art, PixelArtAsset.Frame f)
