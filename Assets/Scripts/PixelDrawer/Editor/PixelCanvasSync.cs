@@ -12,6 +12,7 @@ public static class PixelCanvasSync
 
     static PixelCanvasSync()
     {
+        PixelCanvas.Validated += Request;
         EditorApplication.hierarchyChanged += Request;
         Undo.undoRedoPerformed += Request;
         EditorSceneManager.sceneOpened += (scene, mode) => Request();

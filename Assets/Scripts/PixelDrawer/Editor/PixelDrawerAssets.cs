@@ -271,7 +271,7 @@ public static class PixelDrawerAssets
         {
             var path = AssetDatabase.GUIDToAssetPath(guids[i]);
             if(Path.GetFileNameWithoutExtension(path) == "PixelDrawerAssets")
-                return Path.GetDirectoryName(path).Replace('\\', '/');
+                return Path.GetDirectoryName(Path.GetDirectoryName(path)).Replace('\\', '/');
         }
         return "Assets";
     }

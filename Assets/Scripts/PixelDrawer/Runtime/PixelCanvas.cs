@@ -209,9 +209,11 @@ public class PixelCanvas : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    public static event System.Action Validated;
+
     void OnValidate()
     {
-        PixelCanvasSync.Request();
+        Validated?.Invoke();
     }
 #endif
 }
