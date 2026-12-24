@@ -166,6 +166,13 @@ Shader "PixelDrawer/SpriteEmissive"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
+            float4 SnapToPixel(float4 positionCS)
+            {
+                float2 halfScreen = _ScreenParams.xy * 0.5;
+                positionCS.xy = round(positionCS.xy / positionCS.w * halfScreen) / halfScreen * positionCS.w;
+                return positionCS;
+            }
+
             Varyings CombinedShapeLightVertex(Attributes input)
             {
                 Varyings output = (Varyings)0;
@@ -177,7 +184,7 @@ Shader "PixelDrawer/SpriteEmissive"
                 output.positionCS = TransformWorldToHClip(output.positionWS);
 
                 #ifdef PIXELSNAP_ON
-                    output.positionCS = UnityPixelSnap(output.positionCS);
+                    output.positionCS = SnapToPixel(output.positionCS);
                 #endif
 
                 output.uv = input.uv;
