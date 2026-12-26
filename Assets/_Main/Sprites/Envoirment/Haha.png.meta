@@ -1,31 +1,7 @@
 fileFormatVersion: 2
-guid: dbb48fa9fcedd7d48aed57ba57bab60a
+guid: f9ddce6eabc028c4ba21cfee328bf732
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 3072658327353793175
-    second: Haha_0
-  - first:
-      213: -7390591378095081102
-    second: Haha_1
-  - first:
-      213: -6124251800300978334
-    second: Haha_2
-  - first:
-      213: 7361939623729907949
-    second: Haha_3
-  - first:
-      213: 1658354247277040066
-    second: Haha_4
-  - first:
-      213: -8279915250049750940
-    second: Haha_5
-  - first:
-      213: -5650745384373386500
-    second: Haha_6
-  - first:
-      213: 2106070849917820431
-    second: Haha_7
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -45,7 +21,7 @@ TextureImporter:
     heightScale: 0.25
     normalMapFilter: 0
     flipGreenChannel: 0
-  isReadable: 0
+  isReadable: 1
   streamingMipmaps: 0
   streamingMipmapsPriority: 0
   vTOnly: 0
@@ -89,11 +65,11 @@ TextureImporter:
   ignorePngGamma: 0
   applyGammaDecoding: 0
   swizzle: 50462976
-  cookieLightType: 1
+  cookieLightType: 0
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 512
     resizeAlgorithm: 0
     textureFormat: 4
     textureCompression: 1
@@ -119,7 +95,7 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 4
     buildTarget: WebGL
-    maxTextureSize: 2048
+    maxTextureSize: 512
     resizeAlgorithm: 0
     textureFormat: 4
     textureCompression: 1
@@ -133,6 +109,292 @@ TextureImporter:
   spriteSheet:
     serializedVersion: 2
     sprites:
+    - serializedVersion: 2
+      name: GlowBig_Cap
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 178
+        width: 32
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d191bd59827c35141b88718f8104d051
+      internalID: -899265372
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowBig_Stem
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 156
+        width: 19
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 620f004cc60cf324191a5babbba9fce0
+      internalID: 528271796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowShelf
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 164
+        width: 15
+        height: 29
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77cdaf49af7bc2048b47fe7d95d8479c
+      internalID: 1973105944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowBells
+      rect:
+        serializedVersion: 2
+        x: 111
+        y: 163
+        width: 22
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad3828da3ac892d48be9a158db0723a1
+      internalID: -562767300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowTeal_Cap
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 173
+        width: 19
+        height: 14
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 04ed95fd59aeee849941a6bb2d9bbe92
+      internalID: 1316433658
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MushroomLantern
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 108
+        width: 21
+        height: 33
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f5e6b69a944e8e74081cfd2ed3b5a47b
+      internalID: -1914401129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MushroomLustra
+      rect:
+        serializedVersion: 2
+        x: 42
+        y: 119
+        width: 18
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9abb84f7486e66c4d9f08c7c7bcb478b
+      internalID: 1520539639
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MushroomTube
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 125
+        width: 32
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d317df2c0aa5d9b4f8b425631f0b66ed
+      internalID: 1684942867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowPuffs_Balls
+      rect:
+        serializedVersion: 2
+        x: 118
+        y: 108
+        width: 30
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c130a2147228f23428c1428b6bec2866
+      internalID: -515949729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowPuffs_Base
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 107
+        width: 33
+        height: 1
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ea3d8af587fc0445856f7dbb17c1da4
+      internalID: 1527333733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowRose_Cap
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 127
+        width: 17
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d5f4f35eedba45e41867eb0925b5312f
+      internalID: 1331565344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CageLamp_Tall
+      rect:
+        serializedVersion: 2
+        x: 19
+        y: 58
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5fbb8164ffa7be7468d2542077d84577
+      internalID: 1297919751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CageLamp_Round
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 59
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d0a4b3a8392c7af4696f8dcfb5b4ca0a
+      internalID: 1494827215
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     - serializedVersion: 2
       name: Haha_0
       rect:
@@ -149,8 +411,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 79a9116187644aa20800000000000000
-      internalID: 3072658327353793175
+      spriteID: 95ea527f60326584cb69cb0f39d388a0
+      internalID: -503693492
       vertices: []
       indices: 
       edges: []
@@ -171,8 +433,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 279f3947c485f6990800000000000000
-      internalID: -7390591378095081102
+      spriteID: ce5bcd5834047854cbb9a18b2dba22c1
+      internalID: 655746321
       vertices: []
       indices: 
       edges: []
@@ -193,8 +455,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 26f73007f69420ba0800000000000000
-      internalID: -6124251800300978334
+      spriteID: 14edef19b87a336479c76db8b59e7afb
+      internalID: -444624226
       vertices: []
       indices: 
       edges: []
@@ -207,16 +469,16 @@ TextureImporter:
         y: 33
         width: 12
         height: 28
-      alignment: 9
-      pivot: {x: 0.4906241, y: 0.21066897}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: de84b42251dda2660800000000000000
-      internalID: 7361939623729907949
+      spriteID: c4adbfaca77961f4bb370edc2385a38d
+      internalID: 196795491
       vertices: []
       indices: 
       edges: []
@@ -237,8 +499,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2c155bcc668a30710800000000000000
-      internalID: 1658354247277040066
+      spriteID: f0f58a94f3fdc8c4c907bc0b7b7a82b6
+      internalID: -1980930009
       vertices: []
       indices: 
       edges: []
@@ -259,8 +521,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 468e17ee2f4d71d80800000000000000
-      internalID: -8279915250049750940
+      spriteID: 16b1c452bf21deb4285d6a84f80c34b2
+      internalID: 1217391075
       vertices: []
       indices: 
       edges: []
@@ -281,8 +543,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cf20f3803058491b0800000000000000
-      internalID: -5650745384373386500
+      spriteID: e0c79fde1ecd2be41879278ade156725
+      internalID: -1754178161
       vertices: []
       indices: 
       edges: []
@@ -295,16 +557,280 @@ TextureImporter:
         y: 4
         width: 3
         height: 23
-      alignment: 9
-      pivot: {x: 0.5, y: 0.06856381}
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f0e182197444a3d10800000000000000
-      internalID: 2106070849917820431
+      spriteID: f3d9175c8108d4e419cc517e7b76b3de
+      internalID: 889419281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_CapA
+      rect:
+        serializedVersion: 2
+        x: 52
+        y: 177
+        width: 16
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1aa5f11de2371342a0c8214ad5b26b8
+      internalID: 180898734
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_StemA
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 156
+        width: 8
+        height: 21
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37d9abf94ad756e4bba9547046e3a967
+      internalID: -417022696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_CapB
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 171
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4bef674e8176d344abb5d6aad42f4365
+      internalID: -1146549133
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_StemB
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 156
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0d4dcf8996b35dd409b268cc51dfa7de
+      internalID: 694318500
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_CapC
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 166
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea7cc1d1f0b7a8c49938e0c174191e57
+      internalID: -1010119125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowFamily_StemC
+      rect:
+        serializedVersion: 2
+        x: 65
+        y: 156
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16064a38f28e5f849ae6942e01efd21f
+      internalID: 1478585543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowTeal_StemA
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 156
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55577d2f19b9bbb4688cecdd47c4da4d
+      internalID: -162110086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowTeal_CapB
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 164
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82b0f52d385b086468f870b666a8ccee
+      internalID: -1131812973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowTeal_StemB
+      rect:
+        serializedVersion: 2
+        x: 162
+        y: 156
+        width: 11
+        height: 8
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d7a2f243f274ccf46bba560d77cf42ec
+      internalID: 199005279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowRose_StemA
+      rect:
+        serializedVersion: 2
+        x: 160
+        y: 107
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e91c008bb906e4b40a2d97e978d75fcd
+      internalID: 785464834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowRose_CapB
+      rect:
+        serializedVersion: 2
+        x: 174
+        y: 117
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 51b5c4f6f2bd9074ea53e642e6b5da03
+      internalID: -306932730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: GlowRose_StemB
+      rect:
+        serializedVersion: 2
+        x: 173
+        y: 107
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6bbab01c6a0664c4a9fcb5b93c6bb8be
+      internalID: -131530375
       vertices: []
       indices: 
       edges: []
@@ -323,14 +849,39 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Haha_0: 3072658327353793175
-      Haha_1: -7390591378095081102
-      Haha_2: -6124251800300978334
-      Haha_3: 7361939623729907949
-      Haha_4: 1658354247277040066
-      Haha_5: -8279915250049750940
-      Haha_6: -5650745384373386500
-      Haha_7: 2106070849917820431
+      CageLamp_Round: 1494827215
+      CageLamp_Tall: 1297919751
+      GlowBells: -562767300
+      GlowBig_Cap: -899265372
+      GlowBig_Stem: 528271796
+      GlowFamily_CapA: 180898734
+      GlowFamily_CapB: -1146549133
+      GlowFamily_CapC: -1010119125
+      GlowFamily_StemA: -417022696
+      GlowFamily_StemB: 694318500
+      GlowFamily_StemC: 1478585543
+      GlowPuffs_Balls: -515949729
+      GlowPuffs_Base: 1527333733
+      GlowRose_Cap: 1331565344
+      GlowRose_CapB: -306932730
+      GlowRose_StemA: 785464834
+      GlowRose_StemB: -131530375
+      GlowShelf: 1973105944
+      GlowTeal_Cap: 1316433658
+      GlowTeal_CapB: -1131812973
+      GlowTeal_StemA: -162110086
+      GlowTeal_StemB: 199005279
+      Haha_0: -503693492
+      Haha_1: 655746321
+      Haha_2: -444624226
+      Haha_3: 196795491
+      Haha_4: -1980930009
+      Haha_5: 1217391075
+      Haha_6: -1754178161
+      Haha_7: 889419281
+      MushroomLantern: -1914401129
+      MushroomLustra: 1520539639
+      MushroomTube: 1684942867
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

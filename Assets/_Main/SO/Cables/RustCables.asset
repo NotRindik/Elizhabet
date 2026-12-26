@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe5cd8e7ea0d6fc4c9725d3347672c71, type: 3}
+  m_Name: RustCables
+  m_EditorClassIdentifier: Assembly-CSharp::CableSet
+  kinds:
+  - label: "\u0422\u043E\u043D\u043A\u0438\u0439"
+    prefab: {fileID: 5942632003256336657, guid: bb6669c0b1304c44a8a5f734edd7e2da, type: 3}
+  - label: "\u0428\u043B\u0430\u043D\u0433"
+    prefab: {fileID: 2958802448569646038, guid: d379ebe48bb92864c9778a746b2ac97d, type: 3}
+  - label: "\u0426\u0435\u043F\u044C"
+    prefab: {fileID: 5063345515272703400, guid: cde5854151f9e444d8ee171b75aecc3b, type: 3}
+  - label: "\u0427\u0451\u0440\u043D\u044B\u0439"
+    prefab: {fileID: 5445591396553793541, guid: dac5e3618e0fcf442824bf559a570fed, type: 3}
+  - label: "\u0427\u0451\u0440\u043D\u044B\u0439 \u0442\u043E\u043B\u0441\u0442\u044B\u0439"
+    prefab: {fileID: 3659295745349934583, guid: 09d95075dcdf24b47a540ca9ff6b7b85, type: 3}
+  - label: "\u0427\u0451\u0440\u043D\u0430\u044F \u0446\u0435\u043F\u044C"
+    prefab: {fileID: 4473102465245804875, guid: 8b6429cc38f5b2042bbe3e6906216e3c, type: 3}

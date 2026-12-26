@@ -9,6 +9,8 @@ public class WireRope : MonoBehaviour
     public Transform start;
     public Transform end;
     [Min(1f)] public float slack = 1.08f;
+    [Tooltip("Длина, если end не задан. 0 — восемь звеньев")]
+    [Min(0f)] public float freeLength;
 
     [Header("Sprites")]
     public Sprite mount;
@@ -38,6 +40,10 @@ public class WireRope : MonoBehaviour
     public float wind = 0.15f;
     public float windSpeed = 0.7f;
     public float windDirection = 0f;
+    [Tooltip("Насколько провод толкают Элиза и удары (FxForceManager). 0 — не реагирует")]
+    [Min(0f)] public float reaction;
+    [Tooltip("Не считать, пока провод за кадром")]
+    public bool sleepOffscreen;
 
     [Header("Break")]
     [Range(0f, 1f)] public float defaultBreak = 0.6f;
@@ -61,6 +67,7 @@ public class WireRope : MonoBehaviour
     private MaterialPropertyBlock _block;
 
     public bool IsBroken => _broken >= 0;
+    public IReadOnlyList<Vector2> Points => _pos;
 
     private int LinkCount => _sprites.Count;
 
@@ -100,8 +107,8 @@ public class WireRope : MonoBehaviour
         if (!start || !_mesh) return;
         _segment = SegmentLength;
         Vector2 a = start.position;
-        Vector2 b = end ? (Vector2)end.position : a + Vector2.down * _segment * 8f;
-        float length = Vector2.Distance(a, b) * slack;
+        Vector2 b = end ? (Vector2)end.position : a + Vector2.down * (freeLength > 0f ? freeLength : _segment * 8f);
+        float length = Vector2.Distance(a, b) * (end || freeLength <= 0f ? slack : 1f);
         int count = Mathf.Max(2, Mathf.RoundToInt(length / _segment));
         if (end) _segment = length / count;
 
@@ -153,7 +160,7 @@ public class WireRope : MonoBehaviour
             Build();
             return;
         }
-        if (_pos.Count == 0) return;
+        if (_pos.Count == 0 || sleepOffscreen && !_renderer.isVisible) return;
         Step(Mathf.Min(Time.deltaTime, 1f / 30f), Time.time);
         Render();
     }
@@ -162,10 +169,12 @@ public class WireRope : MonoBehaviour
     {
         int last = _pos.Count - 1;
         var g = new Vector2(windDirection + Mathf.Sin(time * windSpeed) * wind, -gravity) * (dt * dt);
+        var forces = reaction > 0f && ContextManager.Instance ? ContextManager.Instance.FxForces : null;
         for (int i = 0; i <= last; i++)
         {
             var p = _pos[i];
             var v = (p - _prev[i]) * (1f - damping);
+            if (forces) v += forces.Sample(p) * (reaction * dt * dt);
             _prev[i] = p;
             _pos[i] = p + v + g;
         }

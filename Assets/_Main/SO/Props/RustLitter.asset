@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527e7e55012e65d4d8b2a7a0cc4df8e0, type: 3}
+  m_Name: RustLitter
+  m_EditorClassIdentifier: Assembly-CSharp::PropSet
+  label: "\u041C\u0435\u043B\u043E\u0447\u044C"
+  surface: 0
+  entries:
+  - sprite: {fileID: 21300000, guid: b34c7091f8a22f440a94d91757b876da, type: 3}
+    prefab: {fileID: 0}
+    weight: 3
+  - sprite: {fileID: 21300000, guid: 887cd188b2c9705409ea5b775a17d885, type: 3}
+    prefab: {fileID: 0}
+    weight: 3
+  - sprite: {fileID: 21300000, guid: 22efe6c682d425445afa511e513b14b6, type: 3}
+    prefab: {fileID: 0}
+    weight: 1
+  - sprite: {fileID: 21300000, guid: 659db6a37a4c6cb46bf26e200185140d, type: 3}
+    prefab: {fileID: 0}
+    weight: 3
+  - sprite: {fileID: 21300000, guid: 3a49d19ed64c0c847b20743118df0028, type: 3}
+    prefab: {fileID: 0}
+    weight: 1
+  - sprite: {fileID: 21300000, guid: 768a6eaded8af5747bfaa39823d0f1e8, type: 3}
+    prefab: {fileID: 0}
+    weight: 2
+  - sprite: {fileID: 21300000, guid: 0f518818d41809f4199eac74c19bf8c5, type: 3}
+    prefab: {fileID: 0}
+    weight: 1
+  - sprite: {fileID: 21300000, guid: 0b30bcccd862e6947877e08904e2e263, type: 3}
+    prefab: {fileID: 0}
+    weight: 1
+  gap: 1
+  sink: {x: 0, y: 1}
+  flip: 1
+  scale: {x: 1, y: 1}
+  tint:
+    serializedVersion: 2
+    key0: {r: 0.62, g: 0.52, b: 0.46, a: 1}
+    key1: {r: 0.85, g: 0.74, b: 0.64, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
+  orders: {x: -1, y: -1}
+  material: {fileID: 2100000, guid: 83c32d45e1ac5f84198c46276728d0b1, type: 2}

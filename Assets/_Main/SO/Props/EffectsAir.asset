@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527e7e55012e65d4d8b2a7a0cc4df8e0, type: 3}
+  m_Name: EffectsAir
+  m_EditorClassIdentifier: Assembly-CSharp::PropSet
+  label: "\u0427\u0430\u0441\u0442\u0438\u0446\u044B"
+  tab: 3
+  surface: 3
+  entries:
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5986600676642691956, guid: e82f4479f75251a408adbb80af0cc96f, type: 3}
+    label: "\u041F\u044B\u043B\u044C \u0432 \u0432\u043E\u0437\u0434\u0443\u0445\u0435"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 1458217017166872617, guid: 34beb37a7f7cd4e4bbb3a74789001cdb, type: 3}
+    label: "\u0422\u0435\u0447\u044C \u0438\u0437 \u0442\u0440\u0443\u0431\u044B"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7432677992662486889, guid: c4d7b9d79a366444b9ce16fa973295d8, type: 3}
+    label: "\u041F\u0435\u043F\u0435\u043B \u0437\u0430 \u043E\u043A\u043D\u043E\u043C"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2114515008542553250, guid: 73d47e0f8c6f39648b578165cabb53c9, type: 3}
+    label: "\u041E\u0433\u043E\u043D\u044C \u0438\u0437 \u0441\u043E\u043F\u043B\u0430"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5302465521521226946, guid: 85eb631641010db42bcb1828148240a2, type: 3}
+    label: "\u0422\u0443\u043C\u0430\u043D"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 6114936931026382995, guid: 402956e117de1d84b86b37ef68265315, type: 3}
+    label: "\u0418\u0441\u043A\u0440\u044B"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 8244256666840783204, guid: 656d92cb1ac5c6547aaa1252660f7a7f, type: 3}
+    label: "\u0423\u0433\u043E\u043B\u044C\u043A\u0438"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 6929373700716283841, guid: 0ec78fd970df53b41b1e1a1f8c949d72, type: 3}
+    label: "\u0421\u043F\u043E\u0440\u044B"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2711137308671184117, guid: e4518864b5135544e94d234d93a5e3f3, type: 3}
+    label: "\u041C\u043E\u0448\u043A\u0438"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 4898201219485765042, guid: 74d70e1cf97c21c4c96e8ee2face3fed, type: 3}
+    label: "\u0422\u0440\u0443\u0445\u0430 \u0441 \u043F\u043E\u0442\u043E\u043B\u043A\u0430"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 4897654141427098385, guid: 8c79c25139ad79a4c8c976c674a17f8f, type: 3}
+    label: "\u041A\u0430\u043F\u043B\u0438"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 8675211913608512730, guid: 3f1a9b7c089c42f4d993e6424e61ae8e, type: 3}
+    label: "\u041F\u0430\u0440"
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 3092257826712565869, guid: 72a4f6d7f543a5a43a0ebaf9f9fbd643, type: 3}
+    label: "\u0414\u044B\u043C"
+    weight: 1
+  gap: 0
+  sink: {x: 0, y: 0}
+  flip: 0
+  scale: {x: 1, y: 1}
+  tint:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
+  orders: {x: -2, y: -2}
+  material: {fileID: 2100000, guid: 83c32d45e1ac5f84198c46276728d0b1, type: 2}

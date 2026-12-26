@@ -139,3 +139,4 @@ MonoBehaviour:
     CritChance: 0
     CritMultiplier: 2
     Penetration: 1
+  hitReaction: 0

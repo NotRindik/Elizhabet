@@ -25,7 +25,7 @@ namespace Systems
         {
             if (Mathf.Abs(_moveComponent.direction.x) == 0)
             {
-                float amount = Mathf.Min(Mathf.Abs(entity.baseFields.rb.linearVelocityX), Mathf.Abs(_moveComponent.frictionAmount));
+                float amount = Mathf.Min(Mathf.Abs(entity.baseFields.rb.linearVelocityX), Mathf.Abs(_moveComponent.frictionAmount) * TimeManager.FixedStepScale);
 
                 amount *= Mathf.Sign(entity.baseFields.rb.linearVelocityX);
                 entity.baseFields.rb.AddForce(Vector2.right * -amount, ForceMode2D.Impulse);

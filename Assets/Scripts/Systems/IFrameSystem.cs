@@ -25,12 +25,15 @@ public class IFrameSystem : BaseSystem,IDisposable
         _healthC.OnTakeHit += OnTakeHit;
     }
 
-    public void OnTakeHit(HitInfo hitInfo)
+    public void OnTakeHit(HitInfo hitInfo) => Restart();
+
+    public void Restart()
     {
         if(!isActive)
             return;
         
         StopProcesses();
+        SetAlphaAll(1);
         InvincibleProcess = owner.StartCoroutine(IFrameProcess());
     }
     

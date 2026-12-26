@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e2f80e646325d840bf62f3b34731fe4, type: 3}
+  m_Name: RustDump
+  m_EditorClassIdentifier: Assembly-CSharp::DepthPalette
+  planes:
+  - name: "\u041D\u0435\u0431\u043E"
+    orders: {x: -60, y: -42}
+    airLow: {r: 0.62, g: 0.38, b: 0.28, a: 0.4}
+    airHigh: {r: 0.36, g: 0.24, b: 0.28, a: 0.5}
+    saturation: 0.75
+    brightness: 0.85
+  - name: "\u0414\u0430\u043B\u044C\u043D\u044F\u044F \u0441\u0442\u0435\u043D\u0430"
+    orders: {x: -41, y: -35}
+    airLow: {r: 0.44, g: 0.27, b: 0.25, a: 0.4}
+    airHigh: {r: 0.24, g: 0.18, b: 0.26, a: 0.3}
+    saturation: 0.8
+    brightness: 1
+  - name: "\u0421\u0442\u0435\u043D\u0430 \u043A\u043E\u043C\u043D\u0430\u0442\u044B"
+    orders: {x: -34, y: -20}
+    airLow: {r: 0.44, g: 0.27, b: 0.22, a: 0.35}
+    airHigh: {r: 0.12, g: 0.09, b: 0.16, a: 0.45}
+    saturation: 0.9
+    brightness: 1.05

@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527e7e55012e65d4d8b2a7a0cc4df8e0, type: 3}
+  m_Name: RustPhysical
+  m_EditorClassIdentifier: Assembly-CSharp::PropSet
+  label: "\u0424\u0438\u0437\u0438\u043A\u0430"
+  surface: 0
+  entries:
+  - sprite: {fileID: 0}
+    prefab: {fileID: 4879682407336847622, guid: 100bef919dd0db14bb40fe03124790b3, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 4051803688627017450, guid: 5e7ccc4bf389956438eb905d7f02cd14, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 6244218231167997684, guid: 2c1f2b85054d5fb4b88c2e6146311ad1, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2429837925443248511, guid: c74ed8a3ce673c549b3f9577705f084e, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 8519558165820692467, guid: f2a7d42008701094eb720d3c56847254, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 412589595677164831, guid: 139f531cf492cd74184b799c05e64eac, type: 3}
+    weight: 1.5
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2615121245090715207, guid: bdf3b6d06b70cb848b99ad98e9ffb480, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 8691773729951295359, guid: 7c086057d7d101d4dbce1b8a826468b2, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 667535072240815249, guid: 2f93708bc4013ae43a7b9b6f7dbb68ab, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 6475842748669137340, guid: c2170e7fdc4aec64c86d4b83c9e41989, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 9164892462785354464, guid: 65402a631d22abc42a10d178c8dcf360, type: 3}
+    weight: 0.3
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7173989587743162267, guid: 04d267c6a0ae954419dfb7461a0ab00a, type: 3}
+    weight: 0.3
+  - sprite: {fileID: 0}
+    prefab: {fileID: 1013602402358424647, guid: c191c8c14d8ce43418aa22428b8a5b03, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2522561180088379638, guid: 248511d6b3beab841a630faa532e48b2, type: 3}
+    weight: 0.8
+  - sprite: {fileID: 0}
+    prefab: {fileID: 3687598512738141462, guid: 50f84bb04467fcb47959d323e83c25ca, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7065484442860892010, guid: 92ec3bceeb905ab4bbcfa42d91195bcc, type: 3}
+    weight: 0.8
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5571918921683149503, guid: 6e2da086874f5814c8880902fda2bbd3, type: 3}
+    weight: 0.8
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7165995931457005754, guid: 00b5ef3c926929143a5d2386a476c3ea, type: 3}
+    weight: 0.8
+  - sprite: {fileID: 0}
+    prefab: {fileID: 4012303656468776603, guid: 6cf702c735ade244f8b220c37ce77269, type: 3}
+    weight: 0.4
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5200570562625141625, guid: 0d395a8bf05019547ad20ae9ed4beb5e, type: 3}
+    weight: 0.8
+  gap: 3
+  sink: {x: 0, y: 0}
+  flip: 1
+  scale: {x: 1, y: 1}
+  tint:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
+  orders: {x: -3, y: -1}
+  material: {fileID: 0}

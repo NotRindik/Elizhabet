@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 527e7e55012e65d4d8b2a7a0cc4df8e0, type: 3}
+  m_Name: LightsCeiling
+  m_EditorClassIdentifier: Assembly-CSharp::PropSet
+  label: "\u041B\u044E\u0441\u0442\u0440\u044B \u0438 \u043F\u043E\u0434\u0432\u0435\u0441\u043D\u044B\u0435"
+  tab: 2
+  surface: 1
+  entries:
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7975412056454748387, guid: 53db98c1ab855f8448b63e53eec9b2af, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 887564182245555703, guid: 560d24d87436b7341923654abd74ba92, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5871348041004970856, guid: d0bf924465205694d9cdb62d2c517e4b, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5407084063010165890, guid: 05fc24266e6e19b40ae6011afcca37e8, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5380266252195129825, guid: 8034fd2a32235b94f8d02b9c90958aa8, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 2023549673507515495, guid: 5843c67ff0554c642959492eb6e9fa96, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 9048798813070156880, guid: 719032ade0f29e64793085d2536ad947, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 7463498274504340902, guid: ae1f3b03fa45e414d9e37cf9d8844e58, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 442053135471221812, guid: c6687fb6ab33c7544811db07e9dc1db4, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 8184991811868720153, guid: 942620a68a507504e8e1a61de3d6fcbc, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5782589667470762794, guid: c7ab86b3521b3ec42afb843869b1c991, type: 3}
+    weight: 1
+  - sprite: {fileID: 0}
+    prefab: {fileID: 5949372003153423994, guid: bc778cba5ef7b7c429e7be63282f7ee2, type: 3}
+    weight: 1
+  gap: 32
+  sink: {x: 0, y: 0}
+  flip: 0
+  scale: {x: 1, y: 1}
+  tint:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
+  orders: {x: -2, y: -2}
+  material: {fileID: 2100000, guid: 83c32d45e1ac5f84198c46276728d0b1, type: 2}

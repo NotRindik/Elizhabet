@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class ImpactManager : MonoBehaviour
 {
+    [SerializeField] private float playerKnockback = 10f;
+    [SerializeField] private float playerKnockbackUp = 4f;
+
     private void OnEnable()
     {
         EventBus.OnDamageApplied += OnDamagedApplied;
@@ -15,24 +18,11 @@ public class ImpactManager : MonoBehaviour
     
     public void OnDamagedApplied(HitInfo hitInfo)
     {
-        bool isPlayer = hitInfo.Target is PlayerController;
-
-        if(hitInfo.Attacker == null)
+        if (hitInfo.Attacker == null || hitInfo.Target is not PlayerController player)
             return;
-        
-        
-        if (isPlayer)
-        {
-            var rb = hitInfo.Target.GetControllerComponent<ControllersBaseFields>().rb;
 
-            Vector2 dir = hitInfo.Target.transform.position - hitInfo.Attacker.transform.position;
-
-            dir.x = Mathf.Sign(dir.x);
-
-            dir.Normalize();
-            rb.bodyType = RigidbodyType2D.Dynamic;
-            rb.linearVelocity = dir * 25;
-        }
+        float side = Mathf.Sign(player.transform.position.x - hitInfo.Attacker.transform.position.x);
+        player.Knockback(new Vector2(side * playerKnockback, playerKnockbackUp));
     }
 }
 

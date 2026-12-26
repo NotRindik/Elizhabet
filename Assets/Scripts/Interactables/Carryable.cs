@@ -11,6 +11,8 @@ public enum CarryGrip
 [RequireComponent(typeof(Rigidbody2D))]
 public class Carryable : MonoBehaviour
 {
+    private const float PlatformTopDot = 0.5f;
+
     [Header("Grip")]
     public CarryGrip grip = CarryGrip.TwoHands;
     public Transform gripUpper;
@@ -410,7 +412,7 @@ public class Carryable : MonoBehaviour
 
     private void OnCollisionEnter2D(Collision2D other)
     {
-        if (IsHeld) return;
+        if (IsHeld || FliesThrough(other)) return;
         if (IsCarrierSide(other.collider.GetComponentInParent<AbstractEntity>())) return;
         float speed = _lastVelocity.magnitude;
         if (speed >= minSoundSpeed)
@@ -428,6 +430,16 @@ public class Carryable : MonoBehaviour
             Damage(target, _lastVelocity, point, damagePerSpeed);
         }
         SelfDamage(_lastVelocity, point);
+    }
+
+    private bool FliesThrough(Collision2D other)
+    {
+        if (!other.collider.usedByEffector || !other.collider.TryGetComponent(out PlatformEffector2D platform) || !platform.useOneWay) return false;
+        if (other.contactCount == 0) return true;
+        var contact = other.GetContact(0);
+        Vector2 up = platform.transform.rotation * Quaternion.Euler(0f, 0f, platform.rotationalOffset) * Vector3.up;
+        bool landed = contact.enabled && Vector2.Dot(contact.normal, up) >= PlatformTopDot && Vector2.Dot(_lastVelocity, up) < 0f;
+        return !landed;
     }
 
     private void SelfDamage(Vector2 velocity, Vector2 point)

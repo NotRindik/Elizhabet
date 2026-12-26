@@ -65,6 +65,7 @@ public class FxForceManager : MonoBehaviour
     private PlayerController _player;
     private Rigidbody2D _playerRb;
     private float _wakeTimer;
+    private int _count;
 
     private static float Sq(float v) => v * v;
 
@@ -84,6 +85,8 @@ public class FxForceManager : MonoBehaviour
             life = Mathf.Max(life, 0.06f)
         });
     }
+
+    public Vector2 Sample(Vector2 point) => Accel(point, _count);
 
     public void AddReceiver(ParticleSystem ps)
     {
@@ -114,6 +117,7 @@ public class FxForceManager : MonoBehaviour
         if (ContextManager.Instance && ContextManager.Instance.FxForces == this)
             ContextManager.Instance.RegisterFxForces(null);
         _forces.Clear();
+        _count = 0;
         Shader.SetGlobalFloat(CountId, 0f);
     }
 
@@ -212,6 +216,7 @@ public class FxForceManager : MonoBehaviour
         Shader.SetGlobalVectorArray(DirId, _dir);
         Shader.SetGlobalFloat(CountId, count);
 
+        _count = count;
         PushParticles(count, Time.deltaTime);
     }
 

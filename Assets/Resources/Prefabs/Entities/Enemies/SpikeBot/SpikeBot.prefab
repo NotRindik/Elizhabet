@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7838109749070887244}
   - component: {fileID: 8153575797627739845}
   - component: {fileID: 5210800220850755352}
+  - component: {fileID: 6089363683743620405}
   m_Layer: 9
   m_Name: SpikeBot
   m_TagString: Untagged
@@ -688,3 +689,21 @@ MonoBehaviour:
     RefIds:
     - rid: -2
       type: {class: , ns: , asm: }
+--- !u!114 &6089363683743620405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242922281902171731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6e13542a8144aa5bbae61616d2fd6cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactDamageOutline
+  renderers:
+  - {fileID: 3681376113048417404}
+  - {fileID: 970362256651229586}
+  material: {fileID: 2100000, guid: b9da6d73b3794bc3a766b4e017a66e14, type: 2}
+  color: {r: 0.9, g: 0.12, b: 0.12, a: 1}
+  thickness: 1

@@ -20,6 +20,7 @@ public static class TimeManager
 
     public static float TimeScale => Time.timeScale;
     public static bool IsFrozen => freezeCount > 0;
+    public static float FixedStepScale => defaultFixedDelta > 0f ? Time.fixedDeltaTime / defaultFixedDelta : 1f;
 
     static void Apply()
     {

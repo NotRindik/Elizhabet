@@ -449,6 +449,55 @@ namespace Controllers
             state.GrablingHook.started -= _onGrablingHook;
             input.SetProvider(null);
         }
+        private bool _tookHit;
+        private Coroutine _tookHitProcess;
+
+        public void Knockback(Vector2 velocity)
+        {
+            baseFields.rb.bodyType = RigidbodyType2D.Dynamic;
+            baseFields.rb.linearVelocity = velocity;
+        }
+
+        public void LockMovement(bool isLocked)
+        {
+            var state = input.GetState();
+            if (isLocked)
+            {
+                if (state.Move.IsPressed)
+                    state.Move.Update(false, Vector2.zero);
+                Release(state.Jump);
+                Release(state.Dash);
+                Release(state.Slide);
+                Release(state.GrablingHook);
+            }
+
+            state.Move.Enabled = !isLocked;
+            state.Jump.Enabled = !isLocked;
+            state.Dash.Enabled = !isLocked;
+            state.Slide.Enabled = !isLocked;
+            state.GrablingHook.Enabled = !isLocked;
+
+            if (isLocked || InputManager.inputActions == null)
+                return;
+            var move = InputManager.inputActions.Player.Move.ReadValue<Vector2>();
+            if (move != Vector2.zero)
+                state.Move.Update(true, move);
+        }
+
+        private static void Release(InputActionState action)
+        {
+            if (action.IsPressed)
+                action.Update(false, false);
+        }
+
+        public void CancelHit()
+        {
+            _tookHit = false;
+            if (_tookHitProcess != null)
+                StopCoroutine(_tookHitProcess);
+            _tookHitProcess = null;
+        }
+
         private void States()
         {
 
@@ -464,23 +513,20 @@ namespace Controllers
             jumpState = new JumpState(this);
             jumpUpState = new JumpUpState(this);
 
-            bool tookHit = false;
-            Coroutine tookHitProcess = null;
-
-            Action resetTookHit = () => tookHit = false;
+            Action resetTookHit = () => _tookHit = false;
             
             healthComponent.OnTakeHit += info =>
             {
                 if(info.dontPlayHitAnim || !isActiveAndEnabled)
                     return;
                 
-                tookHit = true;
-                if(tookHitProcess != null)
-                    StopCoroutine(tookHitProcess);
-                tookHitProcess = StartCoroutine(std.Utilities.Invoke(resetTookHit,0.5f));
+                _tookHit = true;
+                if(_tookHitProcess != null)
+                    StopCoroutine(_tookHitProcess);
+                _tookHitProcess = StartCoroutine(std.Utilities.Invoke(resetTookHit,0.5f));
             };
             
-            _fsmSystem.AddAnyTransition(takeHit, () => tookHit);
+            _fsmSystem.AddAnyTransition(takeHit, () => _tookHit);
             
             _fsmSystem.AddAnyTransition(pogoState,() => !groundingComponent.IsReallyGrounded && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
                                                         && !hookComponent.isHooked && slideComponent.SlideProcess == null && attackComponent.IsPogo);

@@ -32,6 +32,8 @@ public class ForegroundOccluder : MonoBehaviour
         public Renderer Renderer;
         public SpriteRenderer Sprite;
         public Tilemap Tilemap;
+        public Target Owner;
+        public bool Covered;
         public float Pixels;
         public float Amount;
     }
@@ -61,8 +63,16 @@ public class ForegroundOccluder : MonoBehaviour
                 continue;
             var sprite = r as SpriteRenderer;
             float pixels = sprite && sprite.sprite ? sprite.sprite.pixelsPerUnit / Mathf.Max(Mathf.Abs(r.transform.lossyScale.x), 0.0001f) : pixelsPerUnit;
-            _targets.Add(new Target { Renderer = r, Sprite = sprite, Tilemap = r.GetComponent<Tilemap>(), Pixels = pixels });
+            _targets.Add(new Target { Renderer = r, Sprite = sprite, Tilemap = r.GetComponent<Tilemap>(), Owner = FindOwner(r), Pixels = pixels });
         }
+    }
+
+    private Target FindOwner(Renderer r)
+    {
+        var parent = r.transform.parent;
+        if (!parent || (r.gameObject.hideFlags & HideFlags.DontSaveInEditor) == 0 || !parent.TryGetComponent<Renderer>(out var source))
+            return null;
+        return _targets.Find(t => t.Renderer == source);
     }
 
     private bool IsForeground(Renderer r)
@@ -119,8 +129,8 @@ public class ForegroundOccluder : MonoBehaviour
             if (!t.Renderer)
                 continue;
 
-            bool covered = hasPlayer && t.Renderer.enabled && t.Renderer.isVisible && Covers(t, area);
-            float amount = Mathf.MoveTowards(t.Amount, covered ? 1f : 0f, step);
+            t.Covered = t.Owner is { Covered: true } || (hasPlayer && t.Renderer.enabled && t.Renderer.isVisible && Covers(t, area));
+            float amount = Mathf.MoveTowards(t.Amount, t.Covered ? 1f : 0f, step);
             if (amount <= 0f && t.Amount <= 0f)
                 continue;
 

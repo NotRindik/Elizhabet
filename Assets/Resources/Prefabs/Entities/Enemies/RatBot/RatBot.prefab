@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 1349517745991907895}
   - component: {fileID: 1003435573630825341}
   - component: {fileID: 559567825267510231}
+  - component: {fileID: 4248541116754370225}
   m_Layer: 9
   m_Name: RatBot
   m_TagString: Untagged
@@ -384,3 +385,20 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &4248541116754370225
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2674192247212013122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6e13542a8144aa5bbae61616d2fd6cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactDamageOutline
+  renderers:
+  - {fileID: 1897774744330246517}
+  material: {fileID: 2100000, guid: b9da6d73b3794bc3a766b4e017a66e14, type: 2}
+  color: {r: 0.9, g: 0.12, b: 0.12, a: 1}
+  thickness: 1

@@ -9,6 +9,8 @@ Shader "Eliza/Sprite Lit"
         [Sub(Lut)][NoScaleOffset] _LUT1 ("Слой 1 (резерв)", 2D) = "black" {}
         [Sub(Lut)][NoScaleOffset] _LUT2 ("Броня#Подставляет ArmorSystem", 2D) = "black" {}
         [Sub(Lut)][NoScaleOffset] _LUT3 ("Слой 3 (резерв)", 2D) = "black" {}
+        [Sub(Lut)][NoScaleOffset] _LutNormal ("Нормали#Карта нормалей в той же раскладке, что и LUT: одна на все кадры и одежду", 2D) = "bump" {}
+        [Sub(Lut)] _LutNormalStrength ("Сила объёма#Насколько сильно свет лепит форму. Направление света считает AdaptiveLight", Range(0, 4)) = 0
 
         [Main(Outline, _OUTLINE_ON, off, off)] _UseOutline ("Обводка#Пиксельная обводка по альфе спрайта", Float) = 0
         [SubToggle(Outline, CORNERS_ON)] _SampleCorners ("Углы#Учитывать диагональных соседей", Float) = 0
@@ -35,6 +37,12 @@ Shader "Eliza/Sprite Lit"
         [SubToggle(Dust, _)] _DustLocal ("По пикселям спрайта#Для качающихся и вращающихся объектов: пыль лежит на верхе самого спрайта и поворачивается вместе с ним. Чужие объекты сверху её не закрывают", Float) = 0
         [SubToggle(Dust, _)] _DustTracks ("Следы#Пыль стирается шагами и приземлениями (DustField на сцене). Для подвижных предметов выключать: маска привязана к миру", Float) = 1
 
+        [Main(Sway, _SWAY_ON, off, off)] _UseSway ("Качание#Обвес краёв качается от ветра, Элизы и ударов целыми пикселями. Карту подставляет EdgeDresser", Float) = 0
+        [Sub(Sway)] _SwayWind ("Ветер", Range(0, 1)) = 0.45
+        [Sub(Sway)] _SwaySpeed ("Скорость ветра", Range(0, 6)) = 1.4
+        [Sub(Sway)] _SwayPush ("Толчок от Элизы и ударов", Range(0, 6)) = 3
+        [HideInInspector][NoScaleOffset] _SwayTex ("Sway Map", 2D) = "black" {}
+
         [Main(Hit, _, off, off)] _HitGroup ("Удар и смерть#Задаются в рантайме через MPB", Float) = 0
         [Sub(Hit)] _FlashAmount ("Вспышка", Range(0, 1)) = 0
         [Sub(Hit)] _Dissolve ("Растворение", Range(0, 1)) = 0
@@ -57,7 +65,10 @@ Shader "Eliza/Sprite Lit"
         [Sub(Render)] _Cutoff ("Alpha Clip", Range(0, 1)) = 0
         [SubEnum(Render, UnityEngine.Rendering.CompareFunction)] _ZTest ("ZTest", Float) = 4
 
-        [HideInInspector] _RendererColor ("RendererColor", Color) = (1, 1, 1, 1)
+        [HideInInspector] _AirLow ("Air Low", Color) = (0, 0, 0, 0)
+        [HideInInspector] _AirHigh ("Air High", Color) = (0, 0, 0, 0)
+        [HideInInspector] _AirGrade ("Air Saturation Brightness Bottom Top", Vector) = (1, 1, 0, 0)
+
     }
 
     HLSLINCLUDE
@@ -71,12 +82,16 @@ Shader "Eliza/Sprite Lit"
     #pragma shader_feature_local _EMISSION_ON
     #pragma shader_feature_local _DUST_ON
     #pragma shader_feature_local _MESH_ON
+    #pragma shader_feature_local _SWAY_ON
 
     TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
     TEXTURE2D(_LUT);   SAMPLER(sampler_LUT);
     TEXTURE2D(_LUT1);  SAMPLER(sampler_LUT1);
     TEXTURE2D(_LUT2);  SAMPLER(sampler_LUT2);
     TEXTURE2D(_LUT3);  SAMPLER(sampler_LUT3);
+    TEXTURE2D(_LutNormal);
+    float4 _BodyLightX;
+    float4 _BodyLightY;
     TEXTURE3D(_CorrectionLut); SAMPLER(sampler_CorrectionLut);
     TEXTURE2D(_EmissionTex); SAMPLER(sampler_EmissionTex);
     TEXTURE2D(_FxSolidTex);
@@ -114,7 +129,50 @@ Shader "Eliza/Sprite Lit"
         float _DustAmount;
         float _DustLocal;
         float4 _MeshColor;
+        float4 _AirLow;
+        float4 _AirHigh;
+        float4 _AirGrade;
+        float _SwayWind;
+        float _SwaySpeed;
+        float _SwayPush;
+        float _LutNormalStrength;
     CBUFFER_END
+
+#if defined(_SWAY_ON)
+    #include "Assets/_Main/Shaders/HLSL/FxForces.hlsl"
+
+    TEXTURE2D(_SwayTex);
+
+    float2 SwayUV(float2 uv, float2 world)
+    {
+        float flip = dot(float2(ddx(uv.x), ddy(uv.x)), float2(ddx(world.x), ddy(world.x))) < 0 ? -1.0 : 1.0;
+        float width;
+        float height;
+        _MainTex.GetDimensions(width, height);
+        float4 data = round(LOAD_TEXTURE2D(_SwayTex, int2(uv * float2(width, height))) * 255.0);
+        if (data.b <= 0)
+            return uv;
+        float up = data.a >= 128.0 ? 1.0 : -1.0;
+        float size = max(data.a >= 128.0 ? data.a - 128.0 : data.a, 1.0);
+        float2 root = floor(world * 32.0 + 0.001) - float2((data.g - 128.0) * flip, data.r * up);
+        float2 anchor = root / 32.0;
+
+        float time = _Time.y * _SwaySpeed;
+        float wind = sin(time + anchor.x * 0.8) * 0.6 + sin(time * 2.3 + anchor.x * 2.1 + anchor.y) * 0.4;
+        float2 push;
+        float clear;
+        FxForceSample(anchor + float2(0, up * size * 0.5 / 32.0), push, clear);
+        float lean = clamp(wind * _SwayWind + push.x * _SwayPush, -1.0, 1.0) * data.b / 32.0;
+        float part = saturate((data.r + 1.0) / size);
+        float shift = round(lean * part * sqrt(part));
+        return uv - float2(shift * flip / width, 0);
+    }
+#else
+    float2 SwayUV(float2 uv, float2 world)
+    {
+        return uv;
+    }
+#endif
 
     half3 ApplyCorrection(half3 rgb)
     {
@@ -156,6 +214,36 @@ Shader "Eliza/Sprite Lit"
         float2 uv = (main.rg * 255.0 + 0.5) / float2(width, height);
         float4 look = SAMPLE_TEXTURE2D(lut, lutSampler, uv);
         return float4(look.rgb, main.a * look.a);
+    }
+
+    half3 LutNormal(float4 main)
+    {
+        half3 packed = (half3)LOAD_TEXTURE2D(_LutNormal, int2(main.rg * 255.0 + 0.5)).rgb;
+        return packed * 2.0 - 1.0;
+    }
+
+    float2 SpriteToWorld(float2 dir, float2 uv, float2 world)
+    {
+        float2 uvX = ddx(uv);
+        float2 uvY = ddy(uv);
+        float2 worldX = ddx(world);
+        float2 worldY = ddy(world);
+        float area = uvX.x * uvY.y - uvY.x * uvX.y;
+        float2 right = (worldX * uvY.y - worldY * uvX.y) * sign(area);
+        float2 up = (worldY * uvX.x - worldX * uvY.x) * sign(area);
+        right /= max(length(right), 1e-9);
+        up /= max(length(up), 1e-9);
+        return right * dir.x + up * dir.y;
+    }
+
+    half3 BodyShade(half3 normalTS, float2 uv, float2 world)
+    {
+#if defined(_LUT_ON)
+        float2 normal = SpriteToWorld(normalTS.xy, uv, world) * _LutNormalStrength;
+        return (half3)clamp(1.0 + normal.x * _BodyLightX.rgb + normal.y * _BodyLightY.rgb, 0.3, 1.6) * (1.0 - _BodyLightX.w);
+#else
+        return half3(1, 1, 1);
+#endif
     }
 
     float4 PremultiplyByAlpha(float4 color, float opacity)
@@ -213,7 +301,7 @@ Shader "Eliza/Sprite Lit"
 
 #if defined(_LUT_ON)
         float4 color = LutSurface(main);
-        normalTS = half3(0, 0, 1);
+        normalTS = LutNormal(main);
 #else
         float4 color = main;
         normalTS = half3(0, 0, 0);
@@ -357,6 +445,21 @@ Shader "Eliza/Sprite Lit"
         return color;
     }
 
+    half3 ApplyAir(half3 color, float2 world)
+    {
+        float height = _AirGrade.w - _AirGrade.z;
+        if (height <= 0)
+            return color;
+        float pixels = 32.0;
+        float2 pixel = (floor(world * pixels) + 0.5) / pixels;
+        float level = saturate((pixel.y - _AirGrade.z) / height) * 16.0;
+        float t = (floor(level) + step(RevealBayer(pixel, pixels), frac(level))) / 16.0;
+        half4 air = (half4)lerp(_AirLow, _AirHigh, t);
+        half luma = dot(color, half3(0.2126, 0.7152, 0.0722));
+        color = lerp(luma.xxx, color, (half)_AirGrade.x) * (half)_AirGrade.y;
+        return lerp(color, air.rgb, air.a);
+    }
+
     ENDHLSL
 
     SubShader
@@ -409,8 +512,6 @@ Shader "Eliza/Sprite Lit"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/CombinedShapeLightShared.hlsl"
 
-            half4 _RendererColor;
-
             Varyings LitVertex(Attributes input)
             {
                 Varyings o = (Varyings)0;
@@ -434,7 +535,7 @@ Shader "Eliza/Sprite Lit"
 #if defined(_MESH_ON)
                 o.color = _MeshColor;
 #else
-                o.color = input.color * _RendererColor * unity_SpriteColor;
+                o.color = input.color * unity_SpriteColor;
 #endif
                 return o;
             }
@@ -442,6 +543,8 @@ Shader "Eliza/Sprite Lit"
             half4 LitFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                float2 baseUV = input.uv;
+                input.uv = SwayUV(input.uv, input.worldPos.xy);
 
                 half3 normalTS;
                 half3 glow;
@@ -458,6 +561,8 @@ Shader "Eliza/Sprite Lit"
                 surfaceData.normalWS = input.normalWS;
 #endif
                 half4 lit = CombinedShapeLightShared(surfaceData, inputData);
+                lit.rgb *= BodyShade(normalTS, baseUV, input.worldPos.xy);
+                lit.rgb = ApplyAir(lit.rgb, input.worldPos.xy);
                 lit.rgb += EmissionColor(input.uv, color.rgb);
                 lit.rgb += glow * input.color.a;
                 return lit;
@@ -527,6 +632,7 @@ Shader "Eliza/Sprite Lit"
             half4 NormalsFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                input.uv = SwayUV(input.uv, input.worldPos.xy);
 
                 half3 normalTS;
                 half3 glow;
@@ -569,8 +675,6 @@ Shader "Eliza/Sprite Lit"
                 half4 color : COLOR;
             };
 
-            half4 _RendererColor;
-
             Varyings ForwardVertex(Attributes input)
             {
                 Varyings o = (Varyings)0;
@@ -592,7 +696,7 @@ Shader "Eliza/Sprite Lit"
 #if defined(_MESH_ON)
                 o.color = _MeshColor;
 #else
-                o.color = input.color * _RendererColor * unity_SpriteColor;
+                o.color = input.color * unity_SpriteColor;
 #endif
                 return o;
             }
@@ -600,6 +704,7 @@ Shader "Eliza/Sprite Lit"
             half4 ForwardFragment(Varyings input) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                input.uv = SwayUV(input.uv, input.worldPos.xy);
 
                 half3 normalTS;
                 half3 glow;
@@ -645,8 +750,6 @@ Shader "Eliza/Sprite Lit"
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
-            half4 _RendererColor;
-
             Varyings SolidVertex(Attributes input)
             {
                 Varyings o = (Varyings)0;
@@ -666,7 +769,7 @@ Shader "Eliza/Sprite Lit"
 #if defined(_MESH_ON)
                 o.color = _MeshColor;
 #else
-                o.color = input.color * _RendererColor * unity_SpriteColor;
+                o.color = input.color * unity_SpriteColor;
 #endif
                 return o;
             }

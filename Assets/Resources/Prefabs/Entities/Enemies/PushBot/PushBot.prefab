@@ -9802,6 +9802,7 @@ GameObject:
   - component: {fileID: 7500669012093409277}
   - component: {fileID: 1628818228392960103}
   - component: {fileID: 6241004805369610652}
+  - component: {fileID: 8241208119218407758}
   m_Layer: 9
   m_Name: PushBot
   m_TagString: Untagged
@@ -10185,3 +10186,20 @@ MonoBehaviour:
       Data: 
   _destructionData:
     timeBefDestroy: 10
+--- !u!114 &8241208119218407758
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029216457722192202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6e13542a8144aa5bbae61616d2fd6cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactDamageOutline
+  renderers:
+  - {fileID: 2666559566124485070}
+  material: {fileID: 2100000, guid: b9da6d73b3794bc3a766b4e017a66e14, type: 2}
+  color: {r: 0.9, g: 0.12, b: 0.12, a: 1}
+  thickness: 1

@@ -262,6 +262,7 @@ GameObject:
   - component: {fileID: 665736042415093478}
   - component: {fileID: 4000495169140429522}
   - component: {fileID: 5354325788100643078}
+  - component: {fileID: 1469826892740710704}
   m_Layer: 9
   m_Name: RoboCaterpillar
   m_TagString: Untagged
@@ -1107,3 +1108,20 @@ ParticleSystem:
   m_CorrespondingSourceObject: {fileID: 1973133019057578898, guid: 8c1f2148837ce4a4a8207b6a0982e49d, type: 3}
   m_PrefabInstance: {fileID: 8883463755508052064}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1469826892740710704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2827090701992461351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6e13542a8144aa5bbae61616d2fd6cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ContactDamageOutline
+  renderers:
+  - {fileID: 3825069462993872393}
+  material: {fileID: 2100000, guid: b9da6d73b3794bc3a766b4e017a66e14, type: 2}
+  color: {r: 0.9, g: 0.12, b: 0.12, a: 1}
+  thickness: 1
