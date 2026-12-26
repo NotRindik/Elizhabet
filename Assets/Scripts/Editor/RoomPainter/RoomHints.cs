@@ -19,6 +19,7 @@ public static class RoomHints
             RoomTab.Cables => "Провод: клик — первый конец   ·   Ctrl стереть   ·   V рука",
             RoomTab.Edges => "Края: рисуй по краю стены   ·   Ctrl стереть   ·   [ ] размер",
             RoomTab.Lights when RoomPaint.Beam => "Луч: тяни от окна или лампы туда, куда светит",
+            RoomTab.Walls when !RoomScene.WallAt(RoomPaintTool.Cursor) => RoomPaint.WallTarget ? "Здесь нет стены «" + RoomPaint.WallTarget.name + "»: рисунок не встанет" : "Здесь нет стены: рисунок не встанет",
             _ when RoomPaint.Scatter && RoomPaint.Mixing => "Своя россыпь: сыплются только отмеченные картинки   ·   Ctrl стереть   ·   [ ] размер   ·   V рука",
             _ when RoomPaint.Scatter => "Россыпь: рисуй, предметы встанут сами   ·   Ctrl стереть   ·   [ ] размер   ·   V рука",
             _ => "Штамп: клик ставит, с зажатой кнопкой можно подвинуть   ·   X отразить   ·   Shift " + (RoomPaint.Magnet ? "не прилипать" : "прилипнуть") + "   ·   Ctrl стереть   ·   V рука"

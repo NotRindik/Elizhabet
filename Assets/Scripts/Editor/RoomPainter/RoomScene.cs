@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Controllers;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 public static class RoomScene
@@ -13,12 +15,15 @@ public static class RoomScene
     private const float PointReach = 0.35f;
 
     private static bool _fresh;
+    private static bool _freshUnits;
     private static Tilemap _ground;
     private static DecalLayer[] _decals = { };
     private static EdgeDresser[] _dressers = { };
     private static PropLayer[] _props = { };
+    private static Tilemap[] _maps = { };
     private static readonly List<SpriteRenderer> _sprites = new();
     private static readonly List<GameObject> _points = new();
+    private static readonly Dictionary<GameObject, bool> _allowed = new();
 
     public static Tilemap Ground
     {
@@ -51,7 +56,7 @@ public static class RoomScene
     {
         get
         {
-            Refresh();
+            RefreshUnits();
             return _points;
         }
     }
@@ -59,38 +64,61 @@ public static class RoomScene
     [InitializeOnLoadMethod]
     private static void Init()
     {
-        EditorApplication.hierarchyChanged += () => _fresh = false;
-        Undo.undoRedoPerformed += () => _fresh = false;
+        EditorApplication.hierarchyChanged += Invalidate;
+        Undo.undoRedoPerformed += Invalidate;
+        EditorSceneManager.activeSceneChangedInEditMode += (_, _) =>
+        {
+            Invalidate();
+            RoomPaint.Dresser = null;
+            RoomPaint.Target(null);
+        };
     }
 
-    public static void Invalidate() => _fresh = false;
+    public static IEnumerable<T> Find<T>() where T : Component
+    {
+        var room = SceneManager.GetActiveScene();
+        return Object.FindObjectsByType<T>(FindObjectsSortMode.None).Where(found => found.gameObject.scene == room);
+    }
+
+    public static void Invalidate()
+    {
+        _fresh = false;
+        _freshUnits = false;
+    }
 
     private static void Refresh()
     {
         if (_fresh && (_ground || _ground is null) && _decals.All(d => d) && _dressers.All(d => d)) return;
         _fresh = true;
-        _ground = Object.FindObjectsByType<TilemapCollider2D>(FindObjectsSortMode.None)
+        _ground = Find<TilemapCollider2D>()
             .Select(c => c.GetComponent<Tilemap>())
             .Where(m => m)
             .OrderByDescending(m => m.cellBounds.size.x * m.cellBounds.size.y)
             .FirstOrDefault();
-        _decals = Object.FindObjectsByType<DecalLayer>(FindObjectsSortMode.None)
+        _decals = Find<DecalLayer>()
             .OrderByDescending(d => d.surface ? d.surface.GetComponent<TilemapRenderer>().sortingOrder : int.MinValue)
             .ToArray();
-        _dressers = Object.FindObjectsByType<EdgeDresser>(FindObjectsSortMode.None)
+        _dressers = Find<EdgeDresser>()
             .OrderByDescending(d => d.GetComponent<TilemapRenderer>().sortingOrder)
             .ToArray();
-        _props = Object.FindObjectsByType<PropLayer>(FindObjectsSortMode.None);
+        _props = Find<PropLayer>().ToArray();
+        _maps = Maps().ToArray();
+    }
 
+    private static void RefreshUnits()
+    {
+        if (_freshUnits) return;
+        _freshUnits = true;
         _sprites.Clear();
         _points.Clear();
-        foreach (var sprite in Object.FindObjectsByType<SpriteRenderer>(FindObjectsSortMode.None))
+        _allowed.Clear();
+        foreach (var sprite in Find<SpriteRenderer>())
             if (Allowed(sprite))
                 _sprites.Add(sprite);
-        AddPoints(Object.FindObjectsByType<LightBeam>(FindObjectsSortMode.None));
-        AddPoints(Object.FindObjectsByType<CritterNest>(FindObjectsSortMode.None));
-        AddPoints(Object.FindObjectsByType<ParticleSystem>(FindObjectsSortMode.None));
-        AddPoints(Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None).Where(l => l.lightType != Light2D.LightType.Global));
+        AddPoints(Find<LightBeam>());
+        AddPoints(Find<CritterNest>());
+        AddPoints(Find<ParticleSystem>());
+        AddPoints(Find<Light2D>().Where(l => l.lightType != Light2D.LightType.Global));
     }
 
     private static void AddPoints(IEnumerable<Component> found)
@@ -114,6 +142,12 @@ public static class RoomScene
         var go = component.gameObject;
         if ((go.hideFlags & HideFlags.HideInHierarchy) != 0 || go.GetComponentInParent<PixelCanvas>()) return false;
         var unit = Unit(component);
+        if (_allowed.TryGetValue(unit, out bool known)) return known;
+        return _allowed[unit] = AllowedUnit(unit);
+    }
+
+    private static bool AllowedUnit(GameObject unit)
+    {
         return !unit.GetComponent<Tilemap>()
                && !unit.GetComponentInChildren<EntityController>(true)
                && !unit.GetComponentInChildren<Camera>(true)
@@ -131,7 +165,7 @@ public static class RoomScene
 
     public static List<GameObject> HitsAt(Vector2 point)
     {
-        Refresh();
+        RefreshUnits();
         var found = new List<(GameObject unit, bool big, int layer, int order, float z)>();
         foreach (var sprite in _sprites)
         {
@@ -158,7 +192,7 @@ public static class RoomScene
 
     public static List<GameObject> UnitsIn(Rect rect)
     {
-        Refresh();
+        RefreshUnits();
         return _sprites.Where(s => s && !Blocked(s.gameObject)).Select(Unit)
             .Concat(_points.Where(p => p && !Blocked(p)))
             .Distinct()
@@ -170,7 +204,7 @@ public static class RoomScene
 
     public static bool IsUnit(GameObject go)
     {
-        Refresh();
+        RefreshUnits();
         return go && (_points.Contains(go) || _sprites.Any(s => s && s.transform.IsChildOf(go.transform) && Unit(s) == go));
     }
 
@@ -222,7 +256,7 @@ public static class RoomScene
 
     public static CableLayer CableLayer(bool create)
     {
-        var layer = Object.FindFirstObjectByType<CableLayer>();
+        var layer = Find<CableLayer>().FirstOrDefault();
         if (layer || !create) return layer;
         layer = new GameObject("Cables").AddComponent<CableLayer>();
         layer.set = RoomPaint.Cables ? RoomPaint.Cables : RoomPaint.CableSets.FirstOrDefault();
@@ -232,7 +266,7 @@ public static class RoomScene
 
     public static LightWalls Walls(bool create)
     {
-        var walls = Object.FindFirstObjectByType<LightWalls>();
+        var walls = Find<LightWalls>().FirstOrDefault();
         if (walls || !create) return walls;
         walls = new GameObject("Light Beams").AddComponent<LightWalls>();
         var maps = BackWalls().Take(3).ToArray();
@@ -247,7 +281,7 @@ public static class RoomScene
 
     public static IEnumerable<Tilemap> Maps()
     {
-        return Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None)
+        return Find<Tilemap>()
             .Where(m => m.gameObject.hideFlags == HideFlags.None && m.GetComponent<TilemapRenderer>())
             .OrderByDescending(m => m.GetComponent<TilemapRenderer>().sortingOrder);
     }
@@ -257,27 +291,42 @@ public static class RoomScene
         return Maps().Where(m => m.GetComponent<TilemapRenderer>().sortingOrder <= -20 && m.cellBounds.size.x * m.cellBounds.size.y > 0);
     }
 
-    public static DecalLayer DecalLayerAt(Vector2 point)
+    public static List<Tilemap> WallMaps => Maps().Where(m => IsWall(m) && m.GetUsedTilesCount() > 0).ToList();
+
+    public static bool IsWall(Tilemap map)
     {
-        if (RoomPaint.DecalTarget) return RoomPaint.DecalTarget;
-        return DecalLayers.FirstOrDefault(l => l && l.surface && !Blocked(l.gameObject) && l.surface.HasTile(l.surface.WorldToCell(point)));
+        return map && map.layoutGrid && !Blocked(map.gameObject) && !map.GetComponent<ExtraRespawnWrapper>();
     }
 
-    public static void CreateDecalLayers()
+    private static DecalLayer LayerOf(Tilemap map) => DecalLayers.FirstOrDefault(l => l && l.surface == map && !Blocked(l.gameObject));
+
+    public static Tilemap WallAt(Vector2 point)
     {
-        var taken = DecalLayers.Select(l => l.surface).ToList();
-        foreach (var map in BackWalls().Take(2).Prepend(Ground))
-        {
-            if (!map || taken.Contains(map) || !map.layoutGrid) continue;
-            var layer = new GameObject("Decals " + map.name).AddComponent<DecalLayer>();
-            layer.transform.SetParent(map == Ground ? map.layoutGrid.transform : map.transform, false);
-            layer.surface = map;
-            if (map != Ground) layer.cover = Ground;
-            layer.Rebuild();
-            Undo.RegisterCreatedObjectUndo(layer.gameObject, "Create Decal Layers");
-        }
+        var target = RoomPaint.WallTarget;
+        if (target) return target.HasTile(target.WorldToCell(point)) ? target : null;
+        Refresh();
+        var under = _maps.Where(m => IsWall(m) && m.HasTile(m.WorldToCell(point))).ToList();
+        var known = under.FirstOrDefault(m => m.GetComponent<TilemapCollider2D>() || LayerOf(m));
+        return known ? known : under.FirstOrDefault();
+    }
+
+    public static DecalLayer DecalLayerAt(Vector2 point)
+    {
+        var wall = WallAt(point);
+        return wall ? LayerOf(wall) : null;
+    }
+
+    public static DecalLayer CreateDecalLayer(Tilemap map)
+    {
+        if (!map || DecalLayers.Any(l => l && l.surface == map)) return null;
+        var layer = new GameObject("Decals " + map.name).AddComponent<DecalLayer>();
+        layer.transform.SetParent(map == Ground ? map.layoutGrid.transform : map.transform, false);
+        layer.surface = map;
+        if (map != Ground) layer.cover = Ground;
+        layer.Rebuild();
+        Undo.RegisterCreatedObjectUndo(layer.gameObject, "Create Decal Layer");
         _fresh = false;
-        RoomPaint.Notify();
+        return layer;
     }
 
     public static bool TryDecal(Vector2 point, out DecalLayer layer, out int index)
@@ -285,7 +334,7 @@ public static class RoomScene
         foreach (var candidate in DecalLayers)
         {
             if (!candidate || !candidate.surface || Blocked(candidate.gameObject)) continue;
-            if (RoomPaint.DecalTarget && candidate != RoomPaint.DecalTarget) continue;
+            if (RoomPaint.WallTarget && candidate.surface != RoomPaint.WallTarget) continue;
             if (!candidate.surface.HasTile(candidate.surface.WorldToCell(point))) continue;
             var pixel = candidate.WorldToPixel(point);
             for (int i = candidate.Decals.Count - 1; i >= 0; i--)

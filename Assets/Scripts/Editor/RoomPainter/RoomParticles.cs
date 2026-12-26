@@ -51,6 +51,7 @@ public static class RoomParticles
             if (_running) Stop();
             return;
         }
+        if (!UnityEditorInternal.InternalEditorUtility.isApplicationActive) return;
         if (!_running || _stale) Collect();
         if (!Step(ref _last, out float delta) || _systems.Count == 0) return;
         foreach (var system in _systems)

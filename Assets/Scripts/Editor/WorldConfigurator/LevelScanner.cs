@@ -25,17 +25,25 @@ namespace WorldMapEditor
 
         static void OnSceneSaved(Scene scene)
         {
-            var waiting = SessionState.GetString(WaitingKey, "").Split('|').ToList();
+            var waiting = Waiting.Split('|').ToList();
             if(!waiting.Contains(scene.name)) waiting.Add(scene.name);
-            SessionState.SetString(WaitingKey, string.Join("|", waiting));
+            Waiting = string.Join("|", waiting);
             EditorApplication.delayCall += ScanSaved;
         }
 
-        static void ScanSaved()
+        static string Waiting
         {
-            var waiting = SessionState.GetString(WaitingKey, "");
-            if(waiting == "" || EditorApplication.isPlayingOrWillChangePlaymode) return;
-            SessionState.EraseString(WaitingKey);
+            get => EditorUserSettings.GetConfigValue(WaitingKey) ?? "";
+            set => EditorUserSettings.SetConfigValue(WaitingKey, value);
+        }
+
+        static bool MapShown => Resources.FindObjectsOfTypeAll<WorldConfigurator>().Any(w => w.rootVisualElement.panel != null);
+
+        public static void ScanSaved()
+        {
+            var waiting = Waiting;
+            if(waiting == "" || EditorApplication.isPlayingOrWillChangePlaymode || !MapShown) return;
+            Waiting = "";
             var map = WorldMap.Load(false);
             if(map == null) return;
             var changed = false;

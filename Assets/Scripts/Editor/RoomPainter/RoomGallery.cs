@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
 
@@ -142,38 +143,27 @@ public class RoomGallery : VisualElement
 
     private void BuildDecals()
     {
-        var layers = RoomScene.DecalLayers;
-        if (layers.Count == 0)
+        Add(PixelUI.Label("Рисунки ложатся поверх готовой стены: выбери картинку и кликни по стене в сцене", "pd-hint"));
+        var row = PixelUI.Row(PixelUI.Label("Рисовать на", "pd-label"));
+        row.style.flexWrap = Wrap.Wrap;
+        var auto = PixelUI.TextButton("Что под курсором", "Рисунок ляжет на ту стену, которую видно под курсором", () => RoomPaint.Target(null));
+        row.Add(auto);
+        var buttons = new List<(Button button, Tilemap wall)> { (auto, null) };
+        foreach (var wall in RoomScene.WallMaps)
         {
-            Add(PixelUI.Label("В этой комнате ещё нельзя рисовать на стенах", "pd-hint"));
-            Add(PixelUI.TextButton("Подготовить стены", "Создать слои рисунков для земли и задних стен", () =>
-            {
-                RoomScene.CreateDecalLayers();
-                Rebuild();
-            }));
+            var target = wall;
+            var button = PixelUI.TextButton(wall.name, "Рисовать только на этой стене", () => RoomPaint.Target(target));
+            buttons.Add((button, target));
+            row.Add(button);
         }
-        else
+        Action refresh = () =>
         {
-            var row = PixelUI.Row(PixelUI.Label("Рисовать на", "pd-label"));
-            var auto = PixelUI.TextButton("Что под курсором", "Рисунок ляжет на ту стену, которую видно под курсором", () => RoomPaint.Target(null));
-            row.Add(auto);
-            var buttons = new List<(Button button, DecalLayer layer)> { (auto, null) };
-            foreach (var layer in layers)
-            {
-                var target = layer;
-                var button = PixelUI.TextButton(layer.Title, "Рисовать только на этой стене", () => RoomPaint.Target(target));
-                buttons.Add((button, target));
-                row.Add(button);
-            }
-            Action refresh = () =>
-            {
-                foreach (var (button, layer) in buttons) PixelUI.SetOn(button, RoomPaint.DecalTarget == layer);
-            };
-            refresh();
-            row.RegisterCallback<AttachToPanelEvent>(_ => RoomPaint.Changed += refresh);
-            row.RegisterCallback<DetachFromPanelEvent>(_ => RoomPaint.Changed -= refresh);
-            Add(row);
-        }
+            foreach (var (button, wall) in buttons) PixelUI.SetOn(button, RoomPaint.WallTarget == wall);
+        };
+        refresh();
+        row.RegisterCallback<AttachToPanelEvent>(_ => RoomPaint.Changed += refresh);
+        row.RegisterCallback<DetachFromPanelEvent>(_ => RoomPaint.Changed -= refresh);
+        Add(row);
 
         foreach (var set in RoomPaint.DecalSets.Where(s => s))
         {
@@ -304,7 +294,8 @@ public class RoomGallery : VisualElement
 
     private VisualElement SetSection(Object asset, string title, Action scatter, Func<bool> on, Action drop, bool prefabs)
     {
-        var header = PixelUI.Section(this, "room.set." + AssetDatabase.GetAssetPath(asset), title, true, out var body);
+        string key = "room.set." + AssetDatabase.GetAssetPath(asset);
+        var header = PixelUI.Section(this, key, title, true, out var body);
         if (scatter != null)
         {
             var brush = PixelUI.TextButton("Россыпь", "Рисовать всем набором сразу: предметы выбираются случайно и сами встают на место", scatter);
@@ -314,15 +305,58 @@ public class RoomGallery : VisualElement
         }
         var gear = PixelUI.IconButton("gear", "Настройки набора: куда встаёт, отступы, оттенки, порядок", () =>
         {
-            if (!_settings.Remove(asset)) _settings.Add(asset);
+            bool closed = header.parent.ClassListContains("pd-section--closed");
+            if (closed) SessionState.SetBool("pd.section." + key, true);
+            if (closed || !_settings.Remove(asset)) _settings.Add(asset);
             Rebuild();
         });
         gear.RegisterCallback<PointerDownEvent>(e => e.StopPropagation());
         header.Add(gear);
-        if (_settings.Contains(asset)) body.Add(new InspectorElement(asset));
+        header.AddManipulator(new ContextualMenuManipulator(e => e.menu.AppendAction("Удалить набор…", _ => RemoveSet(asset, title))));
+        if (_settings.Contains(asset)) body.Add(Settings(asset, title));
 
         AcceptDrop(header.parent, prefabs, drop);
         return body;
+    }
+
+    private VisualElement Settings(Object asset, string title)
+    {
+        var box = new VisualElement();
+        var serialized = new SerializedObject(asset);
+        var property = serialized.GetIterator();
+        for (bool enter = true; property.NextVisible(enter); enter = false)
+            if (property.name is not ("m_Script" or "sprites"))
+                box.Add(new PropertyField(property.Copy(), FieldName(property.name)) { tooltip = property.tooltip });
+        box.Bind(serialized);
+        box.Add(PixelUI.Row(PixelUI.TextButton("Удалить набор…", "Убрать набор из окна. Картинки и то, что уже стоит в сценах, останутся", () => RemoveSet(asset, title))));
+        return box;
+    }
+
+    private static string FieldName(string field) => field switch
+    {
+        "label" => "Название",
+        "tab" => "Вкладка",
+        "surface" => "Куда встаёт",
+        "anchor" => "Куда ложится",
+        "entries" => "Предметы",
+        "gap" => "Отступ, пиксели",
+        "sink" => "Утопить, пиксели",
+        "shift" => "Сдвиг от края",
+        "flip" => "Отражать",
+        "flipX" => "Отражать по X",
+        "flipY" => "Отражать по Y",
+        "scale" => "Размер",
+        "tint" => "Оттенки",
+        "orders" => "Порядок",
+        "material" => "Материал",
+        _ => ObjectNames.NicifyVariableName(field)
+    };
+
+    private void RemoveSet(Object asset, string title)
+    {
+        if (!asset || !EditorUtility.DisplayDialog("Удалить набор «" + title + "»?", "Картинки, префабы и всё, что уже стоит в сценах, останутся. Файл набора уйдёт в корзину Windows.", "Удалить", "Отмена")) return;
+        if (!RoomArt.Remove(asset)) return;
+        _settings.Remove(asset);
     }
 
     private void AcceptDrop(VisualElement section, bool prefabs, Action drop)

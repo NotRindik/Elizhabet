@@ -83,6 +83,11 @@ public class RoomPaintTool : EditorTool
                     CableTool.EditCable(cable);
         }
 
+        if (RoomPaint.IsObjects && RoomPaint.Mode == RoomMode.Hand)
+            foreach (var unit in RoomEdit.Selected())
+                if (!Selection.Contains(unit) && unit.TryGetComponent<LightBeam>(out var beam))
+                    LightBeamEditor.EditBeam(beam);
+
         bool erase = RoomPaint.Mode == RoomMode.Eraser || RoomPaint.Mode == RoomMode.Brush && (e.control || e.command);
         if (_busy) erase = _erasing;
         if (e.type == EventType.Layout)
@@ -181,7 +186,7 @@ public class RoomPaintTool : EditorTool
         RoomScene.Invalidate();
         if (_held)
         {
-            Selection.activeGameObject = _held;
+            RoomEdit.Pick(_held);
             _placed = e.mousePosition;
         }
         if (RoomPaint.IsObjects) RoomEdit.SeparateDepths();
@@ -263,7 +268,7 @@ public class RoomPaintTool : EditorTool
 
     private LightBeam CreateBeam()
     {
-        var pattern = Object.FindObjectsByType<LightBeam>(FindObjectsSortMode.None)
+        var pattern = RoomScene.Find<LightBeam>()
             .OrderBy(b => Vector2.Distance(b.transform.position, _press))
             .FirstOrDefault();
         var beam = LightBeamEditor.Create(RoomScene.Walls(true).transform, _press);
@@ -284,14 +289,16 @@ public class RoomPaintTool : EditorTool
     {
         if (!_beam || Vector2.Distance(Cursor, _press) < MinBeam) return;
         Undo.RegisterCreatedObjectUndo(_beam.gameObject, "Create Light Beam");
-        Selection.activeGameObject = _beam.gameObject;
+        RoomEdit.Pick(_beam.gameObject);
         _beam = null;
     }
 
     private void BeginDecal(Event e)
     {
+        if (!RoomPaint.Decals) return;
         _strokeLayer = RoomScene.DecalLayerAt(Cursor);
-        if (!_strokeLayer || !RoomPaint.Decals) return;
+        if (!_strokeLayer) _strokeLayer = RoomScene.CreateDecalLayer(RoomScene.WallAt(Cursor));
+        if (!_strokeLayer) return;
         Undo.RegisterCompleteObjectUndo(_strokeLayer, "Paint Decals");
         if (RoomPaint.DecalSprite)
         {
@@ -466,19 +473,19 @@ public class RoomPaintTool : EditorTool
         if (hits.Count == 0)
         {
             _marquee = true;
-            if (!additive) Selection.activeGameObject = null;
+            if (!additive) RoomEdit.Pick();
             return;
         }
         if (additive)
         {
             var top = hits[0];
             if (!selected.Remove(top)) selected.Add(top);
-            Selection.objects = selected.ToArray<Object>();
+            RoomEdit.Pick(selected.ToArray());
         }
         else if (current) _cycle = true;
         else
         {
-            Selection.activeGameObject = hits[0];
+            RoomEdit.Pick(hits[0]);
             selected = new List<GameObject> { hits[0] };
         }
         foreach (var unit in selected) _moves.Add(unit);
@@ -518,14 +525,14 @@ public class RoomPaintTool : EditorTool
         {
             var units = RoomScene.UnitsIn(Area(_press, Cursor));
             if (e.shift) units = units.Union(RoomEdit.Selected()).ToList();
-            Selection.objects = units.ToArray<Object>();
+            RoomEdit.Pick(units.ToArray());
             return;
         }
         if (!_cycle || _moved || !RoomPaint.IsObjects) return;
         var hits = RoomScene.HitsAt(Cursor);
         if (hits.Count == 0) return;
-        int index = hits.IndexOf(Selection.activeGameObject);
-        Selection.activeGameObject = hits[(index + 1) % hits.Count];
+        int index = hits.IndexOf(RoomEdit.Selected().FirstOrDefault());
+        RoomEdit.Pick(hits[(index + 1) % hits.Count]);
     }
 
     private static Rect Area(Vector2 a, Vector2 b)
@@ -592,11 +599,14 @@ public class RoomPaintTool : EditorTool
         {
             case RoomTab.Walls:
                 var layer = RoomScene.DecalLayerAt(Cursor);
-                if (!RoomPaint.DecalSprite) Ring(layer ? Color.white : Color.gray);
-                else if (layer && !_busy)
+                bool wall = RoomScene.WallAt(Cursor);
+                if (!RoomPaint.DecalSprite) Ring(wall ? Color.white : Color.red);
+                else if (!_busy)
                 {
-                    var decal = MakeDecal(layer, e);
-                    RoomStamp.Draw(decal.sprite, RoomScene.DecalRect(layer, decal), decal.flipX, decal.flipY, new Color(1f, 1f, 1f, 0.75f));
+                    var size = RoomPaint.DecalSprite.rect.size / PropScatter.PixelsPerUnit;
+                    var rect = layer ? RoomScene.DecalRect(layer, MakeDecal(layer, e)) : new Rect(PropScatter.Snap(Cursor - size * 0.5f), size);
+                    RoomStamp.Draw(RoomPaint.DecalSprite, rect, RoomPaint.FlipX, RoomPaint.FlipY, wall ? Color.white : new Color(1f, 0.4f, 0.4f, 0.5f));
+                    Outline(rect, wall ? Color.white : Color.red);
                 }
                 break;
             case RoomTab.Cables:

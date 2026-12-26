@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.EditorTools;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public enum RoomTab
 {
@@ -60,15 +61,17 @@ public static class RoomPaint
     private static PropSet[] _propSets;
     private static DecalSet[] _decalSets;
     private static CableSet[] _cableSets;
+    private static HashSet<string> _paths;
 
     public static event Action Changed;
+    public static event Action SetsChanged;
 
     public static PropSet Set { get; private set; }
     public static PropEntry Entry { get; private set; }
     public static bool Beam { get; private set; }
     public static DecalSet Decals { get; private set; }
     public static Sprite DecalSprite { get; private set; }
-    public static DecalLayer DecalTarget { get; private set; }
+    public static Tilemap WallTarget { get; private set; }
     public static CableSet Cables { get; private set; }
     public static int CableKind { get; private set; }
     public static EdgeDresser Dresser { get; set; }
@@ -173,14 +176,29 @@ public static class RoomPaint
     public static DecalSet[] DecalSets => _decalSets ??= Load<DecalSet>().OrderBy(set => set.Label).ToArray();
     public static CableSet[] CableSets => _cableSets ??= Load<CableSet>().ToArray();
 
-    [InitializeOnLoadMethod]
-    private static void Init()
+    public static bool Uses(string path)
     {
-        EditorApplication.projectChanged += () =>
-        {
-            Forget();
-            Notify();
-        };
+        if (Paths.Contains(path)) return true;
+        if (!path.EndsWith(".asset")) return false;
+        var type = AssetDatabase.GetMainAssetTypeAtPath(path);
+        return type == typeof(PropSet) || type == typeof(DecalSet) || type == typeof(CableSet) || type == typeof(EdgeSet);
+    }
+
+    private static HashSet<string> Paths => _paths ??= (_propSets ?? Array.Empty<PropSet>()).Where(set => set)
+        .SelectMany(set => set.entries.Select(entry => entry.prefab ? (UnityEngine.Object)entry.prefab : entry.sprite).Append(set))
+        .Concat((_decalSets ?? Array.Empty<DecalSet>()).Where(set => set).SelectMany(set => set.sprites.Append<UnityEngine.Object>(set)))
+        .Concat((_cableSets ?? Array.Empty<CableSet>()).Where(set => set).SelectMany(set => set.kinds.Select(kind => (UnityEngine.Object)kind.prefab).Append(set)))
+        .Where(asset => asset)
+        .Select(AssetDatabase.GetAssetPath)
+        .ToHashSet();
+
+    public static void ReloadSets()
+    {
+        Forget();
+        RoomStamp.Forget();
+        RoomArt.Forget();
+        SetsChanged?.Invoke();
+        Notify();
     }
 
     public static void Forget()
@@ -188,6 +206,7 @@ public static class RoomPaint
         _propSets = null;
         _decalSets = null;
         _cableSets = null;
+        _paths = null;
     }
 
     public static void Notify()
@@ -336,9 +355,9 @@ public static class RoomPaint
         Activate(RoomMode.Brush);
     }
 
-    public static void Target(DecalLayer layer)
+    public static void Target(Tilemap wall)
     {
-        DecalTarget = layer;
+        WallTarget = wall;
         Notify();
     }
 
@@ -351,6 +370,7 @@ public static class RoomPaint
 
     private static IEnumerable<T> Load<T>() where T : ScriptableObject
     {
+        _paths = null;
         return AssetDatabase.FindAssets("t:" + typeof(T).Name)
             .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)))
             .Where(asset => asset);

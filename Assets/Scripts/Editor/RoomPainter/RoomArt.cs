@@ -190,11 +190,22 @@ public static class RoomArt
         return asset;
     }
 
+    public static bool Remove(Object set)
+    {
+        bool used = RoomPaint.Set == set || RoomPaint.Decals == set;
+        if (!AssetDatabase.MoveAssetToTrash(AssetDatabase.GetAssetPath(set))) return false;
+        if (used && RoomPaint.Active && RoomPaint.Mode == RoomMode.Brush) RoomPaint.Mode = RoomMode.Hand;
+        RoomPaint.ReloadSets();
+        return true;
+    }
+
     public static void Save(Object asset)
     {
         EditorUtility.SetDirty(asset);
         AssetDatabase.SaveAssetIfDirty(asset);
         RoomStamp.Forget();
-        _faces.Clear();
+        Forget();
     }
+
+    public static void Forget() => _faces.Clear();
 }

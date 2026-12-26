@@ -9,6 +9,7 @@ public static class PropScatter
     private const float Skin = 0.02f;
     private const float PointGap = 0.5f;
     private const float DepthStep = 0.001f;
+    private const float ShortWire = 0.4f;
 
     public static bool Ready(PropLayer layer) => Ready(layer, layer ? layer.set : null);
 
@@ -44,8 +45,16 @@ public static class PropScatter
 
         bool physical = prop.GetComponentInChildren<Collider2D>();
         float sink = physical ? 0f : Random.Range(set.sink.x, set.sink.y + 1) / PixelsPerUnit;
+        var wire = normal == Vector2Int.down ? Wire(prop) : null;
+        if (wire)
+        {
+            float length = wire.start.position.y - wire.end.position.y;
+            Hang(wire, wire.end.position.y + length * Random.Range(ShortWire, 1f));
+            TryHangBounds(prop, out bounds);
+        }
         prop.transform.position += (Vector3)Shift(bounds, normal, spot, sink);
-        TryBounds(prop, out bounds);
+        if (wire) Hang(wire, spot.y);
+        TryHangBounds(prop, out bounds);
         if (!Fits(layer, set, prop, bounds, normal, sink) || physical && Blocked(layer, prop, bounds))
         {
             Object.DestroyImmediate(prop);
@@ -213,7 +222,7 @@ public static class PropScatter
         float gap = set.gap / PixelsPerUnit;
         foreach (Transform child in layer.transform)
         {
-            if (child.gameObject == prop || !TryBounds(child.gameObject, out var other)) continue;
+            if (child.gameObject == prop || !TryHangBounds(child.gameObject, out var other)) continue;
             if (bounds.min.x < other.max.x + gap && bounds.max.x > other.min.x - gap &&
                 bounds.min.y < other.max.y + gap && bounds.max.y > other.min.y - gap)
                 return false;
@@ -245,6 +254,29 @@ public static class PropScatter
         for (int y = low.y; y <= high.y; y++)
             if (!map.HasTile(new Vector3Int(side, y, 0)))
                 return false;
+        return true;
+    }
+
+    public static WireRope Wire(GameObject target)
+    {
+        if (target.GetComponent<WireRope>()) return null;
+        var wire = target.GetComponentInChildren<WireRope>();
+        return wire && wire.start && wire.end && wire.start != target.transform ? wire : null;
+    }
+
+    public static void Hang(WireRope wire, float top)
+    {
+        var start = wire.start;
+        start.position = new Vector3(wire.end.position.x, top, start.position.z);
+        if (PrefabUtility.IsPartOfPrefabInstance(start)) PrefabUtility.RecordPrefabInstancePropertyModifications(start);
+        wire.Build();
+    }
+
+    private static bool TryHangBounds(GameObject target, out Bounds bounds)
+    {
+        if (!TryBounds(target, out bounds)) return false;
+        var wire = Wire(target);
+        if (wire) bounds.Encapsulate(new Vector3(bounds.center.x, wire.start.position.y, bounds.center.z));
         return true;
     }
 

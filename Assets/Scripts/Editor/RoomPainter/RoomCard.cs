@@ -53,6 +53,7 @@ public class RoomCard : VisualElement
             PixelUI.TextButton("Дальше", "Под остальные предметы", () => Each(unit => RoomEdit.Order(unit, -1))),
             PixelUI.TextButton("На пол", "Опустить на пол под предметом (G)", () => Each(unit => RoomStamp.Drop(unit))));
         Add(bar);
+        Add(PixelUI.Row(PixelUI.TextButton("Открыть в инспекторе", "Выделить объект в Unity, чтобы увидеть все его компоненты. Сам Room Painter этого не делает, чтобы не тормозить", () => Selection.objects = _units.Where(unit => unit).ToArray<Object>())));
         if (cables)
         {
             bar[0].style.display = DisplayStyle.None;

@@ -31,6 +31,7 @@ namespace WorldMapEditor
             EditorApplication.projectChanged += Reload;
             WorldMap.Updated += Reload;
             EditorApplication.focusChanged += OnFocusChanged;
+            rootVisualElement.RegisterCallback<AttachToPanelEvent>(OnShown);
         }
 
         void OnDisable()
@@ -39,7 +40,10 @@ namespace WorldMapEditor
             EditorApplication.projectChanged -= Reload;
             WorldMap.Updated -= Reload;
             EditorApplication.focusChanged -= OnFocusChanged;
+            rootVisualElement.UnregisterCallback<AttachToPanelEvent>(OnShown);
         }
+
+        static void OnShown(AttachToPanelEvent e) => EditorApplication.delayCall += LevelScanner.ScanSaved;
 
         void OnDestroy()
         {

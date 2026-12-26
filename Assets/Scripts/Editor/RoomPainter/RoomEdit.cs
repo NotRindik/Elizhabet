@@ -1,21 +1,64 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 public static class RoomEdit
 {
+    private static readonly List<GameObject> _picked = new();
+
+    public static event Action Picked;
+
+    [InitializeOnLoadMethod]
+    private static void Init()
+    {
+        Selection.selectionChanged += () =>
+        {
+            if (Selection.objects.Length > 0) _picked.Clear();
+        };
+    }
+
+    public static void Pick(params GameObject[] units)
+    {
+        _picked.Clear();
+        _picked.AddRange(units);
+        if (Selection.objects.Length > 0) Selection.objects = Array.Empty<Object>();
+        Picked?.Invoke();
+    }
+
     public static List<GameObject> Selected()
     {
         bool cables = RoomPaint.Tab == RoomTab.Cables;
+        if (Selection.objects.Length == 0) return _picked.Where(go => go && cables == (bool)go.GetComponent<WireRope>()).ToList();
         return Selection.gameObjects.Where(go => go.scene.IsValid() && (cables ? go.GetComponent<WireRope>() : RoomScene.IsUnit(go))).ToList();
+    }
+
+    public static bool Frame()
+    {
+        if (Selection.objects.Length > 0 || !SceneView.lastActiveSceneView) return false;
+        var boxes = new List<Bounds>();
+        foreach (var unit in Selected())
+        {
+            RoomScene.TryBox(unit, out var box);
+            boxes.Add(box);
+        }
+        if (boxes.Count == 0) return false;
+        var area = boxes[0];
+        foreach (var box in boxes) area.Encapsulate(box);
+        SceneView.lastActiveSceneView.Frame(area, false);
+        return true;
     }
 
     public static void Shift(GameObject unit, Vector2 delta)
     {
+        var wire = RoomPaint.Magnet ? PropScatter.Wire(unit) : null;
+        bool hangs = wire && RoomStamp.Hangs(wire);
         Undo.RecordObject(unit.transform, "Move");
         unit.transform.position += (Vector3)delta;
         Keep(unit.transform);
+        if (hangs) RoomStamp.Rehang(wire);
         if (unit.TryGetComponent<WireRope>(out var cable)) cable.Build();
         if (!unit.TryGetComponent<ParallaxLayer>(out var parallax)) return;
         Undo.RecordObject(parallax, "Move");
@@ -58,9 +101,9 @@ public static class RoomEdit
     public static void Duplicate(List<GameObject> units)
     {
         if (units.Count == 0) return;
-        Selection.objects = units.ToArray<Object>();
-        Unsupported.DuplicateGameObjectsUsingPasteboard();
-        foreach (var copy in Selection.gameObjects) Shift(copy, new Vector2(0.5f, 0f));
+        var copies = GameObjectUtility.DuplicateGameObjects(units.ToArray());
+        foreach (var copy in copies) Shift(copy, new Vector2(0.5f, 0f));
+        Pick(copies);
         SeparateDepths();
     }
 
@@ -70,11 +113,12 @@ public static class RoomEdit
         foreach (var unit in units.ToList())
             if (unit)
                 Undo.DestroyObjectImmediate(unit);
+        Picked?.Invoke();
     }
 
     public static void SeparateDepths()
     {
-        foreach (PropTab tab in System.Enum.GetValues(typeof(PropTab)))
+        foreach (PropTab tab in Enum.GetValues(typeof(PropTab)))
         {
             var layer = RoomScene.Layer(tab, false);
             if (layer) PropScatter.SeparateDepths(layer);

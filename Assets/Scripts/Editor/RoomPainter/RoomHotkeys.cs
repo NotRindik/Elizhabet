@@ -71,6 +71,8 @@ public static class RoomHotkeys
             case KeyCode.G:
                 foreach (var unit in RoomEdit.Selected()) RoomStamp.Drop(unit);
                 return true;
+            case KeyCode.F:
+                return RoomEdit.Frame();
             case KeyCode.I:
                 PickUp();
                 return true;

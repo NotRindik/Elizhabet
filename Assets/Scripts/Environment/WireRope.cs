@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -65,6 +66,7 @@ public class WireRope : MonoBehaviour
     private Mesh _mesh;
     private MeshRenderer _renderer;
     private MaterialPropertyBlock _block;
+    private int _shape;
 
     public bool IsBroken => _broken >= 0;
     public IReadOnlyList<Vector2> Points => _pos;
@@ -105,6 +107,7 @@ public class WireRope : MonoBehaviour
     public void Build()
     {
         if (!start || !_mesh) return;
+        _shape = Shape();
         _segment = SegmentLength;
         Vector2 a = start.position;
         Vector2 b = end ? (Vector2)end.position : a + Vector2.down * (freeLength > 0f ? freeLength : _segment * 8f);
@@ -138,6 +141,39 @@ public class WireRope : MonoBehaviour
         Render();
     }
 
+    private int Shape()
+    {
+        var hash = new HashCode();
+        hash.Add(start.position);
+        hash.Add(end ? end.position : Vector3.zero);
+        hash.Add(end);
+        hash.Add(transform.localToWorldMatrix);
+        hash.Add(slack);
+        hash.Add(freeLength);
+        hash.Add(bareCount);
+        hash.Add(variantSeed);
+        hash.Add(material);
+        hash.Add(sortingLayer);
+        hash.Add(sortingOrder);
+        hash.Add(overlap);
+        hash.Add(gravity);
+        hash.Add(damping);
+        hash.Add(iterations);
+        hash.Add(wind);
+        hash.Add(windSpeed);
+        hash.Add(windDirection);
+        hash.Add(minInsulation);
+        hash.Add(_broken);
+        foreach (var sprite in new[] { mount, bareWires, sleeve, body, endMount, tornWires }) hash.Add(sprite);
+        foreach (var variants in new[] { mountVariants, bodyVariants, endMountVariants })
+        {
+            hash.Add(variants?.Length ?? 0);
+            if (variants == null) continue;
+            foreach (var sprite in variants) hash.Add(sprite);
+        }
+        return hash.ToHashCode();
+    }
+
     private void ApplyRenderer()
     {
         if (material) _renderer.sharedMaterial = material;
@@ -157,7 +193,7 @@ public class WireRope : MonoBehaviour
         if (!start || !_mesh) return;
         if (!Application.isPlaying)
         {
-            Build();
+            if (_shape != Shape()) Build();
             return;
         }
         if (_pos.Count == 0 || sleepOffscreen && !_renderer.isVisible) return;
@@ -179,10 +215,13 @@ public class WireRope : MonoBehaviour
             _pos[i] = p + v + g;
         }
 
+        bool pinned = end;
+        Vector2 from = start.position;
+        Vector2 to = pinned ? end.position : from;
         for (int k = 0; k < iterations; k++)
         {
-            _pos[0] = start.position;
-            if (end) _pos[last] = end.position;
+            _pos[0] = from;
+            if (pinned) _pos[last] = to;
             for (int i = 0; i < last; i++)
             {
                 if (i == _broken) continue;
@@ -191,7 +230,7 @@ public class WireRope : MonoBehaviour
                 if (len < 1e-5f) continue;
                 var fix = d * ((len - _segment) / len * 0.5f);
                 bool pinA = i == 0;
-                bool pinB = i + 1 == last && end;
+                bool pinB = i + 1 == last && pinned;
                 if (pinA && pinB) continue;
                 if (pinA) _pos[i + 1] -= fix * 2f;
                 else if (pinB) _pos[i] += fix * 2f;
@@ -203,8 +242,8 @@ public class WireRope : MonoBehaviour
             }
         }
 
-        _pos[0] = start.position;
-        if (end) _pos[last] = end.position;
+        _pos[0] = from;
+        if (pinned) _pos[last] = to;
     }
 
     private void Render()

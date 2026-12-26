@@ -3,13 +3,15 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
 public class RoomPainterWindow : EditorWindow
 {
+    private const string HelpSeen = "RoomPainter.HelpSeen";
     private const string StylePath = "Assets/Scripts/Editor/RoomPainter/RoomPainter.uss";
 
-    private static readonly (RoomTab tab, string title, string tooltip)[] Tabs =
+    public static readonly (RoomTab tab, string title, string tooltip)[] Tabs =
     {
         (RoomTab.Props, "Предметы", "Мусор, коробки, бутылки, мебель"),
         (RoomTab.Plants, "Растения", "Грибы и жучки"),
@@ -23,6 +25,7 @@ public class RoomPainterWindow : EditorWindow
 
     private readonly Dictionary<RoomTab, Button> _tabs = new();
     private VisualElement _options;
+    private Label _about;
     private VisualElement _off;
     private RoomGallery _gallery;
     private RoomCard _card;
@@ -39,6 +42,12 @@ public class RoomPainterWindow : EditorWindow
     private RoomTab _shown;
     private string _optionsKey;
     private bool _cardQueued;
+    private int _walls;
+    private Button _room;
+    private Button _helpButton;
+    private ScrollView _scroll;
+    private RoomHelp _help;
+    private bool _helping;
 
     public bool Typing => rootVisualElement.focusController?.focusedElement is VisualElement focused && PixelUI.IsTextInput(focused);
 
@@ -54,7 +63,8 @@ public class RoomPainterWindow : EditorWindow
         RoomPaint.Changed += UpdateState;
         Selection.selectionChanged += QueueCard;
         Undo.undoRedoPerformed += OnUndo;
-        EditorApplication.projectChanged += Reload;
+        RoomPaint.SetsChanged += Reload;
+        RoomEdit.Picked += QueueCard;
         EditorApplication.hierarchyChanged += OnHierarchy;
         UnityEditor.SceneManagement.EditorSceneManager.activeSceneChangedInEditMode += OnScene;
         EditorApplication.playModeStateChanged += OnPlay;
@@ -65,7 +75,8 @@ public class RoomPainterWindow : EditorWindow
         RoomPaint.Changed -= UpdateState;
         Selection.selectionChanged -= QueueCard;
         Undo.undoRedoPerformed -= OnUndo;
-        EditorApplication.projectChanged -= Reload;
+        RoomPaint.SetsChanged -= Reload;
+        RoomEdit.Picked -= QueueCard;
         EditorApplication.hierarchyChanged -= OnHierarchy;
         UnityEditor.SceneManagement.EditorSceneManager.activeSceneChangedInEditMode -= OnScene;
         EditorApplication.playModeStateChanged -= OnPlay;
@@ -77,7 +88,9 @@ public class RoomPainterWindow : EditorWindow
 
     private void OnHierarchy()
     {
-        if (RoomPaint.Tab is RoomTab.Layers or RoomTab.Edges) Reload();
+        int walls = RoomPaint.Tab == RoomTab.Walls ? RoomScene.WallMaps.Count : _walls;
+        if (RoomPaint.Tab is RoomTab.Layers or RoomTab.Edges || walls != _walls) Reload();
+        _walls = walls;
     }
 
     private void OnUndo()
@@ -101,16 +114,28 @@ public class RoomPainterWindow : EditorWindow
         PixelUI.Setup(root);
         root.styleSheets.Add(AssetDatabase.LoadAssetAtPath<StyleSheet>(StylePath));
 
+        var top = new VisualElement();
+        top.AddToClassList("rp-top");
+        top.Add(_room = PixelUI.TextButton("", "Всё ставится только в эту сцену", PickRoom));
+        top.Add(PixelUI.Spacer());
+        top.Add(_helpButton = PixelUI.TextButton("Как пользоваться", "Памятка: вкладки, клавиши, свои картинки, что делать если не ставится", () => ShowHelp(!_helping)));
+        root.Add(top);
+
         var tabs = new VisualElement();
         tabs.AddToClassList("rp-tabs");
         foreach (var (tab, title, tooltip) in Tabs)
         {
-            var button = new Button(() => RoomPaint.Tab = tab) { text = title, tooltip = tooltip, focusable = false };
+            var button = new Button(() =>
+            {
+                RoomPaint.Tab = tab;
+                if (_helping) ShowHelp(false);
+            }) { text = title, tooltip = tooltip, focusable = false };
             button.AddToClassList("rp-tab");
             _tabs[tab] = button;
             tabs.Add(button);
         }
         root.Add(tabs);
+        root.Add(_about = PixelUI.Label("", "rp-about"));
 
         var bar = new VisualElement();
         bar.AddToClassList("pd-bar");
@@ -149,19 +174,44 @@ public class RoomPainterWindow : EditorWindow
         _search.RegisterValueChangedCallback(e => _gallery.Search = e.newValue);
         root.Add(_search);
 
-        var scroll = new ScrollView(ScrollViewMode.Vertical);
-        scroll.AddToClassList("pd-scroll");
+        _scroll = new ScrollView(ScrollViewMode.Vertical);
+        _scroll.AddToClassList("pd-scroll");
         _gallery = new RoomGallery();
-        scroll.Add(_gallery);
-        root.Add(scroll);
+        _help = new RoomHelp();
+        _scroll.Add(_gallery);
+        _scroll.Add(_help);
+        root.Add(_scroll);
 
         _card = new RoomCard();
         root.Add(_card);
 
         _shown = RoomPaint.Tab;
         _gallery.Rebuild();
+        ShowHelp(!EditorPrefs.GetBool(HelpSeen, false));
+        EditorPrefs.SetBool(HelpSeen, true);
         UpdateState();
         root.schedule.Execute(UpdateButtons).Every(300);
+    }
+
+    private void ShowHelp(bool on)
+    {
+        _helping = on;
+        if (on) _help.Rebuild();
+        _help.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        _gallery.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+        _scroll.scrollOffset = Vector2.zero;
+        UpdateButtons();
+    }
+
+    private static void PickRoom()
+    {
+        var menu = new GenericMenu();
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            var scene = SceneManager.GetSceneAt(i);
+            if (scene.isLoaded) menu.AddItem(new GUIContent(scene.name), scene == SceneManager.GetActiveScene(), () => SceneManager.SetActiveScene(scene));
+        }
+        menu.ShowAsContext();
     }
 
     private void UpdateState()
@@ -169,6 +219,7 @@ public class RoomPainterWindow : EditorWindow
         if (_gallery == null) return;
         if (_shown != RoomPaint.Tab)
         {
+            if (_helping) ShowHelp(false);
             _shown = RoomPaint.Tab;
             _search.SetValueWithoutNotify("");
             _gallery.Search = "";
@@ -182,6 +233,11 @@ public class RoomPainterWindow : EditorWindow
     private void UpdateButtons()
     {
         bool active = RoomPaint.Active;
+        string room = SceneManager.GetActiveScene().name;
+        _room.text = "Комната: " + (room.Length > 0 ? room : "без имени") + (SceneManager.sceneCount > 1 ? "  ▾" : "");
+        PixelUI.SetOn(_helpButton, _helping);
+        _about.text = RoomHelp.About(RoomPaint.Tab);
+        _about.style.display = _helping ? DisplayStyle.None : DisplayStyle.Flex;
         foreach (var (tab, button) in _tabs) PixelUI.SetOn(button, RoomPaint.Tab == tab);
         PixelUI.SetOn(_hand, active && RoomPaint.Mode == RoomMode.Hand);
         PixelUI.SetOn(_brush, active && RoomPaint.Mode == RoomMode.Brush);
@@ -195,7 +251,7 @@ public class RoomPainterWindow : EditorWindow
         var view = SceneView.lastActiveSceneView;
         PixelUI.SetOn(_lighting, view && view.sceneLighting);
         _off.style.display = active || Application.isPlaying || RoomPaint.Tab == RoomTab.Layers ? DisplayStyle.None : DisplayStyle.Flex;
-        _search.style.display = RoomPaint.Tab is RoomTab.Layers or RoomTab.Edges ? DisplayStyle.None : DisplayStyle.Flex;
+        _search.style.display = _helping || RoomPaint.Tab is RoomTab.Layers or RoomTab.Edges ? DisplayStyle.None : DisplayStyle.Flex;
     }
 
     private void BuildOptions()

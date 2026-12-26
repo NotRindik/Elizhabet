@@ -21,9 +21,10 @@ public class LightBeamEditor : UnityEditor.Editor
                 beam.Rebuild();
     }
 
-    private void OnSceneGUI()
+    private void OnSceneGUI() => EditBeam((LightBeam)target);
+
+    public static void EditBeam(LightBeam beam)
     {
-        var beam = (LightBeam)target;
         Vector2 origin = beam.transform.position;
         var corner = origin + beam.Edge * (beam.width * 0.5f);
         var other = origin - beam.Edge * (beam.width * 0.5f);

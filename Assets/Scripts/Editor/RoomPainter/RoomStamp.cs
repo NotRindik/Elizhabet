@@ -10,11 +10,16 @@ public struct RoomSpot
     public Vector2Int normal;
     public bool flip;
     public float sink;
+    public bool hangs;
+    public float ceiling;
+    public Vector3 wireTop;
 }
 
 public static class RoomStamp
 {
     private const float Reach = 3f;
+    private const float HangReach = 20f;
+    private const float MinWire = 0.25f;
     private const float Step = 0.125f;
     private const float Skin = 0.01f;
 
@@ -37,6 +42,13 @@ public static class RoomStamp
     public static RoomSpot Resolve(PropSet set, PropEntry entry, Vector2 cursor, bool stick)
     {
         var spot = new RoomSpot { point = cursor, flip = RoomPaint.FlipX };
+        var wire = entry.prefab ? PropScatter.Wire(entry.prefab) : null;
+        if (wire)
+        {
+            spot.wireTop = wire.start.localPosition;
+            spot.hangs = stick && TryCeiling(cursor, out spot.ceiling);
+            if (spot.hangs) return spot;
+        }
         if (!stick || !TrySurface(set.surface, cursor, out spot.point, out spot.normal)) return spot;
         if (set.surface == PropSurface.Wall) spot.flip = spot.normal.x < 0;
         bool physical = entry.prefab && entry.prefab.GetComponentInChildren<Rigidbody2D>();
@@ -54,6 +66,15 @@ public static class RoomStamp
 
     public static void Move(GameObject prop, RoomSpot spot)
     {
+        var wire = PropScatter.Wire(prop);
+        if (wire) wire.start.localPosition = spot.wireTop;
+        if (wire && spot.hangs && PropScatter.TryBounds(prop, out var lamp))
+        {
+            var place = new Vector2(spot.point.x, Mathf.Min(spot.point.y, spot.ceiling - MinWire - lamp.extents.y));
+            prop.transform.position += (Vector3)PropScatter.Shift(lamp, Vector2Int.zero, place, 0f);
+            PropScatter.Hang(wire, spot.ceiling);
+            return;
+        }
         if (PropScatter.TryBounds(prop, out var bounds))
         {
             prop.transform.position += (Vector3)PropScatter.Shift(bounds, spot.normal, spot.point, spot.sink);
@@ -69,6 +90,26 @@ public static class RoomStamp
         if (!TrySurface(PropSurface.Floor, new Vector2(bounds.center.x, bounds.min.y + 0.1f), out var point, out var normal, 20f)) return false;
         RoomEdit.Shift(unit, PropScatter.Shift(bounds, normal, point, 0f));
         return true;
+    }
+
+    public static bool Hangs(WireRope wire)
+    {
+        return Solid((Vector2)wire.start.position + Vector2.up * Step, LayerMask.GetMask("Ground", "Platform"));
+    }
+
+    public static void Rehang(WireRope wire)
+    {
+        if (!TryCeiling(wire.end.position, out float ceiling)) return;
+        Undo.RecordObject(wire.start, "Move");
+        PropScatter.Hang(wire, Mathf.Max(ceiling, wire.end.position.y + MinWire));
+    }
+
+    private static bool TryCeiling(Vector2 from, out float height)
+    {
+        bool inside = Solid(from, LayerMask.GetMask("Ground", "Platform"));
+        bool found = Probe(from, Vector2Int.down, inside ? Reach : HangReach, out var hit);
+        height = hit.y;
+        return found;
     }
 
     private static bool TrySurface(PropSurface surface, Vector2 cursor, out Vector2 spot, out Vector2Int normal, float reach = Reach)
@@ -128,14 +169,12 @@ public static class RoomStamp
         bounds.center = new Vector3(bounds.center.x * (spot.flip ? -scale : scale), bounds.center.y * scale);
         bounds.size *= scale;
         var root = PropScatter.Shift(bounds, spot.normal, spot.point, spot.sink);
-        Handles.BeginGUI();
         foreach (var part in _parts)
         {
             float x = spot.flip ? -part.rect.xMax : part.rect.x;
             var rect = new Rect(root + new Vector2(x, part.rect.y) * scale, part.rect.size * scale);
             Draw(part.sprite, rect, part.flipX != spot.flip, part.flipY, part.color * new Color(1f, 1f, 1f, 0.75f));
         }
-        Handles.EndGUI();
     }
 
     public static void Draw(Sprite sprite, Rect world, bool flipX, bool flipY, Color color)
@@ -147,10 +186,12 @@ public static class RoomStamp
         var uv = new Rect(source.x / texture.width, source.y / texture.height, source.width / texture.width, source.height / texture.height);
         if (flipX) uv = new Rect(uv.xMax, uv.y, -uv.width, uv.height);
         if (flipY) uv = new Rect(uv.x, uv.yMax, uv.width, -uv.height);
+        Handles.BeginGUI();
         var before = GUI.color;
         GUI.color = color;
         GUI.DrawTextureWithTexCoords(new Rect(min, max - min), texture, uv);
         GUI.color = before;
+        Handles.EndGUI();
     }
 
     public static void Icon(Vector2 point)
