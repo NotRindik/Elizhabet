@@ -85,6 +85,9 @@ public class ParticleDestructNoInstance : DestructionType
     public ParticleSystem ParticleObject;
     public void Destruct(SelfDestruction slf)
     {
+        if (!ParticleObject)
+            return;
+
         ParticleObject.transform.SetParent(null);
         ParticleObject.gameObject.SetActive(true);
         ParticleObject.Play();

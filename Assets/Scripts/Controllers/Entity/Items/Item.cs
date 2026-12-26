@@ -157,7 +157,7 @@ public class Item : OptimizedController, IInteractable
 
         if (colorPositioning != null)
         {
-            itemPositioningSystem = new OneHandPositioning();
+            itemPositioningSystem = CreatePositioning();
             itemPositioningSystem.Initialize(this);
             AddControllerSystem(itemPositioningSystem);
             itemPositioningHandler = () => itemPositioningSystem?.ItemPositioning();
@@ -179,6 +179,8 @@ public class Item : OptimizedController, IInteractable
         
         OnTake?.Invoke(owner);
     }
+
+    protected virtual ItemPositioningSystem CreatePositioning() => new OneHandPositioning();
 
     public void SetVisible(bool visible)
     {

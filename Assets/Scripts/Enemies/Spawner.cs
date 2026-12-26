@@ -53,6 +53,8 @@ public class Spawner : SerializedMonoBehaviour
     void SpawnInstance(AbstractEntity prefab, Action<AbstractEntity> onSpawned)
     {
         var instance = GameScene.Instantiate(prefab, transform.position, transform.rotation);
+        if (instance.TryGetComponent(out EnemyRespawn respawn))
+            respawn.SetNotSave(true);
         onSpawned?.Invoke(instance);
     }
 }

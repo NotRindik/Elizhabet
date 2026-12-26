@@ -2011,44 +2011,12 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: abilitieContainer._list.Array.size
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._list.Array.data[0]'
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._list.Array.data[1]'
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._list.Array.data[2]'
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._list.Array.data[3]'
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._list.Array.data[4]'
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
       propertyPath: protectionComponent._modifiers.Array.size
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: abilitieContainer._serializedFields.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
       propertyPath: interactionHandleComponent.interactMask.m_Bits
       value: 65536
-      objectReference: {fileID: 0}
-    - target: {fileID: 6816962748996756712, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
-      propertyPath: 'abilitieContainer._serializedFields.Array.data[0]'
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8222454068275144951, guid: c38c0b014c715944da0ef7edf9ffdb95, type: 3}
       propertyPath: m_LocalPosition.x

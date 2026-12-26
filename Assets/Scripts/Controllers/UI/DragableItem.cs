@@ -42,7 +42,7 @@ public class DragableItem : SerializedMonoBehaviour, IBeginDragHandler, IDragHan
         set
         {
             _itemData = value;
-            UpdateQuantity(1);
+            UpdateQuantity(_itemData.Item.Count);
             ApplyStickerVisuals();
         }
     }

@@ -6,12 +6,15 @@ namespace Systems
 {
     internal class StepClimbSystem : BaseSystem, IDisposable
     {
+        private const float LandingStep = 0.03f;
+
         private StepClimbComponent _stepClimbComponent;
         private ControllersBaseFields _baseFields;
         private GroundingComponent _groundC;
         private MoveComponent moveC;
         private DashComponent dashC;
         private WallRunComponent wllRunC;
+        private PlatformComponent platformC;
 
         private Rigidbody2D Rb => _baseFields.rb;
 
@@ -24,6 +27,7 @@ namespace Systems
             moveC = owner.GetControllerComponent<MoveComponent>();
             dashC = owner.GetControllerComponent<DashComponent>();
             wllRunC = owner.GetControllerComponent<WallRunComponent>();
+            platformC = owner.GetControllerComponent<PlatformComponent>();
             owner.OnFixedUpdate += Update;
         }
 
@@ -34,9 +38,7 @@ namespace Systems
 
             bool isDashing = dashC != null && dashC.isDash;
             
-            if (!_groundC.isGround && !isDashing)
-                return;
-
+            bool isLanding = !_groundC.isGround && !isDashing;
             float facing = transform.FacingSign();
 
             bool movesForward = isDashing || (moveC != null && moveC.direction.x * facing > 0.01f);
@@ -46,7 +48,7 @@ namespace Systems
             if (Rb.linearVelocity.y > 0.1f)
                 return;
 
-            if (TryClimbContact(facing))
+            if (TryStepOnPlatform(facing, isLanding ? LandingStep : _stepClimbComponent.tinyStepHeight) || isLanding || TryClimbContact(facing))
                 return;
 
             Vector2 normal = _groundC.groundNormal;
@@ -93,6 +95,24 @@ namespace Systems
                 return;
 
             Rb.position = targetPosition;
+        }
+
+        private bool TryStepOnPlatform(float facing, float height)
+        {
+            if (platformC != null && platformC.IgnoreProcess != null)
+                return false;
+
+            var bounds = _baseFields.collider[0].bounds;
+            float probe = Mathf.Abs(Rb.linearVelocity.x) * Time.fixedDeltaTime + 0.03f;
+            var origin = new Vector2(bounds.center.x + facing * (bounds.extents.x + probe), bounds.min.y + height);
+
+            var hit = Physics2D.Raycast(origin, Vector2.down, height + 0.002f, _groundC.groundLayer);
+            if (!hit || hit.fraction <= 0f || hit.normal.y < 0.7f || !hit.collider.TryGetComponent<PlatformEffector2D>(out _))
+                return false;
+
+            Rb.position += Vector2.up * (hit.point.y - bounds.min.y + 0.012f);
+            Rb.linearVelocityY = Mathf.Max(0f, Rb.linearVelocityY);
+            return true;
         }
 
         private bool TryClimbContact(float facing)

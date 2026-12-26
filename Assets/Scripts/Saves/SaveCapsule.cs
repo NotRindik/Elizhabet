@@ -1,4 +1,5 @@
 using System;
+using Controllers;
 using std;
 using Systems;
 using UnityEngine;
@@ -17,6 +18,8 @@ public class SaveCapsule : OptimizedController, IInteractable
     private AbstractEntity lastEntity;
     private AbstractEntity guest;
     private Item hiddenItem;
+    private int guestLayer;
+    private LayerMask guestExclude;
 
     protected override void Awake()
     {
@@ -32,6 +35,7 @@ public class SaveCapsule : OptimizedController, IInteractable
     {
         base.OnDestroy();
         HideItem(null);
+        ReleaseGuest();
         InputManager.inputActions.Player.Any.performed -= TriggerExitAnim;
     }
 
@@ -47,7 +51,7 @@ public class SaveCapsule : OptimizedController, IInteractable
 
     public void ReturControllToPlayer()
     {
-        guest = null;
+        ReleaseGuest();
         HideItem(null);
         lastEntity.GetComponent<SortingGroup>().sortingOrder = 15;
 
@@ -118,7 +122,7 @@ public class SaveCapsule : OptimizedController, IInteractable
         proxyInput.SetProvider(moveAI);
         
         lastEntity = interactor;
-        guest = interactor;
+        HideGuest(interactor);
         isOpen = false;
     }
 
@@ -127,6 +131,41 @@ public class SaveCapsule : OptimizedController, IInteractable
         base.LateUpdate();
         if (guest)
             HideItem(guest.GetControllerComponent<InventoryComponent>()?.ActiveItem);
+    }
+
+    private void HideGuest(AbstractEntity entity)
+    {
+        ReleaseGuest();
+        guest = entity;
+
+        var rb = guest.GetControllerComponent<ControllersBaseFields>().rb;
+        guestLayer = guest.gameObject.layer;
+        guestExclude = rb.excludeLayers;
+        guest.gameObject.layer = LayerMask.NameToLayer("Ignore Raycast");
+        rb.excludeLayers = guestExclude | LayerMask.GetMask("Enemy", "PropEnemy", "Projectiles");
+        rb.linearVelocity = Vector2.zero;
+        SetGuestVulnerable(false);
+    }
+
+    private void ReleaseGuest()
+    {
+        if (guest)
+        {
+            guest.gameObject.layer = guestLayer;
+            guest.GetControllerComponent<ControllersBaseFields>().rb.excludeLayers = guestExclude;
+            SetGuestVulnerable(true);
+        }
+        guest = null;
+    }
+
+    private void SetGuestVulnerable(bool value)
+    {
+        guest.GetControllerSystem<HealthSystem>().IsActive = value;
+        var hitBoxes = guest.GetControllerComponent<HitBoxesComponent>();
+        if (hitBoxes == null || !hitBoxes.IsHitboxExist)
+            return;
+        foreach (var hitBox in hitBoxes.Context.Hitboxes)
+            hitBox.enabled = value;
     }
 
     private void HideItem(Item item)
@@ -154,7 +193,7 @@ public class SaveCapsule : OptimizedController, IInteractable
         if (save)
         {
             lastEntity = interactor;
-            guest = interactor;
+            HideGuest(interactor);
             isOpen = false;
         }
     }
@@ -208,6 +247,12 @@ public class AIMoveInput : BaseAI, IDisposable
     public float stopDistance = 0.1f;
     public float maxSpeed = 1f;
 
+    private const float MinInput = 0.3f;
+    private const float StuckTime = 1.5f;
+    private float _startSide;
+    private float _stuckTime;
+    private float _lastDistance = float.MaxValue;
+
     public event Action OnTargetReached;
     public event Action OnEmergencyShutdown;
 
@@ -232,22 +277,25 @@ public class AIMoveInput : BaseAI, IDisposable
         
         if (move.x * direction.x < 0)
         {
-            var playerMove = InputManager.inputActions.Player.Move.ReadValue<Vector2>();
-
-            _inputState.Move.Update(false, Vector2.zero);
-            OnEmergencyShutdown?.Invoke();
-            owner.GetControllerSystem<ProxyInputState>()
-                .SetProvider(new PlayerSourceInput());
-
-            _inputState.Move.Update(true, playerMove);
-
+            ReturnControl();
             return;
         }
 
+        if (_startSide == 0f)
+            _startSide = Mathf.Sign(direction.x);
+        bool passed = !Mathf.Approximately(Mathf.Sign(direction.x), _startSide);
 
-        if (distance > stopDistance)
+        _stuckTime = Mathf.Abs(distance - _lastDistance) < 0.001f ? _stuckTime + Time.deltaTime : 0f;
+        _lastDistance = distance;
+        if (_stuckTime > StuckTime && distance > stopDistance)
         {
-            float speedFactor = Mathf.Clamp01(distance);
+            ReturnControl();
+            return;
+        }
+
+        if (distance > stopDistance && !passed)
+        {
+            float speedFactor = Mathf.Max(MinInput / maxSpeed, Mathf.Clamp01(distance));
             Vector3 dir = direction.normalized * maxSpeed * speedFactor;
             moveInput = new Vector2(dir.x, dir.z);
             _inputState.Move.Update(true, moveInput);
@@ -259,6 +307,19 @@ public class AIMoveInput : BaseAI, IDisposable
             
             isActive = false;
         }
+    }
+
+    private void ReturnControl()
+    {
+        isActive = false;
+        var playerMove = InputManager.inputActions.Player.Move.ReadValue<Vector2>();
+
+        _inputState.Move.Update(false, Vector2.zero);
+        OnEmergencyShutdown?.Invoke();
+        owner.GetControllerSystem<ProxyInputState>()
+            .SetProvider(new PlayerSourceInput());
+
+        _inputState.Move.Update(true, playerMove);
     }
 
     void IDisposable.Dispose()

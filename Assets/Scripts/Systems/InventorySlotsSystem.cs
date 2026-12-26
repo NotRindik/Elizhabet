@@ -14,6 +14,7 @@ namespace Systems
     {
         private InventorySlotsComponent _inventorySlotsComponent;
         private InventoryComponent _inventoryComponent => ContextManager.Instance.player.GetControllerComponent<InventoryComponent>();
+        private ManaFurnaceComponent _manaFurnace => ContextManager.Instance.player.GetControllerComponent<ManaFurnaceComponent>();
         private InventoryViewComponent _inventoryViewComponent;
         private StorageGrid _storageGrid;
 
@@ -51,6 +52,10 @@ namespace Systems
                 .ToArray();
             _inventorySlotsComponent.modSlots = nonStorageSlots.OfType<ModSlot>().ToArray();
 
+            var manaSlots = nonStorageSlots.OfType<ManaSlot>().ToArray();
+            _inventorySlotsComponent.manaBurnSlots = manaSlots.Where(s => s.slotType == ManaSlotType.Burning).ToArray();
+            _inventorySlotsComponent.manaReserveSlots = manaSlots.Where(s => s.slotType == ManaSlotType.Reserve).ToArray();
+
             int armorOffset = _inventoryComponent.hotBar.Count;
             int accessoriesOffset = armorOffset + _inventoryComponent.armor.Count;
 
@@ -75,6 +80,12 @@ namespace Systems
                 _inventorySlotsComponent.slots[slot.Index] = slot;
             }
             
+            for (int i = 0; i < _inventorySlotsComponent.manaBurnSlots.Length; i++)
+                _inventorySlotsComponent.manaBurnSlots[i].Init((i, owner));
+
+            for (int i = 0; i < _inventorySlotsComponent.manaReserveSlots.Length; i++)
+                _inventorySlotsComponent.manaReserveSlots[i].Init((i, owner));
+
             if (_inventorySlotsComponent.slotsContainers.TryGetValue("Storage", out var storageContainer) && storageContainer != null)
                 _storageGrid = storageContainer.GetComponent<StorageGrid>();
 
@@ -86,6 +97,13 @@ namespace Systems
             _inventoryComponent.hotBar.OnItemChanged += OnSlotListChanged;
             _inventoryComponent.armor.OnItemChanged += OnSlotListChanged;
             _inventoryComponent.accessories.OnItemChanged += OnSlotListChanged;
+
+            if (manaSlots.Length > 0)
+            {
+                _manaFurnace.EnsureSlots();
+                _manaFurnace.burning.OnItemChanged += OnSlotListChanged;
+                _manaFurnace.reserve.OnItemChanged += OnSlotListChanged;
+            }
         }
         public void ReInitPlayer()
         {
@@ -112,6 +130,8 @@ namespace Systems
             _inventoryComponent.hotBar.OnItemChanged -= OnSlotListChanged;
             _inventoryComponent.armor.OnItemChanged -= OnSlotListChanged;
             _inventoryComponent.accessories.OnItemChanged -= OnSlotListChanged;
+            _manaFurnace.burning.OnItemChanged -= OnSlotListChanged;
+            _manaFurnace.reserve.OnItemChanged -= OnSlotListChanged;
             _storageGrid?.DisposeGrid();
 
             if (player != null)
@@ -147,6 +167,12 @@ namespace Systems
             SpawnMissing(_inventorySlotsComponent.hotSlots, hotBar);
             SpawnMissing(_inventorySlotsComponent.armourSlots, armor);
             SpawnMissing(_inventorySlotsComponent.modSlots, accessories);
+
+            var furnace = _manaFurnace;
+            ClearMismatched(_inventorySlotsComponent.manaBurnSlots, furnace.burning);
+            ClearMismatched(_inventorySlotsComponent.manaReserveSlots, furnace.reserve);
+            SpawnMissing(_inventorySlotsComponent.manaBurnSlots, furnace.burning);
+            SpawnMissing(_inventorySlotsComponent.manaReserveSlots, furnace.reserve);
         }
 
         private void ClearMismatched(SlotBase[] slots, ObservableList<ItemStack> list)
@@ -238,6 +264,8 @@ namespace Systems
         public ArmourSlot[] armourSlots;
         public ModSlot[] modSlots;
         public HotSlots[] hotSlots;
+        public ManaSlot[] manaBurnSlots;
+        public ManaSlot[] manaReserveSlots;
         public TextMeshProUGUI storageSlotsPage, storageCapacityText;
 
         public SlotBase[] AllSlots;

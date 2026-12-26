@@ -16,6 +16,7 @@ public class PlayerSaveLoadManager : MonoBehaviour
     public bool isInited;
     
     private Action _isPlayerLoadReady;
+    private string _capsuleId;
 
     public event Action IsPlayerLoadReady
     {
@@ -44,7 +45,9 @@ public class PlayerSaveLoadManager : MonoBehaviour
     private void Start()
     {
         SetToNullSlots();
-        if(SceneLoader.startPoint == null && SaveManager.Instance.GetModule<SaveManifest>().Data.sceneName == SceneLoader.SceneFlow.CurrentScene.name)
+        RestoreAbilities();
+        RestoreMana();
+        if(SceneLoader.startPoint == null && string.IsNullOrEmpty(SceneLoader.pendingEntry) && PlayerSave.Data.lastSaveScene == ContextManager.Instance.LevelName)
             PlacePlayerToCorrectPos();
         
         
@@ -54,8 +57,7 @@ public class PlayerSaveLoadManager : MonoBehaviour
 
     public void SetLastCapsule(SaveCapsule saveCapsule)
     {
-        PlayerSave.Data.lastSaveScene = SceneLoader.SceneFlow.CurrentScene.name;
-        PlayerSave.Data.lastSaveCapsuleId = saveCapsule.ID;
+        _capsuleId = saveCapsule.ID;
     }
 
     private void CaptureState()
@@ -63,7 +65,12 @@ public class PlayerSaveLoadManager : MonoBehaviour
         if (!isInited)
             return;
 
+        CapturePlace();
+
         PlayerSave.Data.openedAbility = LinqUtility.ToHashSet(playerController.abilitieContainer.Raw);
+        PlayerSave.Data.hasAbilities = true;
+        PlayerSave.Data.mana = playerController.manaComponent.CurrMana;
+        PlayerSave.Data.hasMana = true;
 
         var saveInventory = PlayerSave.Data.inventory;
 
@@ -81,6 +88,46 @@ public class PlayerSaveLoadManager : MonoBehaviour
             saveInventory.manaBurning = furnace.burning.Raw.Select(InventorySaveUtility.Capture).ToList();
             saveInventory.manaReserve = furnace.reserve.Raw.Select(InventorySaveUtility.Capture).ToList();
         }
+    }
+
+    private void RestoreAbilities()
+    {
+        var data = PlayerSave.Data;
+        if (!data.hasAbilities)
+            return;
+
+        var abilities = playerController.abilitieContainer;
+        foreach (var ability in abilities.Raw.Where(a => !data.openedAbility.Contains(a)).ToList())
+            abilities.Remove(ability);
+        foreach (var ability in data.openedAbility)
+            if (!abilities.Raw.Contains(ability))
+                abilities.Add(ability);
+    }
+
+    private void RestoreMana()
+    {
+        var data = PlayerSave.Data;
+        if (!data.hasMana)
+            return;
+
+        var mana = playerController.manaComponent;
+        mana.CurrMana = Mathf.Clamp(data.mana, 0f, mana.MaxMana);
+    }
+
+    private void CapturePlace()
+    {
+        if (ContextManager.Instance.player != playerController)
+            return;
+
+        var data = PlayerSave.Data;
+        var position = playerController.transform.position;
+
+        data.lastSaveScene = ContextManager.Instance.LevelName;
+        data.lastSaveCapsuleId = _capsuleId;
+        data.hasPosition = true;
+        data.positionX = position.x;
+        data.positionY = position.y;
+        _capsuleId = null;
     }
 
     public void SetToNullSlots()
@@ -117,11 +164,19 @@ public class PlayerSaveLoadManager : MonoBehaviour
     public void PlacePlayerToCorrectPos()
     {
         var data = PlayerSave.Data;
-        if(string.IsNullOrEmpty(data.lastSaveCapsuleId))
-            return;
-        
-        if(ContextManager.Instance.SaveCapsulesInLevel.TryGetValue(data.lastSaveCapsuleId,out var value))
+        if(!string.IsNullOrEmpty(data.lastSaveCapsuleId) && ContextManager.Instance.SaveCapsulesInLevel.TryGetValue(data.lastSaveCapsuleId,out var value))
+        {
             value.SpawnInsideNoSave(playerController);
+            return;
+        }
+
+        if(!data.hasPosition)
+            return;
+
+        var rb = playerController.baseFields.rb;
+        playerController.transform.position = new Vector3(data.positionX, data.positionY, playerController.transform.position.z);
+        rb.position = new Vector2(data.positionX, data.positionY);
+        rb.linearVelocity = Vector2.zero;
     }
 }
 

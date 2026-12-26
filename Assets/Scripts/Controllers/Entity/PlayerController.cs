@@ -15,7 +15,10 @@ public enum AbilityType
     SlideDash,
     WallRun,
     Hook,
-    Carry
+    Carry,
+    Sprint,
+    SurfaceRun,
+    SwingBar
 }
 
 
@@ -64,6 +67,9 @@ namespace Controllers
         private PrefabViewSystem _prefavViewSystem = new();
         private GroundGravitySystem _groundGravitySystem = new();
         private CarrySystem _carrySystem = new();
+        private SprintSystem _sprintSystem = new();
+        private SurfaceRunSystem _surfaceRunSystem = new();
+        private SwingBarSystem _swingBarSystem = new();
 
         private IFrameSystem _iFrameSystem = new();
 
@@ -108,6 +114,9 @@ namespace Controllers
 
         public IFrameComponent iframeComponent = new();
         public CarryComponent carryComponent = new();
+        public SprintComponent sprintComponent = new();
+        public SurfaceRunComponent surfaceRunComponent = new();
+        public SwingBarComponent swingBarComponent = new();
         
         private JumpState jumpState;
         private JumpUpState jumpUpState;
@@ -115,6 +124,8 @@ namespace Controllers
 
         private Vector2 cachedVelocity;
         private Vector2 LateVelocity;
+
+        private bool IsParkour => surfaceRunComponent.isRunning || swingBarComponent.isHanging;
 
         private Vector2 moveDirection;
         
@@ -191,6 +202,9 @@ namespace Controllers
             { AbilityType.WallRun, _wallRunSystem },
             { AbilityType.Hook, _hookSystem },
             { AbilityType.Carry, _carrySystem },
+            { AbilityType.Sprint, _sprintSystem },
+            { AbilityType.SurfaceRun, _surfaceRunSystem },
+            { AbilityType.SwingBar, _swingBarSystem },
         };
 
 
@@ -365,7 +379,7 @@ namespace Controllers
 
         private void OnJumpCanceled(InputContext c)
         {
-            if (slideComponent.isCeilOpen && wallRunComponent.wallRunProcess == null && !wallRunComponent.isJumped && 
+            if (slideComponent.isCeilOpen && wallRunComponent.wallRunProcess == null && !wallRunComponent.isJumped && !IsParkour &&
                 wallEdgeClimbComponent.EdgeStuckProcess == null && fsmComponent.currentState != nameof(TakeHitState))
             {
                 _fsmSystem.SetState(jumpUpState);
@@ -509,6 +523,8 @@ namespace Controllers
             var fallUp = new FallUpState(this);
             var takeHit = new TakeHitState(this);
             var pogoState = new PogoState(this);
+            var surfaceRun = new SurfaceRunState(this);
+            var swingBar = new SwingBarState(this);
 
             jumpState = new JumpState(this);
             jumpUpState = new JumpUpState(this);
@@ -529,27 +545,35 @@ namespace Controllers
             _fsmSystem.AddAnyTransition(takeHit, () => _tookHit);
             
             _fsmSystem.AddAnyTransition(pogoState,() => !groundingComponent.IsReallyGrounded && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
-                                                        && !hookComponent.isHooked && slideComponent.SlideProcess == null && attackComponent.IsPogo);
+                                                        && !hookComponent.isHooked && slideComponent.SlideProcess == null && !IsParkour && attackComponent.IsPogo);
             
-            _fsmSystem.AddAnyTransition(wallRun, () => _wallRunSystem.IsActive && _wallRunSystem.CanStartWallRun() && ((cachedVelocity.y >= 2 && Mathf.Abs(LateVelocity.x) >= 4.2f) || !dashComponent.allowDash)  && wallRunComponent.canWallRun && wallRunComponent.wallRunProcess == null 
+            _fsmSystem.AddAnyTransition(wallRun, () => _wallRunSystem.IsActive && _wallRunSystem.CanStartWallRun() && sprintComponent.HasMomentum && !IsParkour && wallRunComponent.canWallRun && wallRunComponent.wallRunProcess == null 
                                                                && Mathf.Approximately(moveComponent.direction.x, transform.FacingSign()) && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null  
                                                                && dashComponent.isDash == false && !hookComponent.isHooked&& attackComponent.isAttackAnim == false 
                                                                && wallEdgeClimbComponent.EdgeStuckProcess == null && !carryComponent.IsCarrying);
             
+            _fsmSystem.AddAnyTransition(swingBar, () => _swingBarSystem.CanGrab() && !attackComponent.isAttackAnim && slideComponent.SlideProcess == null
+                                                        && !dashComponent.isDash && hookComponent.HookGrabProcess == null && wallRunComponent.wallRunProcess == null
+                                                        && wallEdgeClimbComponent.EdgeStuckProcess == null && !carryComponent.IsCarrying);
+
+            _fsmSystem.AddAnyTransition(surfaceRun, () => _surfaceRunSystem.CanStart() && !IsParkour && !attackComponent.isAttackAnim && slideComponent.SlideProcess == null
+                                                          && !dashComponent.isDash && !hookComponent.isHooked && wallRunComponent.wallRunProcess == null
+                                                          && wallEdgeClimbComponent.EdgeStuckProcess == null && !carryComponent.IsCarrying);
+
             _fsmSystem.AddAnyTransition(fall, () => !groundingComponent.isGround && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
-                                                    && !hookComponent.isHooked && slideComponent.SlideProcess == null);
+                                                    && !hookComponent.isHooked && slideComponent.SlideProcess == null && !IsParkour);
             _fsmSystem.AddAnyTransition(fallUp, () => !groundingComponent.isGround && wallRunComponent.wallRunProcess == null && wallEdgeClimbComponent.EdgeStuckProcess == null 
-                                                      && !hookComponent.isHooked&& slideComponent.SlideProcess == null );
+                                                      && !hookComponent.isHooked&& slideComponent.SlideProcess == null && !IsParkour);
 
             _fsmSystem.AddAnyTransition(walk, () => Mathf.Abs(cachedVelocity.x) > 0.8f && groundingComponent.isGround
-                                                   && !dashComponent.isDash && slideComponent.SlideProcess == null && wallRunComponent.wallRunProcess == null && !hookComponent.isHooked );
-            _fsmSystem.AddTransition(fallUp,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
-            _fsmSystem.AddTransition(fall,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+                                                   && !dashComponent.isDash && slideComponent.SlideProcess == null && wallRunComponent.wallRunProcess == null && !hookComponent.isHooked && !IsParkour);
+            _fsmSystem.AddTransition(fallUp,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.WantsGrab() && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
+            _fsmSystem.AddTransition(fall,wallEdge, () => _ledgeClimbSystem.IsActive && !carryComponent.IsCarrying && _ledgeClimbSystem.WantsGrab() && _ledgeClimbSystem.CanGrabLedge() && attackComponent.isAttackAnim == false && slideComponent.SlideProcess == null && hookComponent.HookGrabProcess == null);
 
             _fsmSystem.AddAnyTransition(idle, () => Mathf.Abs(cachedVelocity.x) <= 1.5f  && Mathf.Abs(cachedVelocity.y) < 1.5f
                                                                                          && !dashComponent.isDash && wallEdgeClimbComponent.EdgeStuckProcess == null && groundingComponent.isGround 
                                                                                          && slideComponent.SlideProcess == null && wallRunComponent.wallRunProcess == null && dashComponent.DashProcess == null 
-                                                                                         && !hookComponent.isHooked);
+                                                                                         && !hookComponent.isHooked && !IsParkour);
             ElizaAnimationRules.Build(this);
             _fsmSystem.SetState(idle);
         }
@@ -577,7 +601,7 @@ namespace Controllers
             {
                 float fullSpeed = moveComponent.speed * moveComponent.speedMultiplierDynamic;
                 float ratio = fullSpeed > 0.01f ? Mathf.Abs(baseFields.rb.linearVelocity.x) / fullSpeed : 1f;
-                ratio = Mathf.Clamp(ratio, minWalkAnimSpeed, maxWalkAnimSpeed);
+                ratio = Mathf.Clamp(ratio, minWalkAnimSpeed, sprintComponent.isSprint ? sprintComponent.speedMultiplier : maxWalkAnimSpeed);
                 ratio = Mathf.Round(ratio * 20f) / 20f;
                 bool legsOnly = attackComponent.isAttackAnim;
                 if (!Mathf.Approximately(ratio, _walkAnimSpeed) || legsOnly != _walkLegsOnly)
@@ -597,7 +621,7 @@ namespace Controllers
         {
             base.FixedUpdate();
 
-            if (wallRunComponent.wallRunProcess == null && slideComponent.SlideProcess == null)
+            if (wallRunComponent.wallRunProcess == null && slideComponent.SlideProcess == null && !IsParkour)
                 _gravityScalerSystem.Update();
 
             LateVelocity = cachedVelocity;

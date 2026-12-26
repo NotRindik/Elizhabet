@@ -494,6 +494,9 @@ MonoBehaviour:
   - rid: 707817330867175521
   - rid: 707817330867175525
   - rid: 707817330867175526
+  - rid: 707817330867175527
+  - rid: 707817330867175528
+  - rid: 707817330867175529
   references:
     version: 2
     RefIds:
@@ -513,6 +516,27 @@ MonoBehaviour:
     - rid: 707817330867175526
       type: {class: BlockWhenNotFullyGrounded, ns: , asm: Assembly-CSharp}
       data: 
+    - rid: 707817330867175527
+      type: {class: BlockOnScenes, ns: , asm: Assembly-CSharp}
+      data:
+        sceneNames:
+        - SampleScene
+    - rid: 707817330867175528
+      type: {class: BlockInFight, ns: , asm: Assembly-CSharp}
+      data:
+        calmTime: 5
+        enemyRadius: 8
+        enemyLayer:
+          serializedVersion: 2
+          m_Bits: 512
+        wallLayer:
+          serializedVersion: 2
+          m_Bits: 64
+    - rid: 707817330867175529
+      type: {class: BlockOnSmallSurface, ns: , asm: Assembly-CSharp}
+      data:
+        sideLength: 3
+        maxHeightStep: 0.5
 --- !u!1 &5934872007961303696
 GameObject:
   m_ObjectHideFlags: 0
@@ -857,6 +881,7 @@ MonoBehaviour:
     - {fileID: 6420362631974271370}
     - {fileID: 7051636398306941660}
     - {fileID: 3710492853164720514}
+    - {fileID: 4843858320846744589}
     SerializedBytesString: 
     Prefab: {fileID: 0}
     PrefabModificationsReferencedUnityObjects: []
@@ -868,7 +893,7 @@ MonoBehaviour:
         mscorlib
     - Name: 
       Entry: 12
-      Data: 9
+      Data: 10
     - Name: 
       Entry: 10
       Data: 0
@@ -896,6 +921,9 @@ MonoBehaviour:
     - Name: 
       Entry: 10
       Data: 8
+    - Name: 
+      Entry: 10
+      Data: 9
     - Name: 
       Entry: 13
       Data: 

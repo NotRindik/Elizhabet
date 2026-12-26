@@ -16,8 +16,12 @@ public class MainMenuScreen : MonoBehaviour
     private VisualElement _main, _profiles, _settingsPage;
     private ProfilesView _profilesView;
     private SettingsView _settings;
+    private MenuPanorama _panorama;
     private VisualElement _current;
     private bool _starting;
+
+    private const int IntroMs = 200;
+    private const int FocusMs = 50;
 
     private void OnEnable()
     {
@@ -33,8 +37,8 @@ public class MainMenuScreen : MonoBehaviour
         var list = _root.Q("main-list");
         list.Clear();
         list.Add(MenuWidgets.MenuButton("Start Game", () => Push(_profiles)));
-        list.Add(MenuWidgets.MenuButton("Options", () => Push(_settingsPage)));
-        list.Add(MenuWidgets.MenuButton("Quit Game", Application.Quit));
+        list.Add(MenuWidgets.MenuButton("Options", () => Push(_settingsPage), 1));
+        list.Add(MenuWidgets.MenuButton("Quit Game", Application.Quit, 2));
 
         var profilesList = _root.Q("profiles-list");
         profilesList.Clear();
@@ -45,9 +49,11 @@ public class MainMenuScreen : MonoBehaviour
 
         _root.RegisterCallback<NavigationCancelEvent>(OnCancel, TrickleDown.TrickleDown);
 
+        _panorama = new MenuPanorama(_root.Q("panorama"));
+
         _history.Clear();
-        Show(_main);
-        _root.schedule.Execute(() => MenuWidgets.FocusFirst(_main)).ExecuteLater(50);
+        _root.schedule.Execute(() => Show(_main)).ExecuteLater(IntroMs);
+        FocusLater(() => MenuWidgets.FocusFirst(_main), IntroMs + FocusMs);
     }
 
     private void Start()
@@ -61,7 +67,10 @@ public class MainMenuScreen : MonoBehaviour
         _back.Release();
         _profilesView?.Dispose();
         _settings?.Dispose();
+        _panorama?.Dispose();
     }
+
+    private void FocusLater(System.Action focus, int delay = FocusMs) => _root.schedule.Execute(focus).ExecuteLater(delay);
 
     private void OnCancel(NavigationCancelEvent e)
     {
@@ -78,9 +87,9 @@ public class MainMenuScreen : MonoBehaviour
         _back.Hold(Back);
 
         if (page == _profiles)
-            _profilesView.Open();
+            FocusLater(_profilesView.Open);
         else if (page == _settingsPage)
-            _settings.Open();
+            FocusLater(_settings.Open);
     }
 
     private void Back()
@@ -99,9 +108,9 @@ public class MainMenuScreen : MonoBehaviour
 
         var focusTarget = _current == _main ? FindButton(_main, from) : null;
         if (focusTarget != null)
-            focusTarget.Focus();
+            FocusLater(focusTarget.Focus);
         else
-            MenuWidgets.FocusFirst(_current);
+            FocusLater(() => MenuWidgets.FocusFirst(_current));
     }
 
     private VisualElement FindButton(VisualElement page, VisualElement from)
@@ -115,7 +124,7 @@ public class MainMenuScreen : MonoBehaviour
     private void Show(VisualElement page)
     {
         foreach (var p in new[] { _main, _profiles, _settingsPage })
-            p?.EnableInClassList("page--active", p == page);
+            MenuWidgets.ShowPage(p, p == page);
         _current = page;
     }
 

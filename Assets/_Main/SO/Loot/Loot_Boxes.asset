@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a738113be41d261409ae0acf524f98e1, type: 3}
+  m_Name: Loot_Boxes
+  m_EditorClassIdentifier: Assembly-CSharp::LootTable
+  dropChance: 0.2
+  minRolls: 1
+  maxRolls: 1
+  entries:
+  - item: {fileID: -6822709263637822794, guid: 42cd3d9a9df6a3a459067ed5867a5d4f, type: 3}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 7623853388350118268, guid: 07471cddd4cadff4f8e72b11cbf8e580, type: 3}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 7728580083439880867, guid: 62db360c2a3f3614f98eea48041385c0, type: 3}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 5332793039551596167, guid: 3931228d4a353e84691bbeb1f75ed88a, type: 3}
+    weight: 3
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 1693206664232004466, guid: daf7027c3cd02a749911e9345148fdc9, type: 3}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 5949939579250001331, guid: 4f2368c06ce929044b40cbaaee6483cd, type: 3}
+    weight: 2
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 5790261988015853917, guid: edfba797e7ec6e946860b3b7cf11afa3, type: 3}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  - item: {fileID: 1437789407820222175, guid: 3b201e0f0d0b8264b8a1e9376f8b923b, type: 3}
+    weight: 1
+    minCount: 1
+    maxCount: 1
+  guaranteed: []

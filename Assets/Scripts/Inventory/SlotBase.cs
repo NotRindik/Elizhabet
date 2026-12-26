@@ -143,7 +143,7 @@ public abstract class SlotBase : MonoBehaviour,IInitializable<(int,AbstractEntit
             DropToWorld(ItemVisual);
     }
 
-    public void DropToWorld(DragableItem item)
+    public virtual void DropToWorld(DragableItem item)
     {
         if (item == null || InventorySystem == null)
             return;

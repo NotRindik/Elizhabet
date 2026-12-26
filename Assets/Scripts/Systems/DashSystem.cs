@@ -16,6 +16,7 @@ namespace Systems
         private WallEdgeClimbComponent wallEdgeClimbComponent;
         private EntityController entity;
         private RendererCollection _playerCustomize;
+        private SprintSystem _sprintSystem;
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -25,6 +26,7 @@ namespace Systems
             _playerCustomize = owner.GetControllerComponent<RendererCollection>();
             _slideComponent = owner.GetControllerComponent<SlideComponent>();
             wallEdgeClimbComponent = owner.GetControllerComponent<WallEdgeClimbComponent>();
+            _sprintSystem = owner.GetControllerSystem<SprintSystem>();
             owner.OnUpdate += Timers;
             entity = (EntityController)owner;
         }
@@ -93,8 +95,11 @@ namespace Systems
             }
             rb.gravityScale = _dashComponent.defaultGravityScale;
             _dashComponent.ghostTrail.StopTrail();
-            _playerCustomize.renderers["Hair"].color = new Color32(255,255,255,255);
             _dashComponent.isDash = false;
+            if (elapsed >= dashDuration && Mathf.Approximately(_moveComponent.direction.x, dashDirection))
+                _sprintSystem.StartSprint(dashDirection);
+            else
+                _playerCustomize.renderers["Hair"].color = new Color32(255,255,255,255);
             yield return new WaitForSeconds(0.2f);
             _dashComponent.DashProcess = null;
         }

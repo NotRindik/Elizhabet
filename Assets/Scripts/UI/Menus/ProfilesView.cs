@@ -98,7 +98,7 @@ public class ProfilesView
                 if (_armedDelete != index)
                 {
                     _armedDelete = index;
-                    delete.text = "Confirm delete";
+                    delete.text = "Sure?";
                     return;
                 }
                 SaveManager.Instance.Reset(index);
@@ -124,7 +124,7 @@ public class ProfilesView
         string path = $"{SaveManager.Instance.GetSlotRoot(index)}{data.screenshotName}";
         if (!File.Exists(path))
             return null;
-        var tex = new Texture2D(2, 2);
+        var tex = new Texture2D(2, 2) { filterMode = FilterMode.Point };
         if (!tex.LoadImage(File.ReadAllBytes(path)))
         {
             UnityEngine.Object.Destroy(tex);

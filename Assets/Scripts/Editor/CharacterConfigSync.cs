@@ -42,7 +42,7 @@ public class CharacterConfigSync : AssetPostprocessor
             .OrderBy(c => c.CharacterName)
             .ToArray();
 
-        foreach (var dup in found.GroupBy(c => c.CharacterName.ToLower()).Where(g => g.Count() > 1))
+        foreach (var dup in found.GroupBy(c => (string.IsNullOrEmpty(c.alias) ? c.CharacterName : c.alias).ToLower()).Where(g => g.Count() > 1))
             Debug.LogWarning($"[CharacterConfig] Несколько персонажей с именем '{dup.Key}'", config);
 
         if (config.characters != null && config.characters.SequenceEqual(found))

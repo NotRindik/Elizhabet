@@ -271,7 +271,7 @@ public class SettingsView
         if (_waiting)
             return;
         _waiting = true;
-        button.text = gamepad ? "Press... (Start cancels)" : "Press... (Esc cancels)";
+        button.text = gamepad ? "Start - cancel" : "Esc - cancel";
         button.AddToClassList("bind-button--waiting");
         button.schedule.Execute(() =>
             InputManager.Rebind(action, index, gamepad, _ =>

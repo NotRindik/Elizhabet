@@ -15,6 +15,13 @@ namespace Controllers
         protected AttackAnimationComponent attackAnimationComponent => GetControllerComponent<AttackAnimationComponent>();
         protected VelocityImpactComponent velocityImpactComponent => GetControllerComponent<VelocityImpactComponent>();
 
+        protected override ItemPositioningSystem CreatePositioning() => meleeComponent.holdStyle switch
+        {
+            HoldStyle.Shoulder => new ShoulderHoldPositioning(),
+            HoldStyle.Reverse => new ReverseHoldPositioning(),
+            _ => base.CreatePositioning()
+        };
+
         protected override IComponent[] DefaultComponents =>
             base.DefaultComponents
                 .Concat(new IComponent[]
@@ -42,6 +49,8 @@ namespace Controllers
 public class MeleeComponent : IComponent
 {
     public float attackSpeed;
+    [Tooltip("Как оружие лежит в руке, пока им не бьют")]
+    public HoldStyle holdStyle;
     public float pushbackForce => 4f;
     public float liftForce = 3f;
     public float finisherDamageMultiplier = 1.5f;

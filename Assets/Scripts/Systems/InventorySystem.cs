@@ -70,6 +70,9 @@ namespace Systems
             if (!_inventoryComponent.IsStorageUnlocked && (ReferenceEquals(from.List, _inventoryComponent.storage.observableList) || ReferenceEquals(to.List,   _inventoryComponent.storage.observableList)))
                 return;
             
+            if (from.Value == null)
+                return;
+
             int activeIndexBefore = _inventoryComponent.CurrentActiveIndex;
 
             bool fromIsStorage = ReferenceEquals(from.List, _inventoryComponent.storage.observableList);
@@ -545,8 +548,8 @@ namespace Systems
             new CategoryRule<ItemStack>(nameof(ItemCategory.Weapons), s => s?.GetItemComponentFromConfig<WeaponComponent>() != null, 10),
             new CategoryRule<ItemStack>(nameof(ItemCategory.Armours), s => s?.GetItemComponentFromConfig<ArmourItemComponent>() != null, 10),
             new CategoryRule<ItemStack>(nameof(ItemCategory.Foods), s => false, 10),
-            new CategoryRule<ItemStack>(nameof(ItemCategory.Modificators), s => false, 10),
-            new CategoryRule<ItemStack>(nameof(ItemCategory.Resources), s => false, 10),
+            new CategoryRule<ItemStack>(nameof(ItemCategory.Modificators), s => s?.GetItemComponentFromConfig<ModificatorItemComponent>() != null, 10),
+            new CategoryRule<ItemStack>(nameof(ItemCategory.Resources), s => s != null && s.IsResource, int.MaxValue),
         });
         [NonSerialized] public ObservableList<ItemStack> armor = new ObservableList<ItemStack>(6, null);
         [NonSerialized] public ObservableList<ItemStack> accessories = new ObservableList<ItemStack>(9, null);
@@ -712,6 +715,10 @@ namespace Systems
         public int maxStackSize = 1;
 
         public bool IsFull => Count >= maxStackSize;
+
+        public bool IsResource => GetItemComponentFromConfig<WeaponComponent>() == null
+                                  && GetItemComponentFromConfig<ArmourItemComponent>() == null
+                                  && GetItemComponentFromConfig<ModificatorItemComponent>() == null;
 
         public ItemStack(string name, InventoryComponent inventoryComponent,int maxStackSize = 1)
         {

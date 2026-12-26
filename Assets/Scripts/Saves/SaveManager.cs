@@ -190,8 +190,14 @@ public class PlayerSaveData
 {
     public InventorySave inventory = new();
     public HashSet<AbilityType> openedAbility = new();
+    public bool hasAbilities;
+    public bool hasMana;
+    public float mana;
     public string lastSaveCapsuleId;
     public string lastSaveScene;
+    public bool hasPosition;
+    public float positionX;
+    public float positionY;
     public Dictionary<string, string> pickedUpItems = new();
     public bool inventoryOpenedOnce;
 }
@@ -310,6 +316,7 @@ public class WorldStateData
     public Dictionary<string, int> counters = new();
     public Dictionary<string, bool> states = new();
     public Dictionary<string, string> stringState = new();
+    public Dictionary<string, float> timers = new();
 }
 
 public class WorldScope : JsonSaveModule, KVPSaves
@@ -351,6 +358,21 @@ public class WorldScope : JsonSaveModule, KVPSaves
     public string GetStringState(string key, string fallback = "") => Data.stringState.TryGetValue(key, out var v) ? v : fallback;
     public void SetStringState(string key, string value) => Data.stringState[key] = value;
 
+    public void SetTimer(Component owner, string localKey, float endTime) => Data.timers[WorldKeyBuilder.Build(owner, localKey)] = endTime;
+
+    public bool IsTimerRunning(Component owner, string localKey, float now)
+    {
+        var key = WorldKeyBuilder.Build(owner, localKey);
+        if (!Data.timers.ContainsKey(key))
+            key = WorldKeyBuilder.BuildLegacy(owner, localKey);
+        if (!Data.timers.TryGetValue(key, out var endTime))
+            return false;
+        if (now < endTime)
+            return true;
+        Data.timers.Remove(key);
+        return false;
+    }
+
     public override SaveFile Capture() => ToFile(Data);
 
     public override void Load(string path)
@@ -362,7 +384,7 @@ public class WorldScope : JsonSaveModule, KVPSaves
 
     public bool Exist(string key)
     {
-        return Data.flags.Contains(key) || Data.states.ContainsKey(key) || Data.counters.ContainsKey(key) || Data.stringState.ContainsKey(key);
+        return Data.flags.Contains(key) || Data.states.ContainsKey(key) || Data.counters.ContainsKey(key) || Data.stringState.ContainsKey(key) || Data.timers.ContainsKey(key);
     }
 }
 

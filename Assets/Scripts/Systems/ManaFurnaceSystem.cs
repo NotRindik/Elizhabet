@@ -166,9 +166,11 @@ namespace Systems
 
         private void BurnOut(int slot, ItemStack stack)
         {
-            _furnace.burning.Set(slot, null);
+            if (stack.Count == 1)
+                _furnace.burning.Set(slot, null);
             owner.PlaySound(EntitySoundKeys.ManaBurnOut);
             _furnace.RaiseBurnedOut(stack);
+            stack.items.Reverse();
             stack.RemoveLast();
         }
 

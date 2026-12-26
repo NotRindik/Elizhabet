@@ -3,18 +3,18 @@ using UnityEngine.UIElements;
 
 public static class MenuWidgets
 {
-    public const string Ornament = "•";
+    private const int ButtonShapes = 3;
+    private const int SlideMs = 450;
 
-    public static Button MenuButton(string text, Action onClick)
+    public static Button MenuButton(string text, Action onClick, int shape = 0)
     {
         var button = new Button(Clicked(onClick)) { text = string.Empty };
         button.AddToClassList("menu-button");
+        button.AddToClassList($"menu-button--{shape % ButtonShapes}");
         HoverSound(button);
-        button.Add(OrnamentLabel());
         var label = new Label(text) { pickingMode = PickingMode.Ignore };
         label.AddToClassList("menu-button__label");
         button.Add(label);
-        button.Add(OrnamentLabel());
         return button;
     }
 
@@ -69,10 +69,20 @@ public static class MenuWidgets
         element.RegisterCallback<FocusInEvent>(_ => UISound.Play(UISound.Hover));
     }
 
-    private static Label OrnamentLabel()
+    public static void ShowPage(VisualElement page, bool show)
     {
-        var label = new Label(Ornament) { pickingMode = PickingMode.Ignore };
-        label.AddToClassList("menu-button__ornament");
-        return label;
+        if (page == null)
+            return;
+        page.EnableInClassList("page--active", show);
+        if (show)
+        {
+            page.style.visibility = Visibility.Visible;
+            return;
+        }
+        page.schedule.Execute(() =>
+        {
+            if (!page.ClassListContains("page--active"))
+                page.style.visibility = Visibility.Hidden;
+        }).ExecuteLater(SlideMs);
     }
 }

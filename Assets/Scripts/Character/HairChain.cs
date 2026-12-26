@@ -30,6 +30,7 @@ public class HairChain : MonoBehaviour
     
     private Transform[] t;
     private SpriteRenderer[] sr;
+    private SpriteRenderer headHair, backHair;
 
     public void OnEnable()
     {
@@ -45,6 +46,10 @@ public class HairChain : MonoBehaviour
 
     void Start()
     {
+        headHair = GetComponent<SpriteRenderer>();
+        if (transform.childCount > 0)
+            backHair = transform.GetChild(0).GetComponent<SpriteRenderer>();
+
         if (Chain != null)
         {
             segments = Chain.segments;
@@ -135,6 +140,20 @@ public class HairChain : MonoBehaviour
         ApplyLengthConstraint();
         ApplyAngleConstraint();
         ForceZ();
+        ApplyColor();
+    }
+
+    void ApplyColor()
+    {
+        if (!headHair)
+            return;
+
+        if (backHair)
+            backHair.color = headHair.color;
+
+        int len = sr.Length;
+        for (int i = 0; i < len; i++)
+            sr[i].color = headHair.color;
     }
 
     void ForceZ()

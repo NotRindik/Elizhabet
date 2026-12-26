@@ -10,8 +10,6 @@ namespace Systems
     public class WallRunSystem : BaseSystem, IDisposable, IStopCoroutineSafely
     {
         private WallRunComponent _wallRunComponent;
-        private ColorPositioningComponent _colorPositioningComponent;
-        private MoveComponent _moveComponent;
         private GroundingComponent _groundingComponent;
         private LedgeClimbSystem _wallEdge;
         private WallEdgeClimbComponent _wallEdgeClimbComponent;
@@ -22,15 +20,20 @@ namespace Systems
         private FSMSystem _fsmSystem;
 
         private SpriteFlipSystem _spriteFlipSystem;
+        private SprintSystem _sprintSystem;
         private Coroutine _defaultColorProcess;
         private Coroutine _coyotoTimeProcess;
         
         private float direction;
 
         private float elapsed;
+
+        private const float HandHeight = 0.3f;
+        private const float LegHeight = -0.35f;
+        private float BodyHalfWidth => Mathf.Max(_baseFields.collider[0].bounds.extents.x, _baseFields.collider[1].bounds.extents.x);
         
         private float WallRunDistance => Mathf.Max(0f, _wallRunComponent.wallRunDistance - (_wallRunComponent.punishCoeff+0.2f) * _wallRunComponent.sameWallRunCount);
-        private float WallRunDuration => Mathf.Max(0, _wallRunComponent.wallRunDuration - _wallRunComponent.punishCoeff * _wallRunComponent.sameWallRunCount);
+        private float WallRunDuration => Mathf.Max(0.01f, _wallRunComponent.wallRunDuration - _wallRunComponent.punishCoeff * _wallRunComponent.sameWallRunCount);
 
 
 
@@ -42,8 +45,6 @@ namespace Systems
             base.Initialize(owner);
 
             _wallRunComponent = owner.GetControllerComponent<WallRunComponent>();
-            _colorPositioningComponent = owner.GetControllerComponent<ColorPositioningComponent>();
-            _moveComponent = owner.GetControllerComponent<MoveComponent>();
             _groundingComponent = owner.GetControllerComponent<GroundingComponent>();
             _wallEdgeClimbComponent = owner.GetControllerComponent<WallEdgeClimbComponent>();
             _baseFields = owner.GetControllerComponent<ControllersBaseFields>();
@@ -53,6 +54,7 @@ namespace Systems
             _spriteSynchronizer = owner.GetControllerComponent<RendererCollection>();
             _inputProvider = owner.GetControllerSystem<IInputProvider>();
             _spriteFlipSystem = owner.GetControllerSystem<SpriteFlipSystem>();
+            _sprintSystem = owner.GetControllerSystem<SprintSystem>();
 
             owner.OnGizmosUpdate += OnGizmosDraw;
             jumpHandler =c =>
@@ -65,6 +67,7 @@ namespace Systems
                     _wallRunComponent.isJumped = true;
                     owner.PlaySound(EntitySoundKeys.WallJump);
                     _spriteFlipSystem.IsActive = true;
+                    _sprintSystem.Fly(-direction);
                     mono.StartCoroutine(FastStop());
                     mono.StartCoroutine(ApplyJumpForceDelayed());
 
@@ -113,19 +116,34 @@ namespace Systems
             }
 
 
-            if (_wallEdge.CanGrabLedge() && _wallRunComponent.wallRunProcess != null)
-            {
-                StopCoroutineSafely();
-                _fsmSystem.SetState(new WallLeangeClimb((EntityController)owner));
-            }
+            if (_wallRunComponent.wallRunProcess != null && CanGrabLedge())
+                GrabLedge();
+        }
+
+        private bool CanGrabLedge() => _wallEdge.IsActive && _wallEdge.WantsGrab() && _wallEdge.CanGrabLedge();
+
+        private void GrabLedge()
+        {
+            StopCoroutineSafely();
+            _fsmSystem.SetState(new WallLeangeClimb((EntityController)owner));
+        }
+
+        private RaycastHit2D WallHit(float side, float height, float extraDist)
+        {
+            var origin = _baseFields.rb.position + Vector2.up * height;
+            return Physics2D.Raycast(origin, Vector2.right * side, BodyHalfWidth + extraDist, _wallRunComponent.wallLayer);
+        }
+
+        private IEnumerator WaitFixed(float time)
+        {
+            for (float t = 0f; t < time; t += Time.fixedDeltaTime)
+                yield return new WaitForFixedUpdate();
         }
 
         public bool CanStartWallRun()
         {
-            Vector2 dir = Vector2.right * transform.FacingSign();
-            var handHit = Physics2D.Raycast(_colorPositioningComponent.pointsGroup[ColorPosNameConst.HEAD].FirstActivePoint(), dir, _wallRunComponent.wallRunCheckDist, _wallRunComponent.wallLayer);
-            var legHit = Physics2D.Raycast(_colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_LEG].FirstActivePoint() + Vector2.up/2.6f, dir, _wallRunComponent.wallRunCheckDist, _wallRunComponent.wallLayer);
-            return handHit.collider && legHit.collider && !_groundingComponent.isGround;
+            float side = transform.FacingSign();
+            return !_groundingComponent.isGround && WallHit(side, HandHeight, 0.12f) && WallHit(side, LegHeight, 0.12f);
         }
 
         private IEnumerator WallRunProcess()
@@ -148,44 +166,29 @@ namespace Systems
             rb.linearVelocityY += 4f;
             _wallRunComponent.isJumped = false;
             _spriteFlipSystem.IsActive = false;
-            yield return new WaitForSeconds(0.05f);
+            yield return WaitFixed(0.05f);
             _dashComponent.allowDash = false;
             _dashComponent.ghostTrail.StartTrail();
             _wallRunComponent.oldVelocity = Vector2.zero;
             Vector2 startPos = rb.position;
             Vector2 targetPos = startPos + Vector2.up * WallRunDistance;
             _wallRunComponent.currCoyotoTime = _wallRunComponent.coyotoTime;
-            float lostDirTime = 0f;
             while (elapsed < WallRunDuration && !Mathf.Approximately(rb.position.y, targetPos.y))
             {
+                if (CanGrabLedge())
+                {
+                    GrabLedge();
+                    yield break;
+                }
 
-                Vector2 handPos = _colorPositioningComponent.pointsGroup[ColorPosNameConst.LEFT_HAND].FirstActivePoint();
-                Vector2 handPosRight = _colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_HAND_POS].FirstActivePoint();
-                Vector2 legPos = _colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_LEG].FirstActivePoint() + Vector2.up / 2.6f;
+                _wallRunComponent.isWallValid = WallHit(direction, HandHeight, 0.2f) && WallHit(direction, LegHeight, 0.2f);
 
-
-                RaycastHit2D handHit = Physics2D.Raycast(handPos, Vector2.right * direction, _wallRunComponent.wallRunCheckDist / 2f, _wallRunComponent.wallLayer);
-                RaycastHit2D handHit2 = Physics2D.Raycast(handPosRight, Vector2.right * direction, _wallRunComponent.wallRunCheckDist / 2f, _wallRunComponent.wallLayer);
-                RaycastHit2D legHit = Physics2D.Raycast(legPos, Vector2.right * direction, _wallRunComponent.wallRunCheckDist, _wallRunComponent.wallLayer);
-
-                 _wallRunComponent.isWallValid = _wallRunComponent.isWallValid = (handHit || handHit2) && (legHit);
-
-
-                bool isCeiling = Physics2D.Raycast(_colorPositioningComponent.pointsGroup[ColorPosNameConst.HEAD].FirstActivePoint(), Vector2.up, 0.4f, _wallRunComponent.wallLayer);
+                bool isCeiling = Physics2D.Raycast(rb.position + Vector2.up * HandHeight, Vector2.up, 0.4f, _wallRunComponent.wallLayer);
                 if (isCeiling || !_wallRunComponent.isWallValid)
                 {
                     break;
                 }
 
-                if (_moveComponent.direction.x != direction)
-                {
-                    lostDirTime += Time.deltaTime;
-                }
-                else
-                {
-                    lostDirTime = 0f;
-                }
-                
                 float t = elapsed / WallRunDuration;
 
                 if (t >= 0f && t < 0.1f)
@@ -204,7 +207,7 @@ namespace Systems
                 float curveT = Mathf.Sin(t * Mathf.PI * 0.5f);
                 Vector2 newPos = new Vector2(rb.position.x, Mathf.Lerp(startPos.y, targetPos.y, curveT));
                 rb.MovePosition(newPos);
-                elapsed += Time.fixedUnscaledDeltaTime; // или Time.deltaTime
+                elapsed += Time.fixedDeltaTime;
                 yield return new WaitForFixedUpdate();
             }
             _spriteFlipSystem.IsActive = true;
@@ -226,7 +229,7 @@ namespace Systems
         {
             while (_spriteSynchronizer.renderers["Hair"].color != color)
             {
-                _spriteSynchronizer.renderers["Hair"].color = Vector4.MoveTowards(_spriteSynchronizer.renderers["Hair"].color,color,delta);
+                _spriteSynchronizer.renderers["Hair"].color = Vector4.MoveTowards(_spriteSynchronizer.renderers["Hair"].color,color,delta * Time.deltaTime * 60f);
                 yield return null;
             }
             _defaultColorProcess = null;
@@ -254,7 +257,7 @@ namespace Systems
                 mono.StopCoroutine(_defaultColorProcess);
                 _defaultColorProcess = mono.StartCoroutine(MoveTowardColorProccess(new Color(1, 1, 1, 1),0.1f));
             }
-            yield return new WaitForSeconds(0.04f);
+            yield return WaitFixed(0.04f);
             _wallRunComponent.wallRunProcess = null;
         }
 
@@ -262,23 +265,12 @@ namespace Systems
         public void OnGizmosDraw()
         {
             float direction = transform.FacingSign();
-            Vector2 dir = Vector2.right * transform.FacingSign() * _wallRunComponent.wallRunCheckDist;
-            bool wallValid =
-                Physics2D.Raycast(_colorPositioningComponent.pointsGroup[ColorPosNameConst.LEFT_HAND].FirstActivePoint(), Vector2.right * direction, _wallRunComponent.wallRunCheckDist*2, _wallRunComponent.wallLayer) &&
-                Physics2D.Raycast(_colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_LEG].FirstActivePoint() + Vector2.up/2.6f, Vector2.right * direction, _wallRunComponent.wallRunCheckDist*2, _wallRunComponent.wallLayer);
-            if (!wallValid)
-            {
-                Gizmos.DrawRay(_colorPositioningComponent.pointsGroup[ColorPosNameConst.HEAD].FirstActivePoint(), dir);
-                Gizmos.DrawRay(_colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_LEG].FirstActivePoint() + Vector2.up / 2.6f, dir);
-            }
-            else
-            {
-                Gizmos.color = Color.green;
-                dir = Vector2.right * transform.FacingSign() * _wallRunComponent.wallRunCheckDist;
-                Gizmos.DrawRay(_colorPositioningComponent.pointsGroup[ColorPosNameConst.HEAD].FirstActivePoint(), Vector2.up * 0.4f);
-                Gizmos.DrawRay(_colorPositioningComponent.pointsGroup[ColorPosNameConst.LEFT_HAND].FirstActivePoint(), dir/2);
-                Gizmos.DrawRay(_colorPositioningComponent.pointsGroup[ColorPosNameConst.RIGHT_LEG].FirstActivePoint() + Vector2.up / 2.6f, dir);
-            }
+            Vector2 dir = Vector2.right * direction * (BodyHalfWidth + 0.2f);
+            bool wallValid = WallHit(direction, HandHeight, 0.2f) && WallHit(direction, LegHeight, 0.2f);
+            Gizmos.color = wallValid ? Color.green : Color.white;
+            Gizmos.DrawRay(_baseFields.rb.position + Vector2.up * HandHeight, dir);
+            Gizmos.DrawRay(_baseFields.rb.position + Vector2.up * LegHeight, dir);
+            Gizmos.DrawRay(_baseFields.rb.position + Vector2.up * HandHeight, Vector2.up * 0.4f);
         }
         public void Dispose()
         {
@@ -313,7 +305,6 @@ namespace Systems
         public float wallRunDuration = 0.5f;
         public float jumpAwayForce = 5f;
         public float jumpUpForce = 5f;
-        public float wallRunCheckDist = 0.3f;
         public LayerMask wallLayer;
         public bool isWallValid;
         public bool isJumped = false;

@@ -25,7 +25,12 @@ public class WorldCommands : IDisposable
         var position = PlacesAttribute.Find(place);
         var prefab = Resources.LoadAll<GameObject>(EnemiesAttribute.Path).First(e => e.name == enemy && e.GetComponent<AbstractEntity>());
         for (int i = 0; i < count; i++)
-            SceneManager.MoveGameObjectToScene(Object.Instantiate(prefab, position, Quaternion.identity), SceneLoader.SceneFlow.CurrentScene);
+        {
+            var instance = Object.Instantiate(prefab, position, Quaternion.identity);
+            if (instance.TryGetComponent(out EnemyRespawn respawn))
+                respawn.SetNotSave(true);
+            SceneManager.MoveGameObjectToScene(instance, SceneLoader.SceneFlow.CurrentScene);
+        }
         return $"{enemy} x{count} at {position}";
     }
 

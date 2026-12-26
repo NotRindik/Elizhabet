@@ -18,6 +18,8 @@ namespace Systems
         private HookComponent _hookComponent;
         private FsmComponent _fsm;
         private CarryComponent _carry;
+        private SwingBarComponent _swingBar;
+        private SurfaceRunComponent _surfaceRun;
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);
@@ -30,6 +32,8 @@ namespace Systems
             _itemThrow = owner.GetControllerComponent<ItemThrowComponent>();
             _fsm = owner.GetControllerComponent<FsmComponent>();
             _carry = owner.GetControllerComponent<CarryComponent>();
+            _swingBar = owner.GetControllerComponent<SwingBarComponent>();
+            _surfaceRun = owner.GetControllerComponent<SurfaceRunComponent>();
 
             _attackComponent.AttackCondition = AllowAttack;
             
@@ -57,7 +61,9 @@ namespace Systems
                    && !_itemThrow.isThrowing 
                    && !_attackComponent.isAttackAnim 
                    && _fsm.currentState != nameof(TakeHitState)
-                   && (_carry == null || !_carry.IsCarrying);
+                   && (_carry == null || !_carry.IsCarrying)
+                   && (_swingBar == null || !_swingBar.isHanging)
+                   && (_surfaceRun == null || !_surfaceRun.isRunning);
         }
 
         public override void OnDisable()

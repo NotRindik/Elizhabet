@@ -122,6 +122,8 @@ public static class SceneLoader
     
     private static IEnumerator LoadProcess(string sceneName,SceneTransitionSettings settings = default)
     {
+        pendingEntry = "";
+
         if(settings.delay > 0)
             yield return new WaitForSeconds(settings.delay);
         

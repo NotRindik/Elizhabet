@@ -29,13 +29,14 @@ public class ImpactLinesManager : MonoBehaviour
         public Vector2 position;
         public float angle;
         public float seed;
+        public int pattern;
         public float born;
     }
 
     [SerializeField] private Flash enemyHit = new() { shape = Shape.Hit, color = new Color(1f, 0.78f, 0.45f), size = 0.85f, duration = 0.18f };
     [SerializeField] private Flash crit = new() { shape = Shape.Crit, color = new Color(1f, 0.72f, 0.18f), size = 1.25f, duration = 0.26f };
     [SerializeField] private Flash finisher = new() { shape = Shape.Crit, color = new Color(0.55f, 0.85f, 1f), size = 1.15f, duration = 0.24f };
-    [SerializeField] private Flash playerHit = new() { shape = Shape.Hurt, color = new Color(1f, 0.16f, 0.22f), size = 1.1f, duration = 0.28f };
+    [SerializeField] private Flash playerHit = new() { shape = Shape.Hurt, color = new Color(1f, 0.93f, 0.95f), size = 5f, duration = 0.34f };
     [SerializeField] private Flash obstacleHit = new() { shape = Shape.Chips, color = new Color(0.85f, 0.72f, 0.55f), size = 0.6f, duration = 0.16f };
     [Tooltip("Сколько раз в секунду меняется картинка вспышки")]
     [SerializeField, Range(8f, 60f)] private float frameRate = 30f;
@@ -47,6 +48,8 @@ public class ImpactLinesManager : MonoBehaviour
     private readonly List<Vector4> _spots = new();
     private readonly List<Vector4> _states = new();
     private readonly List<int> _triangles = new();
+    private const int Patterns = 4;
+    private int _pattern;
     private Mesh _mesh;
     private Material _material;
     private MeshRenderer _renderer;
@@ -98,9 +101,12 @@ public class ImpactLinesManager : MonoBehaviour
             position = position,
             angle = angle,
             seed = Random.Range(1f, 90f),
+            pattern = NextPattern(),
             born = Time.unscaledTime
         });
     }
+
+    private int NextPattern() => _pattern = (_pattern + Random.Range(1, Patterns)) % Patterns;
 
     private Flash Pick(HitTargetKind kind, in HitInfo who)
     {
@@ -157,7 +163,7 @@ public class ImpactLinesManager : MonoBehaviour
             var corner = new Vector2(i is 1 or 2 ? half : -half, i > 1 ? half : -half);
             _vertices.Add(_renderer.transform.InverseTransformPoint(spark.position + corner));
             _colors.Add(spark.flash.color);
-            _spots.Add(new Vector4(corner.x, corner.y, spark.angle, 0f));
+            _spots.Add(new Vector4(corner.x, corner.y, spark.angle, spark.pattern));
             _states.Add(state);
         }
         _triangles.AddRange(new[] { first, first + 1, first + 2, first, first + 2, first + 3 });

@@ -136,7 +136,7 @@ MonoBehaviour:
       - Key: ManaBurnOut
         Value: {fileID: 11400000, guid: 7a2b43659fccea6478f08cba19663d19, type: 2}
   abilitieContainer:
-    _list: 06000000
+    _list: 00000000010000000200000003000000040000000500000006000000070000000800000009000000
   moveComponent:
     direction: {x: 0, y: 0}
     speed: 5
@@ -465,7 +465,6 @@ MonoBehaviour:
     wallRunDuration: 0.52
     jumpAwayForce: 16
     jumpUpForce: 5
-    wallRunCheckDist: 0.3
     wallLayer:
       serializedVersion: 2
       m_Bits: 64
@@ -525,7 +524,7 @@ MonoBehaviour:
     timeToManaStartRecover: 2
     currTimeToManaStartRecover: 0
     manaRecoverySpeed: 10
-    passiveRegen: 1
+    passiveRegen: 0
   manaFurnaceComponent:
     burnSlots: 3
     reserveSlots: 6
@@ -553,6 +552,7 @@ MonoBehaviour:
   stepClimb:
     maxStepHeight: 0.3
     minStepHeight: 0.03
+    tinyStepHeight: 0.1
     stepCheckDistance: 0.09
     maxWalkableAngle: 50
     hightOffset: 0.73
@@ -665,6 +665,34 @@ MonoBehaviour:
     placeDistance: 0.25
     knockOut: 3
     sortingOffset: 1
+  sprintComponent:
+    speedMultiplier: 1.5
+    releaseTime: 0.12
+    blockedTime: 0.15
+    momentumTime: 0.3
+    flyMomentumTime: 1.2
+    hairColor: {r: 0.25, g: 0.8, b: 1, a: 1}
+    hairSpeed: 8
+  surfaceRunComponent:
+    speed: 8
+    duration: 0.9
+    startUp: 1.6
+    endDown: 2.4
+    jumpUp: 7.5
+    maxStartUp: 3
+    minHeight: 1.15
+    lean: 16
+  swingBarComponent:
+    armLength: 0.7
+    grabRadius: 0.3
+    gravity: 11
+    pump: 6
+    damping: 0.35
+    maxSpeed: 8
+    maxAngle: 100
+    launch: 1.7
+    jumpUp: 6.5
+    cooldown: 0.35
   minWalkAnimSpeed: 0.3
   maxWalkAnimSpeed: 1.2
 --- !u!50 &1132891079139705279
@@ -1108,6 +1136,28 @@ MonoBehaviour:
   anchorOffset: {x: 0, y: 1.45, z: 0}
   isPlayer: 1
   nameConcept: 
+--- !u!114 &5731964025118842113
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9006618339421295}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cea255932c2ad664b8c58f3925b0ee6d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  width: 0.3
+  stepDistance: 0.3
+  stepStrength: 0.35
+  landStrength: 0.7
+  minLandSpeed: 4
+  landWidthPerSpeed: 0.04
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 0
+  probe: 0.1
 --- !u!1 &90380478254564859
 GameObject:
   m_ObjectHideFlags: 0
@@ -2595,8 +2645,29 @@ MonoBehaviour:
   - {fileID: 4717432563459452089}
   - {fileID: 2684232498762823311}
   - {fileID: 6923508182640283848}
-  ghostLifetime: 0.06
-  spawnInterval: 0.02
+  - {fileID: 5886496992676465289}
+  - {fileID: 6608453481038906221}
+  - {fileID: 7166667071926003751}
+  - {fileID: 1312673038678547965}
+  - {fileID: 3753653894799805968}
+  - {fileID: 2948109074775771695}
+  - {fileID: 7264888838207215115}
+  - {fileID: 5639804895994234345}
+  - {fileID: 4514982896904437730}
+  - {fileID: 1881019904006062663}
+  - {fileID: 7794110269567641661}
+  - {fileID: 2465703637696634344}
+  - {fileID: 2760722187398532028}
+  - {fileID: 8300175695768345473}
+  - {fileID: 4451723904408989041}
+  - {fileID: 6621210878555975271}
+  - {fileID: 8773365926996040174}
+  - {fileID: 7698343361291451459}
+  - {fileID: 2098060439829869586}
+  - {fileID: 4953482052291617569}
+  - {fileID: 1515652177907386858}
+  ghostLifetime: 0.22
+  spawnInterval: 0.03
   useUnscaledTime: 0
 --- !u!1 &4850467790706205634
 GameObject:
@@ -5252,25 +5323,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3977794713260914533, guid: 8e055a3eff0a7a343abe2c7585f6bcbc, type: 3}
   m_PrefabInstance: {fileID: 8728228172834557695}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5731964025118842113
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9006618339421295}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cea255932c2ad664b8c58f3925b0ee6d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  width: 0.3
-  stepDistance: 0.3
-  stepStrength: 0.35
-  landStrength: 0.7
-  minLandSpeed: 4
-  landWidthPerSpeed: 0.04
-  groundMask:
-    serializedVersion: 2
-    m_Bits: 0
-  probe: 0.1

@@ -28,6 +28,8 @@ public class ContextManager : MonoBehaviour
 
     public Dictionary<string, SaveCapsule> SaveCapsulesInLevel { get; private set; } = new Dictionary<string, SaveCapsule>();
 
+    public string LevelName => gameObject.scene.name;
+
     public ExtraSpawnManager extraSpawnManager = new();
 
     public DialogueSpeakerRegistry dialogueSpeakers = new();

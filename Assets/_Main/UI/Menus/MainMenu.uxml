@@ -1,17 +1,40 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Menu.uss" />
     <ui:VisualElement name="root" class="menu-root menu-root--opaque">
-        <ui:VisualElement name="page-main" class="page">
-            <ui:Label text="ELIZA;BETH" class="title" />
-            <ui:VisualElement name="main-list" class="menu-list" />
+        <ui:VisualElement name="panorama" picking-mode="Ignore" class="panorama">
+            <ui:VisualElement name="cold-rooms" picking-mode="Ignore" class="location">
+                <ui:VisualElement picking-mode="Ignore" class="layer cold-0" />
+                <ui:VisualElement picking-mode="Ignore" class="layer cold-1" />
+                <ui:VisualElement picking-mode="Ignore" class="layer layer--flicker cold-2" />
+                <ui:VisualElement picking-mode="Ignore" class="layer cold-3" />
+                <ui:VisualElement picking-mode="Ignore" class="particles particles--fall" />
+                <ui:VisualElement picking-mode="Ignore" class="layer cold-4" />
+            </ui:VisualElement>
+            <ui:VisualElement name="rust-dump" picking-mode="Ignore" class="location">
+                <ui:VisualElement picking-mode="Ignore" class="layer rust-0" />
+                <ui:VisualElement picking-mode="Ignore" class="layer rust-1" />
+                <ui:VisualElement picking-mode="Ignore" class="layer rust-2" />
+                <ui:VisualElement picking-mode="Ignore" class="layer rust-3" />
+                <ui:VisualElement picking-mode="Ignore" class="particles particles--rise" />
+                <ui:VisualElement picking-mode="Ignore" class="layer rust-4" />
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="page-profiles" class="page">
-            <ui:Label text="Select Profile" class="page-title" />
-            <ui:VisualElement class="title-rule" />
-            <ui:VisualElement name="slots" class="slots" />
-            <ui:VisualElement name="profiles-list" class="menu-list" />
-        </ui:VisualElement>
-        <ui:VisualElement name="page-settings" class="page" />
+        <ui:VisualElement picking-mode="Ignore" class="deco deco--header" />
+        <ui:VisualElement picking-mode="Ignore" class="deco deco--footer" />
         <ui:Label name="version" class="footer" />
+        <ui:VisualElement name="page-main" picking-mode="Ignore" class="page page--left">
+            <ui:VisualElement class="panel-left">
+                <ui:VisualElement class="logo" />
+                <ui:VisualElement name="main-list" class="menu-list" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="page-profiles" picking-mode="Ignore" class="page page--center">
+            <ui:VisualElement class="panel-center">
+                <ui:Label text="Select Profile" class="page-title" />
+                <ui:VisualElement name="slots" class="slots" />
+                <ui:VisualElement name="profiles-list" class="panel-footer" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="page-settings" picking-mode="Ignore" class="page page--center" />
     </ui:VisualElement>
 </ui:UXML>

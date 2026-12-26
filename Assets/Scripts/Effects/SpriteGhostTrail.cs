@@ -12,23 +12,23 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
     public bool useUnscaledTime;
 
     private bool isActive = false;
-    private int capacity = 10;
+    private int capacity = 24;
     private Coroutine trailHandler;
 
-    private WaitForSeconds ghostLifeTimeTimer,spawnIntervalTimer;
+    private WaitForSeconds spawnIntervalTimer;
     private WaitForEndOfFrame _endOfFrame = new WaitForEndOfFrame();
 
     private FullObjectParts* pool;
+    private GameObject SpriteGhostRoot;
     private void Start()
     {
-        var SpriteGhostRoot = new GameObject("SpriteGhostRoot");
+        SpriteGhostRoot = new GameObject("SpriteGhostRoot");
         pool = (FullObjectParts*)UnsafeUtility.Malloc(
             sizeof(FullObjectParts) * capacity,
             8,
             Unity.Collections.Allocator.Persistent
         );
 
-        ghostLifeTimeTimer = new WaitForSeconds(ghostLifetime);
         spawnIntervalTimer = new WaitForSeconds(spawnInterval);
 
         for (int i = 0; i < capacity; i++)
@@ -39,9 +39,22 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
         DontDestroyOnLoad(SpriteGhostRoot);
     }
 
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        isActive = false;
+        trailHandler = null;
+
+        if (!SpriteGhostRoot)
+            return;
+
+        for (int i = 0; i < capacity; i++)
+            pool[i].SetActive(false);
+    }
+
     public void StartTrail()
     {
-        if (trailHandler == null)
+        if (trailHandler == null && SpriteGhostRoot && isActiveAndEnabled)
             trailHandler = StartCoroutine(SpawnTrail());
     }
 
@@ -101,6 +114,8 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (SpriteGhostRoot)
+            Destroy(SpriteGhostRoot);
 
         if (pool != null)
         {
@@ -115,7 +130,13 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
 
     public IEnumerator TimeToDeactive(FullObjectParts @object)
     {
-        yield return useUnscaledTime ? new WaitForSecondsRealtime(ghostLifetime) : (object)ghostLifeTimeTimer;
+        float elapsed = 0f;
+        while (elapsed < ghostLifetime)
+        {
+            @object.SetAlpha(spriteRenderers.Length, 0.5f * (1f - elapsed / ghostLifetime));
+            yield return null;
+            elapsed += useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
+        }
         @object.SetActive(false);
     }
 
@@ -148,6 +169,15 @@ public unsafe class SpriteGhostTrail : MonoBehaviour
         public void SetActive(bool isActive)
         {
             GetParentObj().SetActive(isActive);
+        }
+
+        public void SetAlpha(int length, float alpha)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                var sr = pool[i].GetSpriteRenderer();
+                sr.color = new Color(sr.color.r, sr.color.g, sr.color.b, alpha);
+            }
         }
 
         public GameObject GetParentObj()

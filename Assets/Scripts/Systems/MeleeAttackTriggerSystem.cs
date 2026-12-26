@@ -355,7 +355,9 @@ namespace Systems
                 _hands = playerOwner.GetControllerComponent<HandRotatorsComponent>();
                 _restRotation = _hands.RightRest;
 
-                _pointPos = _item.inputComponent.input.GetState().Point.ReadValue<Vector2>();
+                var point = _item.inputComponent.input.GetState().Point;
+                if (point.IsValid())
+                    _pointPos = point.ReadValue<Vector2>();
                 _pointHandler = c => _pointPos = c.ReadValue<Vector2>();
                 _item.inputComponent.input.GetState().Point.performed += _pointHandler;
             }

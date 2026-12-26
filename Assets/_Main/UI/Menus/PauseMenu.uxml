@@ -1,11 +1,14 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="Menu.uss" />
     <ui:VisualElement name="root" class="menu-root menu-root--dim">
-        <ui:VisualElement name="page-main" class="page">
-            <ui:Label text="Paused" class="page-title" />
-            <ui:VisualElement class="title-rule" />
-            <ui:VisualElement name="main-list" class="menu-list" />
+        <ui:VisualElement picking-mode="Ignore" class="deco deco--header" />
+        <ui:VisualElement picking-mode="Ignore" class="deco deco--footer" />
+        <ui:VisualElement name="page-main" picking-mode="Ignore" class="page page--left">
+            <ui:VisualElement class="panel-left">
+                <ui:Label text="Paused" class="page-title page-title--left" />
+                <ui:VisualElement name="main-list" class="menu-list" />
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="page-settings" class="page" />
+        <ui:VisualElement name="page-settings" picking-mode="Ignore" class="page page--center" />
     </ui:VisualElement>
 </ui:UXML>

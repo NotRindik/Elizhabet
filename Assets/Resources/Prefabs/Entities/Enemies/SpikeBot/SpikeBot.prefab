@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 8153575797627739845}
   - component: {fileID: 5210800220850755352}
   - component: {fileID: 6089363683743620405}
+  - component: {fileID: 1567291601564816941}
+  - component: {fileID: 3331008639077372733}
   m_Layer: 9
   m_Name: SpikeBot
   m_TagString: Untagged
@@ -23,6 +25,24 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &3331008639077372733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242922281902171731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75719f39d2ddae9439d95ed4454e16cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LootDropper
+  table: {fileID: 11400000, guid: d267a2c9e7055d0408f7c396080c1430, type: 2}
+  dropOnDeath: 1
+  spawnOffset: {x: 0, y: 0.3}
+  horizontalSpeed: {x: -2, y: 2}
+  verticalSpeed: {x: 3, y: 6}
+  torque: 6
 --- !u!4 &2367612324584282875
 Transform:
   m_ObjectHideFlags: 0
@@ -707,3 +727,16 @@ MonoBehaviour:
   material: {fileID: 2100000, guid: b9da6d73b3794bc3a766b4e017a66e14, type: 2}
   color: {r: 0.9, g: 0.12, b: 0.12, a: 1}
   thickness: 1
+--- !u!114 &1567291601564816941
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1242922281902171731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a5d47adab91c31428bc69277675fd17, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyRespawn
+  respawnMinutes: 10

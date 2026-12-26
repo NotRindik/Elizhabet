@@ -142,6 +142,24 @@ public class PixelPerfectRenderer : MonoBehaviour
         }
     }
 
+    public Texture2D CaptureWorld()
+    {
+        if(lowResTexture == null || _logicalW == 0 || _logicalH == 0) return null;
+
+        var target = RenderTexture.GetTemporary(lowResTexture.width, lowResTexture.height, 0, RenderTextureFormat.ARGB32);
+        var active = RenderTexture.active;
+        Graphics.Blit(lowResTexture, target);
+        RenderTexture.active = target;
+
+        var result = new Texture2D(_logicalW, _logicalH, TextureFormat.RGB24, false);
+        result.ReadPixels(new Rect(0f, 0f, _logicalW, _logicalH), 0, 0);
+        result.Apply();
+
+        RenderTexture.active = active;
+        RenderTexture.ReleaseTemporary(target);
+        return result;
+    }
+
     private Vector3 SnapToPixel(Vector3 pos)
     {
         var pixelSize = 1f / pixelsPerUnit;

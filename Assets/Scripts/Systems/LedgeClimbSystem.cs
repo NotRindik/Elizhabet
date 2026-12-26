@@ -74,6 +74,12 @@ namespace Systems
             owner.PlaySound(EntitySoundKeys.LedgeGrab);
             yield return WaitUntilClimbPossible();
 
+            if (!_surfaceHitCache.HasValue)
+            {
+                StopCoroutineSafely();
+                yield break;
+            }
+
             yield return ClimbProcess();
         }
 
@@ -232,8 +238,8 @@ namespace Systems
                 );
 
             Debug.DrawRay(pos, transform.up * -1 * _edgeClimbComponent.surfaceCheckDist, hit ? Color.green : Color.yellow);
-            _surfaceHitCache = hit;
-            return _surfaceHitCache.Value;
+            _surfaceHitCache = hit && hit.fraction > 0f ? hit : null;
+            return _surfaceHitCache.HasValue;
         }
 
         private void OffPhysics()
@@ -268,6 +274,8 @@ namespace Systems
             mono.transform.position =  new Vector2(nearestHit.point.x + -mono.transform.FacingSign() * 0.2f, transform.position.y);
         }
 
+
+        public bool WantsGrab() => Mathf.Approximately(_moveComponent.direction.x, transform.FacingSign());
 
         public bool CanGrabLedge()
         {
@@ -323,7 +331,7 @@ namespace Systems
             if (!(viewFree && downFree && ratio >= 0.1f))
                 return false;
 
-            return true;
+            return CheckEdgeSurface();
         }
 
 

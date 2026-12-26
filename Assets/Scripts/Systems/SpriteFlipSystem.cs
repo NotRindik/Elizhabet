@@ -48,6 +48,9 @@ namespace Systems {
 
         public void SetFacing(int dir)
         {
+            if (_wallEdgeClimbComponent != null && _wallEdgeClimbComponent.EdgeStuckProcess != null)
+                return;
+
             transform.SetFacing(dir);
         }
     }

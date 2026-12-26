@@ -352,7 +352,7 @@ public class RatInputLogic : IInputProvider, IDisposable
 
     private void SetMove(int dir)
     {
-        if (moveComponent.direction.x == dir && InputState.Move.ReadValue<Vector2>().x == dir)
+        if (moveComponent.direction.x == dir && InputState.Move.IsValid() && InputState.Move.ReadValue<Vector2>().x == dir)
             return;
         InputState.Move.Update(true, new Vector2(dir, 0f));
     }

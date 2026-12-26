@@ -179,6 +179,10 @@ public class StoryMode : IGameMode
             yield break;
         }
 
+        if (ManifestSaver.Instance)
+            ManifestSaver.Instance.RestorePlaytime();
+
+        SceneLoader.pendingEntry = "";
         var save = SaveManager.Instance;
         string sceneName = save.GetModule<SaveManifest>().Data.sceneName;
 
@@ -209,6 +213,8 @@ public class StoryMode : IGameMode
     {
 #if UNITY_EDITOR
         SaveManager.Instance.Load();
+        if (ManifestSaver.Instance)
+            ManifestSaver.Instance.RestorePlaytime();
         _state = GameModeState.Started;
         SceneFlow.SetCurrent(SceneManager.GetActiveScene());
         Resume();

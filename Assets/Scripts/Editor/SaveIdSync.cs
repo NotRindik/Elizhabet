@@ -19,6 +19,7 @@ public static class SaveIdSync
         typeof(SaveListener),
         typeof(SaveCapsule),
         typeof(Item),
+        typeof(EnemyRespawn),
     };
 
     static SaveIdSync()

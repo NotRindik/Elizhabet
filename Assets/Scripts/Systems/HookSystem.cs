@@ -5,7 +5,6 @@ using Controllers;
 using States;
 using Systems;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
 public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
@@ -21,6 +20,8 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
     private float _koyoteTime;
 
     private Action<InputContext> _jumpHandler;
+    private Vector2 PointPosition => ((PlayerController)owner).input.GetState().Point.ReadValue<Vector2>();
+
     public override void Initialize(AbstractEntity owner)
     {
         base.Initialize(owner);
@@ -131,7 +132,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
     {
         _hookComponent.isHookBacked = false;
         float elapsedTime = 0f;
-        Vector2 screenPos = Pointer.current.position.ReadValue();
+        Vector2 screenPos = PointPosition;
         Vector3 worldMousePos = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -Camera.main.transform.position.z));
         Vector2 mouseWorldPos2D = new Vector2(worldMousePos.x, worldMousePos.y);
         var audio = owner.PlaySound(EntitySoundKeys.HookOut);
@@ -143,7 +144,7 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
         {
             inst.transform.position = _colorPositioning.pointsGroup[ColorPosNameConst.TAZ].FirstActivePoint();
             
-            var hitPoint =  inst.transform.position + transform.InverseTransformDirection(dir * _hookComponent.range);
+            var hitPoint =  inst.transform.position + (Vector3)(dir * _hookComponent.range);
             elapsedTime += Time.deltaTime;
             lastPos = Vector2.Lerp(boobsStartPos, hitPoint, elapsedTime);
             hookedWall = Physics2D.OverlapCircle(lastPos,_hookComponent.hookedRadius,_hookComponent.hookLayer);
@@ -195,12 +196,12 @@ public class HookSystem : BaseSystem,IStopCoroutineSafely,IDisposable
 
 
     void OnDrawGizmos() {
-        if (owner == null || _hookComponent == null || Camera.main == null || Pointer.current == null)
+        if (owner == null || _hookComponent == null || Camera.main == null || !((PlayerController)owner).input.GetState().Point.IsValid())
             return;
 
         Vector2 startPos = transform.position;
         
-        Vector2 screenPos = Pointer.current.position.ReadValue();
+        Vector2 screenPos = PointPosition;
         Vector3 worldMousePos = Camera.main.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -Camera.main.transform.position.z));
         Vector2 mouseWorldPos2D = new Vector2(worldMousePos.x, worldMousePos.y);
 

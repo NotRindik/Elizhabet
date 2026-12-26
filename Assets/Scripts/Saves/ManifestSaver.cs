@@ -14,15 +14,19 @@ public class ManifestSaver : MonoBehaviour, IGameService
 
     public Coroutine saveProcess;
 
+    private Coroutine _screenshotProcess;
+
     public void Init()
     {
         if (Instance == null)
             Instance = this;
-        playtime = SaveManager.Instance.GetModule<SaveManifest>().Data.currPlaySec;
+        RestorePlaytime();
 
         GameModeManager.Instance.OnGameModeChange += OnGameModeChange;
         SaveService.Instance.BeforeSave += RefreshData;
     }
+
+    public void RestorePlaytime() => playtime = SaveManager.Instance.GetModule<SaveManifest>().Data.currPlaySec;
 
     public void OnGameModeChange(IGameMode mode)
     {
@@ -65,16 +69,34 @@ public class ManifestSaver : MonoBehaviour, IGameService
             playtime += Time.unscaledDeltaTime;
         }
     }
+    private void TakeScreenshot()
+    {
+        if (_screenshotProcess != null)
+            StopCoroutine(_screenshotProcess);
+        _screenshotProcess = StartCoroutine(CaptureScreenshot($"{SaveManager.Instance.SlotRoot}Screen.jpg"));
+    }
+
     IEnumerator CaptureScreenshot(string path)
     {
+        yield return new WaitWhile(() => Time.timeScale <= 0f || TransitionEffect.Instance.IsBlending || TransitionEffect.Instance.IsCovered);
         yield return new WaitForEndOfFrame();
+        _screenshotProcess = null;
 
-        Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
-        byte[] jpg = tex.EncodeToJPG();
+        if (gameModeManager.CurrMode is not StoryMode)
+            yield break;
 
-        File.WriteAllBytes(path, jpg);
+        if (!Camera.main || !Camera.main.TryGetComponent(out PixelPerfectRenderer pixelRenderer))
+            yield break;
 
+        Texture2D tex = pixelRenderer.CaptureWorld();
+        if (tex == null)
+            yield break;
+
+        byte[] jpg = tex.EncodeToJPG(95);
         Destroy(tex);
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllBytes(path, jpg);
     }
     private void OnDestroy()
     {
@@ -84,12 +106,12 @@ public class ManifestSaver : MonoBehaviour, IGameService
         Instance = null;
     }
 
-    public void PrepareData() => PrepareData(SceneLoader.SceneFlow.CurrentScene.name);
+    public void PrepareData() => PrepareData(ContextManager.Instance ? ContextManager.Instance.LevelName : SceneLoader.SceneFlow.CurrentScene.name);
 
     private void RefreshData()
     {
-        var sceneName = SaveManager.Instance.GetModule<SaveManifest>().Data.sceneName;
-        PrepareData(string.IsNullOrEmpty(sceneName) ? SceneLoader.SceneFlow.CurrentScene.name : sceneName);
+        PrepareData();
+        TakeScreenshot();
     }
 
     public void PrepareData(string sceneName)
@@ -109,8 +131,7 @@ public class ManifestSaver : MonoBehaviour, IGameService
     }
     public void Save()
     {
-        string screenPath = $"{SaveManager.Instance.SlotRoot}Screen.jpg";
-        StartCoroutine(CaptureScreenshot(screenPath));
+        TakeScreenshot();
         PrepareData();
         SaveManager.Instance.SaveModule<SaveManifest>();
     }

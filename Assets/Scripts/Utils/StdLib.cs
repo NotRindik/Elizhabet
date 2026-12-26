@@ -523,7 +523,7 @@ namespace std
 
         public int Count => observableList.Raw.Count(item => item != null);
         
-        public int MaxLimit => categoryRules.Sum(el => el.Limit);
+        public int MaxLimit => (int)Math.Min(int.MaxValue, categoryRules.Sum(el => (long)el.Limit));
         
         public IReadOnlyList<T> Raw => observableList.Raw;
 

@@ -204,15 +204,15 @@ public class SaveOnSceneChange : SaveWhen
     public override void Enable(AutoSaveManager manager)
     {
         changed = false;
-        SceneManager.activeSceneChanged += OnSceneChanged;
+        SceneLoader.SceneFlow.Changed += OnSceneChanged;
     }
 
     public override void Disable(AutoSaveManager manager)
     {
-        SceneManager.activeSceneChanged -= OnSceneChanged;
+        SceneLoader.SceneFlow.Changed -= OnSceneChanged;
     }
 
-    private void OnSceneChanged(Scene from, Scene to) => changed = true;
+    private void OnSceneChanged(Scene scene) => changed |= !string.IsNullOrEmpty(SceneLoader.pendingEntry);
 
     public override bool ShouldSave(AutoSaveManager manager) => changed;
 
@@ -234,7 +234,7 @@ public class BlockOnScenes : SaveBlocker
 {
     public List<string> sceneNames = new();
 
-    public override bool IsBlocking(AutoSaveManager manager) => sceneNames.Contains(SceneManager.GetActiveScene().name);
+    public override bool IsBlocking(AutoSaveManager manager) => sceneNames.Contains(ContextManager.Instance.LevelName);
 }
 
 [Serializable]
@@ -269,5 +269,94 @@ public class BlockWhenNotFullyGrounded : SaveBlocker
                 return true;
         }
         return false;
+    }
+}
+
+[Serializable]
+public class BlockInFight : SaveBlocker
+{
+    [Min(0f)] public float calmTime = 5f;
+    [Min(0f)] public float enemyRadius = 8f;
+    public LayerMask enemyLayer;
+    public LayerMask wallLayer;
+
+    [NonSerialized] private float lastHitTime = float.NegativeInfinity;
+    [NonSerialized] private Collider2D[] found;
+
+    public override void Enable(AutoSaveManager manager) => EventBus.OnDamageApplied += OnDamage;
+
+    public override void Disable(AutoSaveManager manager) => EventBus.OnDamageApplied -= OnDamage;
+
+    private void OnDamage(HitInfo hit)
+    {
+        var player = ContextManager.Instance.player;
+        if (player == null || hit.Target == null)
+            return;
+
+        if (hit.Target == player || hit.Attacker == player && hit.Target.TryGetComponent<EnemyRespawn>(out _))
+            lastHitTime = Time.time;
+    }
+
+    public override bool IsBlocking(AutoSaveManager manager)
+    {
+        var player = ContextManager.Instance.player;
+        if (player == null)
+            return true;
+
+        return Time.time - lastHitTime < calmTime || SeesEnemy(player.transform.position);
+    }
+
+    private bool SeesEnemy(Vector2 origin)
+    {
+        found ??= new Collider2D[32];
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = enemyLayer, useTriggers = true };
+        int count = Physics2D.OverlapCircle(origin, enemyRadius, filter, found);
+        for (int i = 0; i < count; i++)
+        {
+            var enemy = found[i].GetComponentInParent<EnemyRespawn>();
+            if (enemy != null && enemy.IsAlive && !Physics2D.Linecast(origin, found[i].bounds.center, wallLayer))
+                return true;
+        }
+        return false;
+    }
+}
+
+[Serializable]
+public class BlockOnSmallSurface : SaveBlocker
+{
+    private const float Step = 0.25f;
+
+    [Min(0f)] public float sideLength = 3f;
+    [Min(0f)] public float maxHeightStep = 0.5f;
+
+    [NonSerialized] private RaycastHit2D[] hits;
+
+    public override bool IsBlocking(AutoSaveManager manager)
+    {
+        var player = ContextManager.Instance.player;
+        if (player == null)
+            return true;
+
+        var grounding = player.GetControllerComponent<GroundingComponent>();
+        if (grounding == null)
+            return true;
+
+        return !HasSurface(grounding, 1f) || !HasSurface(grounding, -1f);
+    }
+
+    private bool HasSurface(GroundingComponent grounding, float side)
+    {
+        hits ??= new RaycastHit2D[1];
+        var filter = new ContactFilter2D { useLayerMask = true, layerMask = grounding.groundLayer, useTriggers = false };
+        var point = grounding.origin;
+        int steps = Mathf.CeilToInt(sideLength / Step);
+        for (int i = 0; i < steps; i++)
+        {
+            var start = point + new Vector2(side * Step, maxHeightStep);
+            if (Physics2D.Raycast(start, Vector2.down, filter, hits, maxHeightStep * 2f) == 0 || hits[0].fraction <= 0f)
+                return false;
+            point = hits[0].point;
+        }
+        return true;
     }
 }

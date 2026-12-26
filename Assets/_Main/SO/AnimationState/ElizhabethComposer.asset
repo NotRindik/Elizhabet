@@ -123,8 +123,8 @@ MonoBehaviour:
   - partName: Torso
     clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0.32, y: 0.74}
-  endTime: 0.533
+  damageWindow: {x: 0.46, y: 0.8}
+  endTime: 0.6
 --- !u!114 &-3884311140505764902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -345,6 +345,8 @@ MonoBehaviour:
   - {fileID: -8197995725925565642}
   - {fileID: 7470367576344005238}
   - {fileID: 2612807742338102115}
+  - {fileID: 5890986791462865536}
+  - {fileID: 122540841820620955}
   layers:
   - layerName: Locomotion
     maskParts:
@@ -362,6 +364,8 @@ MonoBehaviour:
     - {fileID: -2303048475219237002}
     - {fileID: 3490443367843277645}
     - {fileID: -1562867743877167797}
+    - {fileID: 5890986791462865536}
+    - {fileID: 122540841820620955}
   - layerName: Action
     maskParts:
     - '& Eizhabethth'
@@ -397,6 +401,37 @@ MonoBehaviour:
     - Legs
     states:
     - {fileID: 801504733193906709}
+--- !u!114 &122540841820620955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: BarHang
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: BarHang
+  parts:
+  - partName: '& Eizhabethth'
+    clip: {fileID: 7400000, guid: 812dcd65f4214664e89f082cd4600793, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 7cefeb90ea17ece428d96cdd3909bc00, type: 2}
+    _animatorStateAlias: 
+  - partName: Legs
+    clip: {fileID: 7400000, guid: 603727a706d5b0a4e970948e315dfd12, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: f38ac872d30d91a45bebbf9ec88ddee1, type: 2}
+    _animatorStateAlias: 
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: 24b1530e424b9f04a8190350c5d94ab0, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &286463349916848494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -721,6 +756,37 @@ MonoBehaviour:
     _animatorStateAlias: 
   damageWindow: {x: 0.3, y: 0.7}
   endTime: 0.467
+--- !u!114 &5890986791462865536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: Run
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: Run
+  parts:
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 1488c5b71d521db4fbeffbc3d60ffb67, type: 2}
+    _animatorStateAlias: 
+  - partName: '& Eizhabethth'
+    clip: {fileID: 7400000, guid: 9d7331ac7f4dbe64a96406969fa6e55f, type: 2}
+    _animatorStateAlias: 
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: 37e5d334c6bd13c4cab8ed16eda9d6f3, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 5cc143f3b4795a94bb437fea0af88227, type: 2}
+    _animatorStateAlias: 
+  - partName: Legs
+    clip: {fileID: 7400000, guid: 3426718b3d47b3a47ab91bcfea7fbb27, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &5898942351927252314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -788,8 +854,8 @@ MonoBehaviour:
   - partName: Torso
     clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0.27, y: 0.78}
-  endTime: 0.533
+  damageWindow: {x: 0.2, y: 0.8}
+  endTime: 0.6
 --- !u!114 &7653424368548508724
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -835,5 +901,5 @@ MonoBehaviour:
   - partName: RightPivot
     clip: {fileID: 7400000, guid: ede1d11a40ced6b479286995a1da5a3c, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0.2, y: 0.68}
+  damageWindow: {x: 0.36, y: 0.74}
   endTime: 0.533
