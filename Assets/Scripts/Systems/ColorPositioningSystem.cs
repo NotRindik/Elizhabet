@@ -85,6 +85,28 @@ namespace Systems
             }
         }
 
+        public bool TryGetLocal(ColorPosNameConst key, out Transform holder, out Vector3 point, out Vector3 direction)
+        {
+            holder = null;
+            point = direction = default;
+            if (colorComponent == null || !colorComponent.pointsGroup.TryGetValue(key, out var group) || !group.searchingRenderer || !group.searchingRenderer.sprite)
+                return false;
+
+            holder = group.searchingRenderer.transform;
+            int found = 0;
+            var last = Vector3.zero;
+            foreach (var anchor in group.points)
+            {
+                if (!cachedLocalPositions.TryGetValue(anchor.color, out var px) || px.x < 0)
+                    continue;
+                last = PixelToLocal(px.x, px.y, group.searchingRenderer);
+                if (found++ == 0)
+                    point = last;
+            }
+            direction = last - point;
+            return found > 1;
+        }
+
         private void ScheduleColorSearchJob()
         {
             if (colorComponent == null) return;
@@ -207,7 +229,9 @@ namespace Systems
             }
         }
 
-        private Vector3 PixelToWorldPosition(int x, int y, SpriteRenderer sr)
+        private Vector3 PixelToWorldPosition(int x, int y, SpriteRenderer sr) => sr.transform.TransformPoint(PixelToLocal(x, y, sr));
+
+        private Vector3 PixelToLocal(int x, int y, SpriteRenderer sr)
         {
             var sprite = sr.sprite;
             float ppu = sprite.pixelsPerUnit;
@@ -228,7 +252,7 @@ namespace Systems
                 if (spriteWorldSize.y != 0f) local.y *= targetSize.y / spriteWorldSize.y;
             }
 
-            return sr.transform.TransformPoint(local);
+            return local;
         }
 
         private void DisposeJobArrays()

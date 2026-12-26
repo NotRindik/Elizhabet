@@ -28,6 +28,7 @@ namespace Systems
 
         public Action OnAnimEnd;
         public Action OnDamageWindowStart;
+        public Action<SwingPath, float, float> OnSwing;
         public Action OnDamageWindowEnd;
 
         private Vector2 _damageWindow;
@@ -35,6 +36,14 @@ namespace Systems
         private bool _damageOpen;
         private bool _damageDone;
 
+        private const string HoldSource = "LungeHold";
+        private readonly System.Collections.Generic.Dictionary<AnimationStateConfig, SwingPath> _paths = new();
+        private AbstractEntity _holder;
+        private AnimationStateConfig _state;
+        private bool _held;
+
+        public SwingPath Path { get; private set; }
+        public Vector2 DamageWindow => _damageWindow;
         public bool HasDamageWindow => _hasDamageWindow;
 
         public bool IsAttacking => _attackAnim.isAttackAnim;
@@ -54,6 +63,8 @@ namespace Systems
 
         private void HandleEquip(AbstractEntity playerOwner)
         {
+            _holder = playerOwner;
+            _paths.Clear();
             _animation = playerOwner.GetControllerComponent<AnimationComponentsComposer>();
             _attackComponent = playerOwner.GetControllerComponent<AttackComponent>();
             _move = playerOwner.GetControllerComponent<MoveComponent>();
@@ -76,9 +87,12 @@ namespace Systems
             if (_isAttackAnim)
             {
                 var progress = _animation.GetLayerStateProgressRaw("Action", _playingState);
-                UpdateDamageWindow(progress);
+                UpdateDamageWindow(Path != null ? SwingPath.Progress(_animation, _state) : progress);
+                if (!_isAttackAnim)
+                    return;
                 if (progress >= AnimEnd)
                 {
+                    UpdateDamageWindow(1f);
                     CloseDamageWindow();
                     ReleaseMove();
                     OnAnimEnd?.Invoke();
@@ -117,16 +131,58 @@ namespace Systems
 
             if (!_damageOpen)
             {
-                if (progress >= _damageWindow.x && progress < _damageWindow.y && !_attackComponent.isLunging)
-                {
-                    _damageOpen = true;
-                    OnDamageWindowStart?.Invoke();
-                }
+                if (progress < _damageWindow.x)
+                    return;
+
+                HoldForLunge(_attackComponent.isLunging);
+                if (_held)
+                    return;
+
+                _damageOpen = true;
+                OnDamageWindowStart?.Invoke();
             }
-            else if (progress >= _damageWindow.y)
-            {
+
+            if (Path != null)
+                OnSwing?.Invoke(Path, Mathf.Min(progress, _damageWindow.y), Path.Duration / Mathf.Max(0.01f, _meleeComponent.attackSpeed));
+
+            if (progress >= _damageWindow.y)
                 CloseDamageWindow();
-            }
+        }
+
+        private void HoldForLunge(bool hold)
+        {
+            if (_held == hold)
+                return;
+            _held = hold;
+            if (hold)
+                _animation.SetSpeed(HoldSource, 0f, SwingParts());
+            else
+                _animation.ClearSpeed(HoldSource);
+        }
+
+        private string[] SwingParts()
+        {
+            var parts = new System.Collections.Generic.List<string>(_attackAnim.partsToLock);
+            var state = _animation.GetLayerStateConfig("Action");
+            if (state != null)
+                foreach (var part in state.parts)
+                    if (!parts.Contains(part.partName))
+                        parts.Add(part.partName);
+            return parts.ToArray();
+        }
+
+        private SwingPath FindPath(AnimationStateConfig state)
+        {
+            if (_paths.TryGetValue(state, out var path))
+                return path;
+            var hands = _holder.GetControllerSystem<ColorPositioningSystem>();
+            var root = _holder.GetControllerComponent<HandRotatorsComponent>()?.right;
+            if (hands == null || !root || !hands.TryGetLocal(ColorPosNameConst.RIGHT_HAND_POS, out var hand, out _, out _))
+                return null;
+            path = SwingPath.Record(_animation, state, root, hand);
+            if (path != null)
+                _paths[state] = path;
+            return path;
         }
 
         private void CloseDamageWindow()
@@ -146,6 +202,9 @@ namespace Systems
             _damageWindow = _hasDamageWindow ? cfg.damageWindow : default;
             _damageOpen = false;
             _damageDone = false;
+            _state = cfg;
+            Path = _hasDamageWindow ? FindPath(cfg) : null;
+            _animation.SetSpeed("Attack", _meleeComponent.attackSpeed, SwingParts());
             if (_meleeComponent != null)
                 _meleeComponent.isFinisherSwing = finisher;
         }
@@ -194,6 +253,8 @@ namespace Systems
             _isAttackAnim = false;
             if (_animation == null || _attackComponent == null)
                 return;
+            _held = false;
+            _animation.ClearSpeed(HoldSource);
             _animation.ClearSpeed("Attack");
             _attackComponent.actionAnimation = null;
             _animation.Tick();

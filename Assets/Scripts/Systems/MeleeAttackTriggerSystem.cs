@@ -38,6 +38,7 @@ namespace Systems
             animSystem.OnAnimEnd += HandleAttackEnd;
             animSystem.OnDamageWindowStart += WindowBegin;
             animSystem.OnDamageWindowEnd += WindowEnd;
+            animSystem.OnSwing += WeaponSystem.Sweep;
             
             item.itemComponent.DestroyCondition = () => MeleeComponent.IsDamageState == false;
             state = inputComponent.input.GetState();
@@ -59,7 +60,7 @@ namespace Systems
 
         private void WindowBegin()
         {
-            WeaponSystem.BeginDamage();
+            WeaponSystem.BeginSwing(animSystem.Path, animSystem.DamageWindow.x, animSystem.DamageWindow.y);
             PlaySwing();
             var fx = ContextManager.Instance ? ContextManager.Instance.FxForces : null;
             if (fx)
@@ -234,6 +235,7 @@ namespace Systems
             animSystem.OnAnimEnd -= HandleAttackEnd;
             animSystem.OnDamageWindowStart -= WindowBegin;
             animSystem.OnDamageWindowEnd -= WindowEnd;
+            animSystem.OnSwing -= WeaponSystem.Sweep;
             attackComponent.OnAttackEnd -= HandleAttackEnd;
             attackComponent.AttackForceStopped -= ForceStopped;;
         }

@@ -367,6 +367,18 @@ public abstract class ItemPositioningSystem : BaseSystem
     }
 
     public virtual void Apply(ColorPositioningComponent cp, Transform ownerT, Transform itemT) { }
+
+    public virtual bool TryPose(Vector2 hand, Vector2 direction, float facing, out Matrix4x4 pose)
+    {
+        pose = default;
+        return false;
+    }
+
+    protected static Matrix4x4 Pose(Vector2 hand, Vector2 direction, float turn, Vector3 scale)
+    {
+        float angle = Mathf.Atan2(-direction.y, -direction.x) * Mathf.Rad2Deg + turn;
+        return Matrix4x4.TRS(hand, Quaternion.Euler(0, 0, angle), scale);
+    }
 }
 
 public class OneHandPositioning : ItemPositioningSystem
@@ -380,6 +392,12 @@ public class OneHandPositioning : ItemPositioningSystem
         itemT.rotation = Quaternion.Euler(0, 0, angle);
         itemT.localScale = HeldScale(ownerT.FacingSign());
     }
+
+    public override bool TryPose(Vector2 hand, Vector2 direction, float facing, out Matrix4x4 pose)
+    {
+        pose = Pose(hand, direction, 0f, HeldScale(facing));
+        return true;
+    }
 }
 
 public class OneHandAlongArmPositioning : ItemPositioningSystem
@@ -391,6 +409,12 @@ public class OneHandAlongArmPositioning : ItemPositioningSystem
         var dir = -hand.direction.normalized;
         var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90;
         itemT.rotation = Quaternion.Euler(0, 0, angle);
+    }
+
+    public override bool TryPose(Vector2 hand, Vector2 direction, float facing, out Matrix4x4 pose)
+    {
+        pose = Pose(hand, direction, -90f, _itemOwner.transform.localScale);
+        return true;
     }
 }
 
