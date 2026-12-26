@@ -96,9 +96,9 @@ MonoBehaviour:
     bounds:
       serializedVersion: 2
       x: -12.887934
-      y: -5
+      y: -5.25
       width: 63.61
-      height: 22
+      height: 22.25
     preview: {fileID: 2800000, guid: bda87692bcd0182429a34c54ab6c5552, type: 3}
     status: 0
     note: 

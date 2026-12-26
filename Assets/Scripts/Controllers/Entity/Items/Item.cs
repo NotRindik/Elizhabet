@@ -180,6 +180,12 @@ public class Item : OptimizedController, IInteractable
         OnTake?.Invoke(owner);
     }
 
+    public void SetVisible(bool visible)
+    {
+        foreach (var part in GetComponentsInChildren<Renderer>(true))
+            part.forceRenderingOff = !visible;
+    }
+
     public virtual void DestroyItem()
     {
         DestroyProcess ??= StartCoroutine(DestroyRoutine());

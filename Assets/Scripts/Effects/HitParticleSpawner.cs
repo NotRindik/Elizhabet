@@ -65,9 +65,13 @@ public class HitParticleSpawner : MonoBehaviour
         var rotation = Quaternion.Euler(0f, 0f, Angle(hit, pos));
 
         var rule = Find(hit.TargetMaterial, hit.AttackerMaterial);
-        var prefab = rule != null ? rule.prefab : fallback;
+        bool prop = HitTarget.IsProp(hit);
+        var prefab = rule != null ? rule.prefab : prop ? null : fallback;
         float scale = rule != null ? rule.scale : 1f;
         _pool.Spawn(prefab, pos, rotation, scale);
+
+        if (prop)
+            return;
 
         var health = hit.Target.GetControllerComponent<HealthComponent>();
         if (health != null && health.currHealth <= 0f)

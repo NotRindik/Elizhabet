@@ -46,6 +46,9 @@ namespace Systems
             if (Rb.linearVelocity.y > 0.1f)
                 return;
 
+            if (TryClimbContact(facing))
+                return;
+
             Vector2 normal = _groundC.groundNormal;
             if (normal.y <= 0.01f)
                 return;
@@ -92,6 +95,39 @@ namespace Systems
             Rb.position = targetPosition;
         }
 
+        private bool TryClimbContact(float facing)
+        {
+            var body = _baseFields.collider[0];
+            var filter = BodySweep.Solid(_groundC.groundLayer | _stepClimbComponent.groundLayer);
+            Vector2 position = Rb.position;
+            Vector2 ahead = Vector2.right * facing;
+            float probe = Mathf.Abs(Rb.linearVelocity.x) * Time.fixedDeltaTime + 0.03f;
+
+            if (!BodySweep.Cast(body, position, ahead, probe, filter, out var wall) || Mathf.Abs(wall.normal.x) < 0.7f)
+                return false;
+
+            bool ground = (_stepClimbComponent.groundLayer.value & (1 << wall.collider.gameObject.layer)) != 0;
+            float limit = ground ? _stepClimbComponent.maxStepHeight : _stepClimbComponent.tinyStepHeight;
+            float lift = limit + 0.02f;
+
+            if (BodySweep.Cast(body, position, Vector2.up, lift, filter, out _))
+                return false;
+
+            Vector2 raised = position + Vector2.up * lift;
+            if (BodySweep.Cast(body, raised, ahead, probe, filter, out _))
+                return false;
+
+            if (!BodySweep.Cast(body, raised + ahead * probe, Vector2.down, lift + 0.02f, filter, out var top))
+                return false;
+
+            if (Vector2.Angle(top.normal, Vector2.up) > _stepClimbComponent.maxWalkableAngle)
+                return false;
+
+            float height = Mathf.Max(0f, lift - top.distance);
+            Rb.position = position + Vector2.up * (height + 0.012f);
+            return true;
+        }
+
         public void Dispose()
         {
             owner.OnFixedUpdate -= Update;
@@ -103,6 +139,8 @@ namespace Systems
     {
         public float maxStepHeight = 0.3f;
         public float minStepHeight = 0.03f;
+        [Tooltip("Высота стыка между предметами, через который Элиза просто перешагивает")]
+        public float tinyStepHeight = 0.1f;
         public float stepCheckDistance = 0.4f;
         public float maxWalkableAngle = 50f;
         public float hightOffset;

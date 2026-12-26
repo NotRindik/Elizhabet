@@ -17,7 +17,7 @@ public class DamageNumberManager : MonoBehaviour
 
     private static void DamageNumberUI(HitInfo who)
     {
-        if(who.Target.gameObject.layer == LayerMask.NameToLayer("Player"))
+        if (HitTarget.Kind(who.Target) is HitTargetKind.Player or HitTargetKind.Prop)
             return;
 
         if (!who.IsCrit)

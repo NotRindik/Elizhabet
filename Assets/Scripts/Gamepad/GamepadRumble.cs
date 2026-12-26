@@ -73,7 +73,7 @@ public static class GamepadRumble
             Pulse(0.6f, 0.9f, 0.25f);
             return;
         }
-        if (info.Attacker is PlayerController)
+        if (info.Attacker is PlayerController && !HitTarget.IsProp(info))
         {
             if (info.IsCrit)
                 Pulse(0.35f, 0.6f, 0.14f);

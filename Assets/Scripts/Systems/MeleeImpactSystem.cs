@@ -119,6 +119,9 @@ namespace Systems
                 inst.Start();
             }
             
+            if (HitTarget.IsProp(hit))
+                return;
+
             TimeManager.StartHitStop(_meleeEffectComponent.duration, _meleeEffectComponent.slowdownFactor);
             
             PlayerCamShake.Instance.Shake(_meleeEffectComponent.shake, _meleeEffectComponent.shakeDuration, 0);

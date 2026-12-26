@@ -70,6 +70,9 @@ public class HitStopManager : MonoBehaviour
         if (!IsFromPlayer(hitInfo))
             return;
 
+        if (HitTarget.IsProp(hitInfo))
+            return;
+
         var health = hitInfo.Target != null ? hitInfo.Target.GetControllerComponent<HealthComponent>() : null;
         if (health != null && health.currHealth <= 0f)
             Play(kill);

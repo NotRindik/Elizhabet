@@ -15,6 +15,8 @@ public class SaveCapsule : OptimizedController, IInteractable
     public Transform setPos;
 
     private AbstractEntity lastEntity;
+    private AbstractEntity guest;
+    private Item hiddenItem;
 
     protected override void Awake()
     {
@@ -29,6 +31,7 @@ public class SaveCapsule : OptimizedController, IInteractable
     protected override void OnDestroy()
     {
         base.OnDestroy();
+        HideItem(null);
         InputManager.inputActions.Player.Any.performed -= TriggerExitAnim;
     }
 
@@ -44,6 +47,8 @@ public class SaveCapsule : OptimizedController, IInteractable
 
     public void ReturControllToPlayer()
     {
+        guest = null;
+        HideItem(null);
         lastEntity.GetComponent<SortingGroup>().sortingOrder = 15;
 
         var playerMove = InputManager.inputActions.Player.Move.ReadValue<Vector2>();
@@ -113,7 +118,26 @@ public class SaveCapsule : OptimizedController, IInteractable
         proxyInput.SetProvider(moveAI);
         
         lastEntity = interactor;
+        guest = interactor;
         isOpen = false;
+    }
+
+    protected override void LateUpdate()
+    {
+        base.LateUpdate();
+        if (guest)
+            HideItem(guest.GetControllerComponent<InventoryComponent>()?.ActiveItem);
+    }
+
+    private void HideItem(Item item)
+    {
+        if (hiddenItem == item)
+            return;
+        if (hiddenItem)
+            hiddenItem.SetVisible(true);
+        hiddenItem = item;
+        if (hiddenItem)
+            hiddenItem.SetVisible(false);
     }
 
     private void EnterCapsule(AbstractEntity interactor, AnimationComponent animC, bool playAnimation, bool save)
@@ -130,6 +154,7 @@ public class SaveCapsule : OptimizedController, IInteractable
         if (save)
         {
             lastEntity = interactor;
+            guest = interactor;
             isOpen = false;
         }
     }

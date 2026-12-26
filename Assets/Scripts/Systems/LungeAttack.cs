@@ -14,7 +14,7 @@ namespace Systems
         private Tween _lungeTween;
         private bool _completedNaturally;
 
-        private Collider2D[] CollidersBuffer = new Collider2D[10];
+        private Collider2D[] CollidersBuffer = new Collider2D[32];
         private ContactFilter2D filter;
 
         public bool IsLunging => _lungeTween != null && _lungeTween.IsActive();
@@ -45,6 +45,7 @@ namespace Systems
         }
 
         private Rigidbody2D _playerRb;
+        private Collider2D _playerBody;
         private AttackComponent _ownerAttack;
         private RigidbodyType2D _rbTypeBeforeLunge;
 
@@ -56,8 +57,11 @@ namespace Systems
             _playerRb = player.GetControllerComponent<ControllersBaseFields>().rb;
             player.PlaySound(EntitySoundKeys.Lunge);
 
+            _playerBody = player.GetControllerComponent<ControllersBaseFields>().collider[0];
+
             Vector2 start = player.transform.position;
             Vector2 targetPosition = lungeTarget;
+            var walls = BodySweep.Solid(_lungeAttackComponent.wallLayer);
 
             Vector2 direction = (targetPosition - start).normalized;
             if (direction.sqrMagnitude < 0.0001f)
@@ -92,10 +96,12 @@ namespace Systems
                     _lungeAttackComponent.duration
                 )
                 .SetEase(ease)
+                .SetUpdate(UpdateType.Fixed)
                 .OnUpdate(() =>
                     {
                         Vector2 position = Vector2.Lerp(start, targetPosition, _virtualT);
-                        _playerRb.MovePosition(position);
+                        Vector2 current = _playerRb.position;
+                        _playerRb.MovePosition(BodySweep.Slide(_playerBody, current, position - current, walls));
                     }
                 )
                 .OnComplete(() =>
@@ -142,31 +148,54 @@ namespace Systems
             var hits = Physics2D.OverlapCircle(origin, _lungeAttackComponent.searchRadius, filter, CollidersBuffer);
             if (hits == 0) return false;
 
+            var walls = BodySweep.Solid(_lungeAttackComponent.wallLayer);
+
             var pointScreenPos = _inputProvider.GetState().Point.ReadValue<Vector2>();
             Vector2 pointPos = ContextManager.Instance.mainCamera.ScreenToWorldPoint(pointScreenPos);
             var aimDir = (pointPos - origin).normalized;
 
-            var nearestDist = float.MaxValue;
+            var bestKind = HitTargetKind.Prop;
+            var bestScore = float.MaxValue;
             var found = false;
 
             for (var i = 0; i < hits; i++)
             {
                 var hit = CollidersBuffer[i];
+                if (!hit.TryGetComponent(out AbstractEntity entity) || !HitTarget.IsAlive(entity)) continue;
+
+                var kind = HitTarget.Kind(entity);
+                if (!Allowed(kind) || (found && kind < bestKind)) continue;
+
                 var closest = hit.ClosestPoint(origin);
                 var toClosest = closest - origin;
                 var dist = toClosest.magnitude;
 
-                if (dist > 0.0001f && Vector2.Dot(aimDir, toClosest / dist) < 0.3f) continue;
-                if (dist >= nearestDist) continue;
+                var facing = dist > 0.0001f ? Vector2.Dot(aimDir, toClosest / dist) : 1f;
+                if (facing < 0.3f) continue;
+
+                var score = dist * Mathf.Lerp(1.6f, 1f, facing);
+                if (found && kind == bestKind && score >= bestScore) continue;
+                if (Physics2D.Linecast(origin, closest, walls, _sight) > 0) continue;
 
                 lungeTarget = closest;
                 aimTarget = hit.transform.position;
-                nearestDist = dist;
+                bestKind = kind;
+                bestScore = score;
                 found = true;
             }
 
             return found;
         }
+
+        private readonly RaycastHit2D[] _sight = new RaycastHit2D[1];
+
+        private bool Allowed(HitTargetKind kind) => kind switch
+        {
+            HitTargetKind.Enemy => true,
+            HitTargetKind.Obstacle => _lungeAttackComponent.aimAtObstacles,
+            HitTargetKind.Prop => _lungeAttackComponent.aimAtProps,
+            _ => false
+        };
     }
 
     [System.Serializable]
@@ -177,6 +206,10 @@ namespace Systems
         public float duration = 0.12f;
         public float wallBuffer = 0.15f; 
         public LayerMask enemyLayer,wallLayer;
+        [Tooltip("Если врага рядом нет — доводить удар до преграды, которая мешает пройти")]
+        public bool aimAtObstacles = true;
+        [Tooltip("Доводить удар до мелочи: грибы, бутылки, лампы")]
+        public bool aimAtProps;
         public float groundProbeHeight = 2f;
     }
 }
