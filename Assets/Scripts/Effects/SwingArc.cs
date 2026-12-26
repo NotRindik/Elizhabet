@@ -139,7 +139,7 @@ public class SwingArc : MonoBehaviour
         float length = Vector2.Distance(far.inner, far.outer);
         Vector2 end = far.outer + direction * 0.25f;
         Vector2 start = far.outer - direction * length * Mathf.Lerp(0.75f, 0.1f, age);
-        float size = Mathf.Clamp(length * 0.13f, 0.09f, 0.22f) * (1f - age * 0.7f);
+        float size = Mathf.Clamp(length * 0.2f, 0.16f, 0.32f) * (1f - age * 0.7f);
         for (int i = 0; i <= ThrustParts; i++)
         {
             float t = i / (float)ThrustParts;

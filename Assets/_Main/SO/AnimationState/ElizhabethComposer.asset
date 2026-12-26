@@ -21,6 +21,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 7d7f5d473310d1f40afa0be5663e3f1b, type: 2}
     _animatorStateAlias: OneRightHandAttack2
   damageWindow: {x: 0.11764706, y: 0.9411765}
+  endTime: 0
 --- !u!114 &-8285269814680341545
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -51,6 +52,79 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: d6278e88faa3f954cbea02983638e0da, type: 2}
     _animatorStateAlias: FallUpLeftHand
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &-8197995725925565642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackReap
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackReap
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 20ed6bd8e0afbed4c93d72740df13b93, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.3, y: 0.8}
+  endTime: 0.467
+--- !u!114 &-7036460402570588002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackFlick2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackFlick2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 1241af8b8799d324284bd6496a043bb7, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.18, y: 0.58}
+  endTime: 0.533
+--- !u!114 &-6703844760187630233
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackSlam2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackSlam2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 25438aaa8358f1d409d564197dfa4a26, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.32, y: 0.74}
+  endTime: 0.533
 --- !u!114 &-3884311140505764902
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74,7 +148,33 @@ MonoBehaviour:
   - partName: Torso
     clip: {fileID: 7400000, guid: 4c793c4cee7923d469a05ad22747e67e, type: 2}
     _animatorStateAlias: 
-  damageWindow: {x: 0, y: 0}
+  damageWindow: {x: 0.02, y: 0.95}
+  endTime: 0
+--- !u!114 &-3776827276547521871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackGreat
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackGreat
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 2b220d54a561e924faaff9121026c970, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.34, y: 0.82}
+  endTime: 0.467
 --- !u!114 &-2858970063850239138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -96,6 +196,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: be9fcf00affed304aa2a29896cb585c4, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &-2303048475219237002
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -126,6 +227,51 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 60f59b0a843720d488c55819a3e791aa, type: 2}
     _animatorStateAlias: WallRunLeftHand
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &-2042637700608706806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackFlick
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackFlick
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 02b8b69adc503544985dce0d4563885a, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.2, y: 0.62}
+  endTime: 0.467
+--- !u!114 &-2040245035141247403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackClub
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackClub
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 7f52c491bac23584e86dd159976cb666, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.3, y: 0.74}
+  endTime: 0.467
 --- !u!114 &-1562867743877167797
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -156,6 +302,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: cb3486c3cccf79745a063488b1b043f8, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,6 +330,21 @@ MonoBehaviour:
   - {fileID: -2858970063850239138}
   - {fileID: -1562867743877167797}
   - {fileID: 2966706836336483552}
+  - {fileID: 6533938783136180801}
+  - {fileID: 1895627182827093825}
+  - {fileID: 3935396513886544534}
+  - {fileID: 8573669030478400939}
+  - {fileID: -2040245035141247403}
+  - {fileID: 944535979040232280}
+  - {fileID: -2042637700608706806}
+  - {fileID: -7036460402570588002}
+  - {fileID: 2957742020342036621}
+  - {fileID: -6703844760187630233}
+  - {fileID: -3776827276547521871}
+  - {fileID: 7653424368548508724}
+  - {fileID: -8197995725925565642}
+  - {fileID: 7470367576344005238}
+  - {fileID: 2612807742338102115}
   layers:
   - layerName: Locomotion
     maskParts:
@@ -212,6 +374,21 @@ MonoBehaviour:
     - {fileID: -8780004533875614566}
     - {fileID: -3884311140505764902}
     - {fileID: 2966706836336483552}
+    - {fileID: 6533938783136180801}
+    - {fileID: 1895627182827093825}
+    - {fileID: 3935396513886544534}
+    - {fileID: 8573669030478400939}
+    - {fileID: -2040245035141247403}
+    - {fileID: 944535979040232280}
+    - {fileID: -2042637700608706806}
+    - {fileID: -7036460402570588002}
+    - {fileID: 2957742020342036621}
+    - {fileID: -6703844760187630233}
+    - {fileID: -3776827276547521871}
+    - {fileID: 7653424368548508724}
+    - {fileID: -8197995725925565642}
+    - {fileID: 7470367576344005238}
+    - {fileID: 2612807742338102115}
   - layerName: Reaction
     maskParts:
     - Torso
@@ -250,6 +427,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 93c93945042fe4c418ad9d004e5bd29f, type: 2}
     _animatorStateAlias: FallLeftHand
   damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &801504733193906709
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -277,6 +455,29 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 66c33087782b87c4592e7fd2c6086822, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &944535979040232280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackClub2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackClub2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: bcff4c51a2c1fac439ad2b2ce438494a, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.24, y: 0.72}
+  endTime: 0.533
 --- !u!114 &1147740219965610125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -307,6 +508,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 3426718b3d47b3a47ab91bcfea7fbb27, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
+  endTime: 0
 --- !u!114 &1754459471830772843
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -337,6 +539,54 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: a69471e920131ed4dac861db81364c3f, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &1895627182827093825
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackThrust2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackThrust2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: e1494cc4a14a609469017c4b458dd96b, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.22, y: 0.62}
+  endTime: 0.533
+--- !u!114 &2612807742338102115
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackPick
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackPick
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: d87ac717d8131f0409e82e7a215d41f3, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.42, y: 0.74}
+  endTime: 0.467
 --- !u!114 &2925193943682774513
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -367,6 +617,32 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 5d4824442273f194faa388613cac77ba, type: 2}
     _animatorStateAlias: SlideLeftHand
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &2957742020342036621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackSlam
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackSlam
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 38b17c1ecf5b073479c05ef647619757, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.44, y: 0.8}
+  endTime: 0.467
 --- !u!114 &2966706836336483552
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -391,6 +667,7 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0.1904762, y: 0.7}
+  endTime: 0
 --- !u!114 &3490443367843277645
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -421,6 +698,29 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: 0c722478707dba4498db5b4adab77887, type: 2}
     _animatorStateAlias: LengeClimbLeftHand
   damageWindow: {x: 0, y: 0}
+  endTime: 0
+--- !u!114 &3935396513886544534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackChop
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackChop
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: c2c52791d8d86f34ebffc9711a555be7, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.3, y: 0.7}
+  endTime: 0.467
 --- !u!114 &5898942351927252314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -442,3 +742,98 @@ MonoBehaviour:
     clip: {fileID: 7400000, guid: fa982e1b64185b849918acb2b5ed3178, type: 2}
     _animatorStateAlias: 
   damageWindow: {x: 0.25, y: 0.7}
+  endTime: 0
+--- !u!114 &6533938783136180801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackThrust
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackThrust
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: dbf539a616d015e4ca74ed3a007730a1, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.27, y: 0.66}
+  endTime: 0.467
+--- !u!114 &7470367576344005238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackReap2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackReap2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 14b04ed3ed9eb5b40981ba8480da0669, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.27, y: 0.78}
+  endTime: 0.533
+--- !u!114 &7653424368548508724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackGreat2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackGreat2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: 958ea50e7516b7742bbd5d628c3e8184, type: 2}
+    _animatorStateAlias: 
+  - partName: Torso
+    clip: {fileID: 7400000, guid: 182d9110b5a994d4da821486fbde4a1e, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.26, y: 0.82}
+  endTime: 0.533
+--- !u!114 &8573669030478400939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 982840905a39658418127744c36b211c, type: 3}
+  m_Name: AttackChop2
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationStateConfig
+  stateName: AttackChop2
+  parts:
+  - partName: LeftPivot
+    clip: {fileID: 7400000, guid: b896211c352a397459e0852009037927, type: 2}
+    _animatorStateAlias: 
+  - partName: RightPivot
+    clip: {fileID: 7400000, guid: ede1d11a40ced6b479286995a1da5a3c, type: 2}
+    _animatorStateAlias: 
+  damageWindow: {x: 0.2, y: 0.68}
+  endTime: 0.533

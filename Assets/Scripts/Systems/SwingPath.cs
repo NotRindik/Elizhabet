@@ -19,6 +19,7 @@ namespace Systems
 
             var path = new SwingPath { Root = root, Duration = Length(state) };
             var animator = animation.animator;
+            float current = animation.GetProgressRaw();
             for (int i = 0; i <= Steps; i++)
             {
                 float time = i / (float)Steps * path.Duration / part.clip.length;
@@ -26,7 +27,7 @@ namespace Systems
                 animator.Update(0f);
                 path._hand[i] = root.worldToLocalMatrix * hand.localToWorldMatrix;
             }
-            animator.Play(part.AnimatorStateAlias, 0, 0f);
+            animator.Play(part.AnimatorStateAlias, 0, current);
             animator.Update(0f);
             return path;
         }

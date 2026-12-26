@@ -594,8 +594,8 @@ MonoBehaviour:
       type: {class: AttackAnimationComponent, ns: Systems, asm: Assembly-CSharp}
       data:
         combo:
-        - AttackForward
-        - AttackForward2
+        - AttackClub
+        - AttackClub2
         - AttackForward3
         pogoAnim: AttackDown
         comboResetTime: 0.6

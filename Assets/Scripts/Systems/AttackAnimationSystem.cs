@@ -41,6 +41,7 @@ namespace Systems
         private AbstractEntity _holder;
         private AnimationStateConfig _state;
         private bool _held;
+        private bool _waitForLunge;
 
         public SwingPath Path { get; private set; }
         public Vector2 DamageWindow => _damageWindow;
@@ -86,6 +87,8 @@ namespace Systems
             
             if (_isAttackAnim)
             {
+                if (Path == null && _hasDamageWindow)
+                    Path = FindPath(_state);
                 var progress = _animation.GetLayerStateProgressRaw("Action", _playingState);
                 UpdateDamageWindow(Path != null ? SwingPath.Progress(_animation, _state) : progress);
                 if (!_isAttackAnim)
@@ -134,7 +137,7 @@ namespace Systems
                 if (progress < _damageWindow.x)
                     return;
 
-                HoldForLunge(_attackComponent.isLunging);
+                HoldForLunge(_waitForLunge && _attackComponent.isLunging);
                 if (_held)
                     return;
 
@@ -195,8 +198,9 @@ namespace Systems
             _damageDone = true;
         }
 
-        private void SetupSwing(bool finisher)
+        private void SetupSwing(bool finisher, bool waitForLunge)
         {
+            _waitForLunge = waitForLunge;
             var cfg = _animation.GetLayerStateConfig("Action");
             _hasDamageWindow = cfg != null && cfg.stateName == _playingState && cfg.HasDamageWindow;
             _damageWindow = _hasDamageWindow ? cfg.damageWindow : default;
@@ -221,7 +225,7 @@ namespace Systems
             _animation.Tick();
             _isAttackAnim = true;
             _attackComponent.isAttackAnim = true;
-            SetupSwing(_attackAnim.IsFinisherStep);
+            SetupSwing(_attackAnim.IsFinisherStep, true);
 
             _attackAnim.Advance();
             return true;
@@ -239,7 +243,7 @@ namespace Systems
             _animation.Tick();
             _isAttackAnim = true;
             _attackComponent.isAttackAnim = true;
-            SetupSwing(false);
+            SetupSwing(false, false);
             return true;
         }
 

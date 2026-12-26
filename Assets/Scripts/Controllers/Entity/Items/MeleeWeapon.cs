@@ -123,7 +123,7 @@ public class MeleeComponent : IComponent
             _meleeComponent.IsDamageState = true;
             _free = true;
             _hasLast = false;
-            StartArc(false);
+            StartArc(false, 0f);
         }
 
         public void BeginSwing(SwingPath path, float from, float to)
@@ -134,7 +134,7 @@ public class MeleeComponent : IComponent
             _free = false;
             _step = Mathf.CeilToInt(from * SwingPath.Steps);
             _lastOwner = _itemComponent.currentOwner.transform.position;
-            StartArc(IsThrust(path, from, to));
+            StartArc(IsThrust(path, from, to), (to - from) * path.Duration / Mathf.Max(0.01f, _meleeComponent.attackSpeed) * 0.7f);
         }
 
         public void Sweep(SwingPath path, float to, float duration)
@@ -201,13 +201,14 @@ public class MeleeComponent : IComponent
             _lastAngle = angle;
         }
 
-        private void StartArc(bool thrust)
+        private void StartArc(bool thrust, float swingLife)
         {
             if (!_arc)
                 _arc = SwingArc.Create(19);
             var trail = _meleeComponent.trail;
             var holder = _itemComponent.currentOwner;
             float life = trail ? Mathf.Clamp(trail.time, 0.14f, 0.3f) : 0.16f;
+            life = Mathf.Max(life, Mathf.Min(swingLife, 0.6f));
             _arc.Begin(holder ? holder.transform : null, trail ? trail.startColor : Color.white, life, thrust);
         }
 
