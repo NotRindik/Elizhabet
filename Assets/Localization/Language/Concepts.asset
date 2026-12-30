@@ -584,6 +584,14 @@ MonoBehaviour:
     description: 
     related: []
     suggested: 0
+  - id: GROAN
+    runes: khh
+    category: 3
+    importance: 0.2
+    skillThreshold: 10
+    description: groan of pain, any spelling (word form patterns)
+    related: []
+    suggested: 0
   formTables:
   - {fileID: 11400000, guid: a4b98fcb54fac0a4e945038a7fd9e65c, type: 2}
   - {fileID: 11400000, guid: 85861c2900cead34bb4acdfb37b98ead, type: 2}

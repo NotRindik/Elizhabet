@@ -8,7 +8,7 @@ using UnityEditor;
 
 public static class LanguageSuggestions
 {
-    public const string Header = "# form\tword (base form, blank = the form itself)\tconcept\trunes\tcategory (Regular/Name/BySkill)\timportance\tskill threshold\tdescription\trelated (concept ids, space separated)";
+    public const string Header = "# form\tword (base form, blank = the form itself)\tconcept\trunes\tcategory (Regular/Name/BySkill/Sound)\timportance\tskill threshold\tdescription\trelated (concept ids, space separated)";
 
     public static void Export(string path, IEnumerable<(string form, int count, string example)> words)
     {

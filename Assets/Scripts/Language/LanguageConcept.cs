@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
@@ -7,7 +8,8 @@ public enum ConceptCategory
 {
     Regular,
     Name,
-    BySkill
+    BySkill,
+    Sound
 }
 
 [Serializable]
@@ -39,6 +41,7 @@ public class LanguageConcept
     [ToggleLeft]
     public bool suggested;
 
+    public bool IsSound => category == ConceptCategory.Sound;
     public bool IsBySkill => category == ConceptCategory.BySkill;
 }
 
@@ -63,4 +66,35 @@ public class WordEntry
         foreach (string form in forms)
             yield return form;
     }
+}
+
+[Serializable]
+public class WordPattern
+{
+    [HorizontalGroup, HideLabel]
+    public string word;
+
+    [HorizontalGroup, HideLabel]
+    public string concept;
+
+    [ValidateInput(nameof(IsValid), "Invalid regular expression")]
+    public string pattern;
+
+    public bool TryCompile(out Regex regex)
+    {
+        regex = null;
+        if (string.IsNullOrWhiteSpace(pattern)) return false;
+
+        try
+        {
+            regex = new Regex(pattern, RegexOptions.CultureInvariant);
+            return true;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
+    private bool IsValid(string value) => TryCompile(out _);
 }

@@ -38,10 +38,11 @@ public class AmbientDialogue : MonoBehaviour
         }
 
         var dialogue = dialogues[Random.Range(0, dialogues.Length)];
-        if (_service.PlayAmbient(dialogue, source, OnEnd))
-            _playing = true;
-        else
-            _nextTime = Time.time + 1f;
+        _playing = true;
+        if (_service.PlayAmbient(dialogue, source, OnEnd)) return;
+
+        _playing = false;
+        _nextTime = Time.time + 1f;
     }
 
     private void OnEnd()

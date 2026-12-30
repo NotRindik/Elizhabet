@@ -327,3 +327,10 @@ MonoBehaviour:
     suggested: 1
     forms: []
   ignored: []
+  patterns:
+  - word: "\u043A\u0445\u0445"
+    concept: GROAN
+    pattern: "^[\u0430\u043E\u0443\u044D\u044B]*[\u043A\u0433]+\u0445+(-[\u0430\u043E\u0443\u044D\u044B]*[\u043A\u0433]+\u0445+)*$"
+  - word: "\u043A\u0445\u0445"
+    concept: GROAN
+    pattern: "^(\u0430{3,}|\u044B{3,}|\u043C{3,})\u0445*$"

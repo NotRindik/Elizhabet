@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using DIALOGUE.Lang;
 
 public struct ConceptToken
@@ -28,6 +29,7 @@ public class ConceptMatcher
 
     private readonly Dictionary<string, List<WordEntry>> _forms = new();
     private readonly HashSet<string> _ignored = new();
+    private readonly List<(Regex regex, WordPattern pattern)> _patterns = new();
     private int _longest = 1;
 
     private struct Word
@@ -68,6 +70,10 @@ public class ConceptMatcher
             string key = NormalizePhrase(word);
             if (key.Length > 0) _ignored.Add(key);
         }
+
+        foreach (var pattern in table.patterns)
+            if (pattern != null && !string.IsNullOrEmpty(pattern.concept) && pattern.TryCompile(out var regex))
+                _patterns.Add((regex, pattern));
     }
 
     public static string Normalize(string word) =>
@@ -131,11 +137,23 @@ public class ConceptMatcher
             string[] candidates = concepts is { Length: > 1 } ? concepts : null;
             var token = Make(text, words, i, i + span - 1, concept, candidates, false, ignored);
             if (concept != null) token.Word = found[0].word;
+            else if (found == null && !ignored && FindPattern(word.Key) is { } pattern)
+            {
+                token.Concept = pattern.concept;
+                token.Word = pattern.word;
+            }
             tokens.Add(token);
             i += span;
         }
 
         return tokens;
+    }
+
+    private WordPattern FindPattern(string key)
+    {
+        foreach (var (regex, pattern) in _patterns)
+            if (regex.IsMatch(key)) return pattern;
+        return null;
     }
 
     private static ConceptToken Make(string text, List<Word> words, int first, int last, string concept, string[] candidates, bool forced, bool ignored)

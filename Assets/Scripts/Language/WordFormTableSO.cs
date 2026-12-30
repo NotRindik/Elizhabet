@@ -14,6 +14,9 @@ public class WordFormTableSO : ScriptableObject
     [ListDrawerSettings(ShowFoldout = true, NumberOfItemsPerPage = 50)]
     public List<string> ignored = new();
 
+    [ListDrawerSettings(ShowFoldout = true, ListElementLabelName = "word")]
+    public List<WordPattern> patterns = new();
+
     public WordEntry Find(string word, string concept)
     {
         string key = ConceptMatcher.NormalizePhrase(word);

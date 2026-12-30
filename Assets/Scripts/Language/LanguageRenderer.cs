@@ -74,7 +74,7 @@ public static class LanguageRenderer
                 Text = token.Text,
                 Concept = token.Concept,
                 Word = token.Word,
-                Runes = concept != null && !string.IsNullOrEmpty(concept.runes) ? concept.runes.ToUpperInvariant() : Transliterate(token.Text),
+                Runes = RunesFor(concept, token.Text),
                 Plain = token.Plain,
                 Ignored = token.Ignored
             });
@@ -118,12 +118,19 @@ public static class LanguageRenderer
         return sb.ToString();
     }
 
-    public static string Transliterate(string word)
+    private static string RunesFor(LanguageConcept concept, string text)
+    {
+        if (concept is { IsSound: true }) return Transliterate(text, true);
+        return concept != null && !string.IsNullOrEmpty(concept.runes) ? concept.runes.ToUpperInvariant() : Transliterate(text);
+    }
+
+    public static string Transliterate(string word, bool sound = false)
     {
         var sb = new StringBuilder();
         foreach (char raw in word.ToLowerInvariant())
         {
-            if (Latin.TryGetValue(raw, out string latin)) sb.Append(latin);
+            if (sound && raw == 'х') sb.Append('h');
+            else if (Latin.TryGetValue(raw, out string latin)) sb.Append(latin);
             else if (raw >= 'a' && raw <= 'z') sb.Append(raw);
         }
         return sb.ToString().ToUpperInvariant();

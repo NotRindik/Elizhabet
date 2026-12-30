@@ -263,6 +263,14 @@ public class DialogueService : MonoBehaviour, IGameService
 
         _ambient.Add(entry);
         entry.Conversation.Say(dialogue);
+
+        if (_ambient.Contains(entry) && !entry.Conversation.isConversationActive)
+        {
+            _ambient.Remove(entry);
+            dialogueSystem.ReleaseConversation(entry.Conversation);
+            return false;
+        }
+
         return true;
     }
 

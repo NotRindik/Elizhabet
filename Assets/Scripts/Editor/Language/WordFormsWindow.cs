@@ -421,6 +421,15 @@ public class WordFormsWindow : EditorWindow
         foreach (var entry in forms.words.Where(w => concepts.Find(w.concept) == null))
             problems.Add($"Word '{entry.word}' points to a missing concept '{entry.concept}'.");
 
+        foreach (var pattern in forms.patterns.Where(p => concepts.Find(p.concept) == null))
+            problems.Add($"Pattern '{pattern.pattern}' points to a missing concept '{pattern.concept}'.");
+
+        foreach (var pattern in forms.patterns.Where(p => string.IsNullOrWhiteSpace(p.word)))
+            problems.Add($"Pattern '{pattern.pattern}' has no word, its spellings won't share progress.");
+
+        foreach (var pattern in forms.patterns.Where(p => !p.TryCompile(out _)))
+            problems.Add($"Pattern '{pattern.pattern}' of {pattern.concept} isn't a valid regular expression.");
+
         foreach (var group in forms.words.GroupBy(w => (ConceptMatcher.NormalizePhrase(w.word), w.concept)).Where(g => g.Count() > 1))
             problems.Add($"Word '{group.Key.Item1}' → {group.Key.concept} is listed {group.Count()} times, merge the forms.");
 
