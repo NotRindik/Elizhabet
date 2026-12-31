@@ -422,6 +422,7 @@ MonoBehaviour:
   - rid: 47898290838569396
   - rid: 47898290838569397
   - rid: 47898290838569699
+  - rid: 47898290838569701
   systems:
   - rid: 47898290838569398
   - rid: 47898290838569399
@@ -432,6 +433,7 @@ MonoBehaviour:
   - rid: 47898290838569404
   - rid: 47898290838569405
   - rid: 47898290838569406
+  - rid: 47898290838569702
   EquipeOnStart: 0
   indexName: PickAxe
   references:
@@ -615,3 +617,13 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569701
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569702
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}

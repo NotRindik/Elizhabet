@@ -1,5 +1,6 @@
 using CHARACTERS;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class DialogueSpeaker : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class DialogueSpeaker : MonoBehaviour
     [SerializeField] private string nameConcept;
 
     private bool _registered;
+    private bool _isEcho;
 
     public CharacterSO Character => character;
     public string CharacterName => character ? character.CharacterName : null;
@@ -19,9 +21,23 @@ public class DialogueSpeaker : MonoBehaviour
     public bool IsPlayer => isPlayer;
     public string NameConcept => nameConcept;
 
+    public DialogueSpeaker CreateEcho()
+    {
+        var echoObject = new GameObject($"{name} Echo");
+        SceneManager.MoveGameObjectToScene(echoObject, gameObject.scene);
+        echoObject.transform.position = AnchorPosition;
+
+        var echo = echoObject.AddComponent<DialogueSpeaker>();
+        echo._isEcho = true;
+        echo.character = character;
+        echo.nameConcept = nameConcept;
+        echo.anchorOffset = Vector3.zero;
+        return echo;
+    }
+
     private void Start()
     {
-        if (!character) return;
+        if (!character || _isEcho) return;
         ContextManager.Instance.dialogueSpeakers.Register(this);
         _registered = true;
     }

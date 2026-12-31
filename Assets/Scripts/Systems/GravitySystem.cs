@@ -13,6 +13,10 @@ namespace Systems
         private bool isFallingApplied; // флаг, применили ли множитель
         private float gravityScaleTemp = 1;
 
+        public float RiseGravityScale => jumpComponent.isJumpCuted
+            ? gravityScaleTemp * gravityScaler.fallGravityMultiplier
+            : gravityScaleTemp;
+
         public override void Initialize(AbstractEntity owner)
         {
             base.Initialize(owner);

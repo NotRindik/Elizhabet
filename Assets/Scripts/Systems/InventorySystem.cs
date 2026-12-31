@@ -466,6 +466,19 @@ namespace Systems
             SetActiveWeapon(-1);
         }
 
+        public void SelectSlot(int index)
+        {
+            if (index < 0 || index >= _inventoryComponent.hotBar.Count || index == _inventoryComponent.CurrentActiveIndex)
+                return;
+
+            var stack = _inventoryComponent.hotBar[index];
+            if (stack == null || stack.Count == 0)
+                return;
+
+            SetActiveWeapon(index);
+            owner.PlaySound(EntitySoundKeys.SwitchItem);
+        }
+
         public override void OnEnable()
         {
             base.OnEnable();

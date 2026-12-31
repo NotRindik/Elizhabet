@@ -59,18 +59,15 @@ namespace Systems
             {
                 TimeManager.StartHitStop(0.02f, 0.1f);
 
-                float gravity = Mathf.Abs(Physics2D.gravity.y * selfRb.gravityScale);
-                float targetHeightAboveEnemy = MeleeComponent.PogoHeight;
+                float gravityScale = hit.Attacker.GetControllerSystem<GravityScalerSystem>()?.RiseGravityScale ?? selfRb.gravityScale;
+                float gravity = Mathf.Abs(Physics2D.gravity.y * gravityScale);
 
                 float enemyY = hit.Target.mono.transform.position.y;
                 float playerY = hit.Attacker.transform.position.y;
 
-                float heightToReach = (enemyY + targetHeightAboveEnemy) - playerY;
+                float heightToReach = Mathf.Clamp(enemyY + MeleeComponent.PogoHeight - playerY, MeleeComponent.MinPogoHeight, MeleeComponent.PogoHeight);
 
-                float requiredVelocity = heightToReach > 0 ? Mathf.Sqrt(2f * gravity * heightToReach) : Mathf.Sqrt(2f * gravity * targetHeightAboveEnemy);
-
-                selfRb.linearVelocityY = 0;
-                selfRb.linearVelocityY = requiredVelocity;
+                selfRb.linearVelocityY = Mathf.Sqrt(2f * gravity * heightToReach);
             }
             else
             {

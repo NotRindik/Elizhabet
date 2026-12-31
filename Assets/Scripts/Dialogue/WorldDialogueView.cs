@@ -132,6 +132,9 @@ public class WorldDialogueView : IDialogueView, ILineTagsView
             return Focus;
         }
 
+        if (Focus && Focus.Character && Focus.Character.Matches(speakerName))
+            return Focus;
+
         var context = ContextManager.Instance;
         if (context != null && context.dialogueSpeakers.TryGet(speakerName, out var speaker))
             return speaker;

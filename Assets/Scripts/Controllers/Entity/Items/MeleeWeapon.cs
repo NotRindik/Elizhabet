@@ -67,6 +67,7 @@ public class MeleeComponent : IComponent
     public UnityEvent<HitInfo> OnFirstHit;
     
     public const float PogoHeight = 3.3f;
+    public const float MinPogoHeight = 1.65f;
 }
     [System.Serializable]
     public class MeleeWeaponSystem : BaseSystem, IDisposable
@@ -244,6 +245,14 @@ public class MeleeComponent : IComponent
             Physics2D.OverlapCapsule((grip + tip) * 0.5f, new Vector2(_thickness, length + _thickness), CapsuleDirection2D.Vertical,
                 Vector2.SignedAngle(Vector2.up, blade), _filter, hitCols);
             HitsDealer(hitCols, hitCols.Count);
+
+            Vector2 right = pose.GetColumn(0);
+            float angle = Mathf.Atan2(right.y, right.x) * Mathf.Rad2Deg;
+            foreach (var part in _baseFields.collider)
+            {
+                part.Overlap(grip, angle, _filter, hitCols);
+                HitsDealer(hitCols, hitCols.Count);
+            }
         }
 
         private void HitsDealer(List<Collider2D> hits, int hitCount)    

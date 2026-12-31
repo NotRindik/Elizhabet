@@ -422,6 +422,7 @@ MonoBehaviour:
   - rid: 47898290838569206
   - rid: 47898290838569207
   - rid: 47898290838569655
+  - rid: 47898290838569657
   systems:
   - rid: 47898290838569208
   - rid: 47898290838569209
@@ -432,6 +433,7 @@ MonoBehaviour:
   - rid: 47898290838569214
   - rid: 47898290838569215
   - rid: 47898290838569216
+  - rid: 47898290838569658
   EquipeOnStart: 0
   indexName: FIREAXE
   references:
@@ -628,3 +630,13 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569657
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569658
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}

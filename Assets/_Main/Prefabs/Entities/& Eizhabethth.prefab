@@ -127,6 +127,12 @@ MonoBehaviour:
         Value: {fileID: 11400000, guid: 52dfb19cc91c9b248872eb9743e1bf1f, type: 2}
       - Key: Drop
         Value: {fileID: 11400000, guid: 9a9afa6df84f5f6498586f806186839a, type: 2}
+      - Key: HitStrong
+        Value: {fileID: 11400000, guid: 03516c78b05a4b92b3a124845fc14a17, type: 2}
+      - Key: HitCrit
+        Value: {fileID: 11400000, guid: 5302172b07474e6e84dd69b8d3bb0367, type: 2}
+      - Key: HitWeak
+        Value: {fileID: 11400000, guid: e472aaebca6e422a8b4af25ce4d64cf9, type: 2}
       - Key: SwitchItem
         Value: {fileID: 11400000, guid: 430b5baa6e0e148459d25f02a1df1b31, type: 2}
       - Key: NoMana

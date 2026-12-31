@@ -11,6 +11,7 @@ public static class DialogueGameFunctions
 {
     public static void Register(DialogueSystem system)
     {
+        system.RegisterValueFunction("Event", _ => string.Empty);
         system.RegisterValueFunction("HasItem", args => ItemCount(Text(args, 0)) >= Number(args, 1, 1));
         system.RegisterValueFunction("ItemCount", args => (double)ItemCount(Text(args, 0)));
         system.RegisterValueFunction("HasAbility", args => HasAbility(Text(args, 0)));

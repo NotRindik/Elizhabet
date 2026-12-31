@@ -240,7 +240,7 @@ public class DialogueService : MonoBehaviour, IGameService
         }
     }
 
-    public bool PlayAmbient(TextAsset dialogue, DialogueSpeaker source, Action onEnd = null)
+    public bool PlayAmbient(TextAsset dialogue, DialogueSpeaker source, Action onEnd = null, string eventName = null)
     {
         if (!dialogue || !source || IsBusy(source))
             return false;
@@ -252,6 +252,9 @@ public class DialogueService : MonoBehaviour, IGameService
             View = view,
             Source = source
         };
+
+        if (eventName != null)
+            entry.Conversation.RegisterValueFunction("Event", _ => eventName);
 
         entry.Conversation.autoAdvance = AmbientDelay;
         entry.Conversation.onEnded += () =>

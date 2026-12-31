@@ -26,12 +26,15 @@ public interface IInputProvider:ISystem , IDisposable
 
 public class InputState : IComponent, IDisposable
 {
+    public const int SlotCount = 6;
+
     public Dictionary<string, InputActionState> actionState = new();
 
     // GamePlay
     public InputActionState Move = new();
     public InputActionState Look = new();
     public InputActionState WeaponWheel = new();
+    public readonly InputActionState[] Slots = new InputActionState[SlotCount];
     public InputActionState Attack = new();
     public InputActionState Interact = new();
     public InputActionState Crouch = new();
@@ -76,6 +79,8 @@ public class InputState : IComponent, IDisposable
         actionState.Add(nameof(GrablingHook), GrablingHook);
         actionState.Add(nameof(Fly), Fly);
         actionState.Add(nameof(Point), Point);
+        for (int i = 0; i < SlotCount; i++)
+            actionState.Add(SlotName(i), Slots[i] = new InputActionState());
 
         // UI
         actionState.Add(nameof(Book), Book);
@@ -90,6 +95,8 @@ public class InputState : IComponent, IDisposable
         actionState.Add(nameof(ThrowAlt), ThrowAlt);
         actionState.Add(nameof(ThrowHold), ThrowHold);
     }
+
+    public static string SlotName(int index) => $"Slot{index + 1}";
 
     public void Dispose()
     {
@@ -200,6 +207,8 @@ public class PlayerSourceInput : IInputProvider, IDisposable
         Bind<Vector2>(inputActions.Player.Move, InputState.Move);
         Bind<Vector2>(inputActions.Player.Look, InputState.Look);
         Bind<Vector2>(inputActions.Player.WeaponWheel, InputState.WeaponWheel);
+        for (int i = 0; i < InputState.SlotCount; i++)
+            Bind<bool>(inputActions.Player.Get().FindAction(InputState.SlotName(i), true), InputState.Slots[i]);
         Bind<bool>(inputActions.Player.Attack, InputState.Attack);
         Bind<bool>(inputActions.Player.Interact, InputState.Interact);
         Bind<bool>(inputActions.Player.Crouch, InputState.Crouch);

@@ -198,7 +198,7 @@ public class ConceptMapView : MonoBehaviour
 
         var state = book && book.InputProvider != null ? book.InputProvider.GetState() : null;
         if (state == null) return;
-        foreach (var action in new[] { state.WeaponWheel, state.Next, state.Previous })
+        foreach (var action in state.Slots.Concat(new[] { state.WeaponWheel, state.Next, state.Previous }))
         {
             if (!action.Enabled) continue;
             action.Enabled = false;

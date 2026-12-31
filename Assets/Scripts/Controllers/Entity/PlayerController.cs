@@ -159,6 +159,8 @@ namespace Controllers
         private Action<InputContext> _onJumpCanceled;
 
         private Action<InputContext> _onWeaponWheel;
+        private readonly Action<InputContext>[] _onSlots = new Action<InputContext>[InputState.SlotCount];
+        private int _queuedSlot = -1;
         private Action<InputContext> _onDash;
         private Action<InputContext> _onSlide;
         private Action<InputContext> _onGrablingHook;
@@ -269,6 +271,11 @@ namespace Controllers
             _onJumpCanceled = OnJumpCanceled;
 
             _onWeaponWheel = OnWeaponWheel;
+            for (int i = 0; i < _onSlots.Length; i++)
+            {
+                int slot = i;
+                _onSlots[i] = _ => _queuedSlot = slot;
+            }
             _onDash = OnDash;
             _onSlide = OnSlide;
             _onGrablingHook = OnGrablingHook;
@@ -290,6 +297,8 @@ namespace Controllers
             state.Jump.canceled += _onJumpCanceled;
 
             state.WeaponWheel.started += _onWeaponWheel;
+            for (int i = 0; i < _onSlots.Length; i++)
+                state.Slots[i].started += _onSlots[i];
             state.Dash.started += _onDash;
             state.Slide.started += _onSlide;
             state.GrablingHook.started += _onGrablingHook;
@@ -379,7 +388,7 @@ namespace Controllers
 
         private void OnJumpCanceled(InputContext c)
         {
-            if (slideComponent.isCeilOpen && wallRunComponent.wallRunProcess == null && !wallRunComponent.isJumped && !IsParkour &&
+            if (!attackComponent.IsPogo && slideComponent.isCeilOpen && wallRunComponent.wallRunProcess == null && !wallRunComponent.isJumped && !IsParkour &&
                 wallEdgeClimbComponent.EdgeStuckProcess == null && fsmComponent.currentState != nameof(TakeHitState))
             {
                 _fsmSystem.SetState(jumpUpState);
@@ -388,10 +397,24 @@ namespace Controllers
             _jumpSystem.CancelJumpBuffer();
         }
 
+        private bool CanSwitchItem => !attackComponent.isAttackAnim && !itemThrowComponent.isCharging && !carryComponent.IsCarrying;
+
+        private void SwitchToQueuedSlot()
+        {
+            if (_queuedSlot < 0 || !CanSwitchItem)
+                return;
+
+            int slot = _queuedSlot;
+            _queuedSlot = -1;
+            _inventorySystem.SelectSlot(slot);
+        }
+
         private void OnWeaponWheel(InputContext context)
         {
-            if (attackComponent.isAttackAnim || itemThrowComponent.isCharging || carryComponent.IsCarrying)
+            if (!CanSwitchItem)
                 return;
+
+            _queuedSlot = -1;
 
             float y = context.ReadValue<Vector2>().y;
 
@@ -458,6 +481,8 @@ namespace Controllers
             state.Jump.canceled -= _onJumpCanceled;
 
             state.WeaponWheel.started -= _onWeaponWheel;
+            for (int i = 0; i < _onSlots.Length; i++)
+                state.Slots[i].started -= _onSlots[i];
             state.Dash.started -= _onDash;
             state.Slide.started -= _onSlide;
             state.GrablingHook.started -= _onGrablingHook;
@@ -593,6 +618,7 @@ namespace Controllers
             if (moveDirection.y < -platformComponent.dropThreshold)
                 _platformSystem.Update();
             UpdateWalkAnimSpeed();
+            SwitchToQueuedSlot();
         }
 
         private void UpdateWalkAnimSpeed()

@@ -63,6 +63,9 @@ public static class EntitySoundKeys
     public const string Lunge = "Lunge";
     public const string Swing = "Swing";
     public const string SwingFinisher = "SwingFinisher";
+    public const string HitStrong = "HitStrong";
+    public const string HitWeak = "HitWeak";
+    public const string HitCrit = "HitCrit";
     public const string Pickup = "Pickup";
     public const string Drop = "Drop";
     public const string SwitchItem = "SwitchItem";

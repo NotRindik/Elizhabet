@@ -76,6 +76,14 @@ namespace Systems
         }
     }
 
+    public enum HitEffectiveness
+    {
+        Normal,
+        Resisted,
+        Weak,
+        Strong
+    }
+
     public struct HitInfo
     {
         public Nullable<Vector2> hitPosition;
@@ -106,6 +114,7 @@ namespace Systems
 
         public float finalDmg;
         public bool IsCrit;
+        public HitEffectiveness Effectiveness;
         public bool IsDodged;
         public bool IsFinisher;
         public bool dontPlayHitAnim;
@@ -186,6 +195,7 @@ namespace Systems
             if (BodyTypeContains(ref who, out var data))
             {
                 damage *= data.damageMultiplier;
+                who.Effectiveness = data.Effectiveness;
             }
             
             

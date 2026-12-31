@@ -1,0 +1,35 @@
+if Event() == "Hurt" {
+    shuffle robots_hurt {
+        => { Robots: "Кхх!" @thyhk }
+        => { Robots: "Гхх..." @pmm64 }
+        => { Robots: "Аааа!" @dykca }
+        => { Robots: "Ыыых..." @acgj2 }
+        => { Robots: "Ммм..." @tiyrd }
+        => { Robots: "Акх!" @4u4jf }
+        => { Robots: "Угх..." @b97dn }
+        => { Robots: "Кх-кх..." @6pg35 }
+        => { Robots: "Аааах!" @r8jm3 }
+        => { Robots: "Ыкх!" @vutdz }
+        => { Robots: "<size=130%>АААА!</size>" @s65zk }
+        => { Robots: "Мммх...{wa 0.3} кхх." @fhcqa }
+        => { Robots: "Кх-кххх...{wa 0.3} нет..." @ts2yw }
+        => { Robots: "Аааа!{wa 0.3} Не хочу!" @dq6hw }
+        => { Robots: "Угх...{wa 0.3} кто ты?" @utji3 }
+        => { Robots: "Ммм...{wa 0.3} не меня..." @gxq9a }
+    }
+}
+
+if Event() == "Death" {
+    shuffle robots_death {
+        => { Robots: "Кх-кх...{wa 0.4} кххх..." @4ub4s }
+        => { Robots: "Аааа...{wa 0.4} <size=80%>ааах...</size>" @7b8qr }
+        => { Robots: "Гххх...{wa 0.5} <size=80%>ммм...</size>" @gj3wz }
+        => { Robots: "<size=130%>АААААА!</size>" @wrn9j }
+        => { Robots: "Ыыых...{wa 0.4} <size=80%>кх...</size>" @b8g4w }
+        => { Robots: "Кхх...{wa 0.4} не хочу..." @s4qbe }
+        => { Robots: "Я...{wa 0.4} я уже...{wa 0.4} <size=80%>кхх...</size>" @y9sjn }
+        => { Robots: "Нет...{wa 0.4} нет...{wa 0.4} <size=80%>ммм...</size>" @8q3rd }
+        => { Robots: "Угх...{wa 0.4} я здесь..." @kzme8 }
+        => { Robots: "Мы...{wa 0.4} скоро...{wa 0.4} <size=80%>кххх...</size>" @zyxbj }
+    }
+}

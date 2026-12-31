@@ -48,8 +48,11 @@ public abstract class AbstractEntity : MonoBehaviour
     }
     public abstract T GetControllerComponentDirect<T>();
 
+    public event Action<string> SoundRequested;
+
     public EventInstance PlaySound(string key)
     {
+        SoundRequested?.Invoke(key);
         var sounds = GetControllerComponent<EntitySoundsComponent>();
         return sounds != null ? sounds.Play(key, transform) : default;
     }

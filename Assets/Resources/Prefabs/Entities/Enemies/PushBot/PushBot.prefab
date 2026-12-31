@@ -9805,6 +9805,8 @@ GameObject:
   - component: {fileID: 8241208119218407758}
   - component: {fileID: 6051933428329320783}
   - component: {fileID: 2781311474863504300}
+  - component: {fileID: 8138976244478994335}
+  - component: {fileID: 6139884604548384068}
   m_Layer: 9
   m_Name: PushBot
   m_TagString: Untagged
@@ -10237,3 +10239,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyRespawn
   respawnMinutes: 10
+--- !u!114 &8138976244478994335
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029216457722192202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569805726cf57f94faf44aaf6a612e26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  character: {fileID: 11400000, guid: d28083cb770a4cabbb5ebb483c81708c, type: 2}
+  headAnchor: {fileID: 0}
+  anchorOffset: {x: 0, y: 0.5, z: 0}
+  isPlayer: 0
+  nameConcept: 
+--- !u!114 &6139884604548384068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8029216457722192202}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2eeca9bd02a14cdebc15375b2a5dbb25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  dialogue: {fileID: 2811297602134710623, guid: 66a2d07c7f494cccadd3bf554ccabe92, type: 3}
+  radius: 14
+  barks:
+  - key: Hurt
+    chance: 0.35
+    cooldown: 2.5
+    priority: 1
+    alwaysFirstTime: 1
+  - key: Death
+    chance: 1
+    cooldown: 0
+    priority: 2
+    alwaysFirstTime: 0

@@ -5110,6 +5110,7 @@ MonoBehaviour:
   - rid: 47898290838569130
   - rid: 47898290838569131
   - rid: 47898290838569633
+  - rid: 47898290838569635
   systems:
   - rid: 47898290838569132
   - rid: 47898290838569133
@@ -5120,6 +5121,7 @@ MonoBehaviour:
   - rid: 47898290838569138
   - rid: 47898290838569139
   - rid: 47898290838569140
+  - rid: 47898290838569636
   EquipeOnStart: 0
   indexName: BALLS
   particle:
@@ -5314,6 +5316,16 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569635
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569636
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
 --- !u!1 &1207949421024396362
 GameObject:
   m_ObjectHideFlags: 0

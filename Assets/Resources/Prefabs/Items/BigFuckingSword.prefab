@@ -121,6 +121,7 @@ MonoBehaviour:
   - rid: 47898290838569149
   - rid: 47898290838569150
   - rid: 47898290838569639
+  - rid: 47898290838569641
   systems:
   - rid: 47898290838569151
   - rid: 47898290838569152
@@ -131,6 +132,7 @@ MonoBehaviour:
   - rid: 47898290838569157
   - rid: 47898290838569158
   - rid: 47898290838569159
+  - rid: 47898290838569642
   EquipeOnStart: 0
   indexName: BigFuckingSword
   references:
@@ -331,6 +333,16 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569641
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569642
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
 --- !u!61 &1575815275695718015
 BoxCollider2D:
   m_ObjectHideFlags: 0

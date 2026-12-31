@@ -421,6 +421,7 @@ MonoBehaviour:
   - rid: 47898290838569187
   - rid: 47898290838569188
   - rid: 47898290838569649
+  - rid: 47898290838569651
   systems:
   - rid: 47898290838569189
   - rid: 47898290838569190
@@ -431,6 +432,7 @@ MonoBehaviour:
   - rid: 47898290838569195
   - rid: 47898290838569196
   - rid: 47898290838569197
+  - rid: 47898290838569652
   EquipeOnStart: 0
   indexName: Cosa
   references:
@@ -627,3 +629,13 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569651
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569652
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}

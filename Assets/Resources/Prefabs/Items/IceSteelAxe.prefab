@@ -209,6 +209,7 @@ MonoBehaviour:
   - rid: 47898290838569244
   - rid: 47898290838569245
   - rid: 47898290838569659
+  - rid: 47898290838569661
   systems:
   - rid: 47898290838569246
   - rid: 47898290838569247
@@ -219,6 +220,7 @@ MonoBehaviour:
   - rid: 47898290838569252
   - rid: 47898290838569253
   - rid: 47898290838569254
+  - rid: 47898290838569662
   EquipeOnStart: 0
   indexName: IceSteelAxe
   references:
@@ -416,6 +418,16 @@ MonoBehaviour:
         cutAngle: 30
         noiseCell: 1
         edgeColor: {r: 0.6, g: 0.9, b: 1, a: 1}
+    - rid: 47898290838569661
+      type: {class: AirStallComponent, ns: Systems, asm: Assembly-CSharp}
+      data:
+        holdTime: 0.25
+        smoothTime: 0.12
+    - rid: 47898290838569662
+      type: {class: AirStallSystem, ns: Systems, asm: Assembly-CSharp}
+      data:
+        transform: {fileID: 0}
+        gameObject: {fileID: 0}
 --- !u!1 &5279250632402100991
 GameObject:
   m_ObjectHideFlags: 0
